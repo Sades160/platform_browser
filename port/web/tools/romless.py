@@ -76,7 +76,7 @@ def save_plant(path, offset, blob, where):
     full = EXTRACTED / rel
     data = bytearray(full.read_bytes())
     if offset < 0 or offset + len(blob) > len(data):
-        data.extend(bytes(max(0, offset + len(blob) - len(data))))
+        return False
     data[offset:offset + len(blob)] = blob
     full.write_bytes(bytes(data))
     return True
@@ -178,6 +178,11 @@ def resolve_name(node, frame, tree, lineno):
                 info = describe_read(item.value, frame)
                 if info and (best is None or item.lineno > best[0]):
                     best = (item.lineno, info, None)
+                value = item.value
+                if not info and isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Constant) and isinstance(value.slice.value, int):
+                    inner = describe_read(value.value, frame)
+                    if inner and inner[0] == 'struct' and (best is None or item.lineno > best[0]):
+                        best = (item.lineno, inner, value.slice.value)
             elif isinstance(target, ast.Tuple):
                 for index, elt in enumerate(target.elts):
                     if isinstance(elt, ast.Name) and elt.id == node.id:
@@ -332,6 +337,8 @@ def analyse(exc):
         tests = []
         if isinstance(stmt, ast.Assert):
             tests.append(stmt.test)
+        elif isinstance(stmt, ast.If):
+            tests.append(stmt.test)
         elif isinstance(stmt, ast.Raise):
             parent = None
             for node in ast.walk(tree):
@@ -347,6 +354,9 @@ def analyse(exc):
             for node in nodes:
                 if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitAnd):
                     node = ast.Compare(left=node.left, ops=[ast.Eq()], comparators=[node.right])
+                    ast.fix_missing_locations(ast.copy_location(node, test))
+                elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not) and isinstance(node.operand, ast.Name):
+                    node = ast.Compare(left=node.operand, ops=[ast.GtE()], comparators=[ast.Constant(1)])
                     ast.fix_missing_locations(ast.copy_location(node, test))
                 elif isinstance(node, ast.Name):
                     node = ast.Compare(left=node, ops=[ast.GtE()], comparators=[ast.Constant(1)])

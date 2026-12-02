@@ -23,11 +23,13 @@
 // previous masked state (0x80 = was disabled).
 // ---------------------------------------------------------------------------
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" unsigned int _ZN3IRQ7DisableEv(void) { return ntr::rt_irq_disable(); }
-extern "C" unsigned int _ZN3IRQ6EnableEv(void) { return ntr::rt_irq_enable(); }
 extern "C" unsigned int _ZN3IRQ7RestoreEj(unsigned int prev) {
     return ntr::rt_irq_restore(prev);
 }
+#endif
+extern "C" unsigned int _ZN3IRQ6EnableEv(void) { return ntr::rt_irq_enable(); }
 namespace IRQ {
 unsigned int Disable() { return ntr::rt_irq_disable(); }
 unsigned int Restore(unsigned int prev) { return ntr::rt_irq_restore(prev); }
@@ -212,10 +214,14 @@ extern "C" void DMAStartTransfer(int ch, int src, int dst, int ctrl) {
 extern "C" void _ZN4CP1514FlushDataCacheEv(void) {}
 extern "C" void _ZN4CP1514FlushDataCacheEjj(unsigned int, unsigned int) {}
 extern "C" void _ZN4CP1516DrainWriteBufferEv(void) {}
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN4CP1519InvalidateDataCacheEjj(unsigned int, unsigned int) {}
+#endif
 extern "C" void _ZN4CP1526InvalidateInstructionCacheEjj(unsigned int, unsigned int) {}
 extern "C" void _ZN4CP1527FlushAndInvalidateDataCacheEv(void) {}
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN4CP1527FlushAndInvalidateDataCacheEjj(unsigned int, unsigned int) {}
+#endif
 namespace CP15 {
 void FlushAndInvalidateDataCache(unsigned int, unsigned int) {}
 void InvalidateDataCache(unsigned int, unsigned int) {}

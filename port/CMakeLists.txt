@@ -45,6 +45,10 @@ endif()
 if(NOT EMSCRIPTEN)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MAP")
     add_compile_options(/Oy-)
+else()
+    add_compile_options(-fms-extensions -fms-compatibility -fno-strict-aliasing -fwrapv
+        -Wno-register -Wno-error=return-mismatch -Wno-microsoft -Wno-ignored-pragmas
+        -Wno-ignored-attributes -Wno-unknown-pragmas -Wno-return-type)
 endif()
 
 # Gate 1: compile the manifest slice out of ../src plus the HAL, link the
@@ -593,12 +597,20 @@ file(GLOB LEVEL_OVERLAY_METADATA_INPUTS
     "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov0*/delinks.txt"
     "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov0*/relocs.txt"
     "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_00*.bin")
+if(EMSCRIPTEN)
+add_custom_command(OUTPUT "${LEVEL_OVERLAY_DATA_CPP}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/level_overlay_web.py"
+            --out "${LEVEL_OVERLAY_DATA_CPP}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/level_overlay_web.py" ${LEVEL_OVERLAY_METADATA_INPUTS}
+    COMMENT "Course overlay metadata for runtime binding")
+else()
 add_custom_command(OUTPUT "${LEVEL_OVERLAY_DATA_CPP}"
     COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_data.py"
             --out "${LEVEL_OVERLAY_DATA_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_data.py"
             "${PORT_REPO_ROOT_ABS}/extracted/arm9_dec.bin" ${LEVEL_OVERLAY_METADATA_INPUTS}
     COMMENT "Course overlay bounds and validated self-references")
+endif()
 add_executable(smoke_level_overlay EXCLUDE_FROM_ALL tests/smoke_level_overlay.cpp
     hal/level_overlay.cpp "${LEVEL_OVERLAY_DATA_CPP}")
 target_include_directories(smoke_level_overlay PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -1625,3 +1637,36 @@ endif()
 
 
 
+
+if(EMSCRIPTEN)
+    enable_language(ASM)
+    function(sm64ds_web_convert_asm target)
+        get_target_property(sources ${target} SOURCES)
+        set(converted "")
+        foreach(source IN LISTS sources)
+            if(source MATCHES "\\.asm$")
+                if(IS_ABSOLUTE "${source}")
+                    set(input "${source}")
+                else()
+                    set(input "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+                endif()
+                string(MD5 tag "${input}")
+                get_filename_component(stem "${input}" NAME_WE)
+                set(output "${CMAKE_BINARY_DIR}/web-asm/${stem}-${tag}.s")
+                add_custom_command(OUTPUT "${output}"
+                    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/masm2wasm.py" "${input}" "${output}"
+                    DEPENDS "${input}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/masm2wasm.py")
+                list(APPEND converted "${output}")
+            else()
+                list(APPEND converted "${source}")
+            endif()
+        endforeach()
+        set_property(TARGET ${target} PROPERTY SOURCES "${converted}")
+    endfunction()
+    get_target_property(ntr_sources ntr SOURCES)
+    list(REMOVE_ITEM ntr_sources ntr/audio.cpp ntr/remastered_music.cpp)
+    list(APPEND ntr_sources web/platform/audio_silent.cpp web/platform/web_host.cpp web/platform/web_video.cpp)
+    set_property(TARGET ntr PROPERTY SOURCES "${ntr_sources}")
+    sm64ds_web_convert_asm(ntr)
+    sm64ds_web_convert_asm(sm64ds_pc)
+endif()

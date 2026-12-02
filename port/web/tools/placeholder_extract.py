@@ -16,7 +16,10 @@ PLANTS = {
 
 
 def module_end(delinks):
-    ends = [int(m, 16) for m in re.findall(r'^\s*\.\w+\s+start:0x[0-9a-fA-F]+\s+end:0x([0-9a-fA-F]+)', delinks.read_text(), re.M)]
+    bss = re.search(r'^\s*\.bss\s+start:0x([0-9a-fA-F]+)', delinks.read_text(), re.M)
+    if bss and 'overlays' in str(delinks):
+        return int(bss.group(1), 16)
+    ends = [int(m, 16) for m in re.findall(r'^\s*\.(?!bss)\w+\s+start:0x[0-9a-fA-F]+\s+end:0x([0-9a-fA-F]+)', delinks.read_text(), re.M)]
     return max(ends) if ends else 0
 
 
@@ -53,7 +56,7 @@ def apply_plants(out):
         blob = bytes.fromhex(entry['hex'])
         end = entry['offset'] + len(blob)
         if end > len(data):
-            data.extend(bytes(end - len(data)))
+            continue
         data[entry['offset']:end] = blob
         path.write_bytes(bytes(data))
 
@@ -67,6 +70,14 @@ def manual_plants(out):
         if 0 <= offset and offset + 27 <= len(image):
             image[offset:offset + 27] = bytes([1] * 26 + [0xFF])
     image_path.write_bytes(bytes(image))
+    arm_path = out / 'arm9_dec.bin'
+    arm = bytearray(arm_path.read_bytes())
+    start, end = 0x0208EEEC - ARM9_BASE, 0x0208F074 - ARM9_BASE
+    count = (end - start) // 4
+    for index in range(count):
+        first, second = (0, 0) if index == 0 else ((8000, 630) if index == count - 1 else (index, 0))
+        struct.pack_into('<HH', arm, start + index * 4, first, second)
+    arm_path.write_bytes(bytes(arm))
 
 
 def main():

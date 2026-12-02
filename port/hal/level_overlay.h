@@ -13,7 +13,12 @@ struct PcLevelOverlaySpec {
 };
 
 constexpr size_t PC_LEVEL_COUNT = 52;
+#if defined(__EMSCRIPTEN__)
+extern PcLevelOverlaySpec pc_level_overlay_specs[PC_LEVEL_COUNT];
+extern "C" int web_level_overlay_bind(const uint8_t *arm9, uint32_t arm9_size);
+#else
 extern const PcLevelOverlaySpec pc_level_overlay_specs[PC_LEVEL_COUNT];
+#endif
 
 // These load course DATA only. Recovered actor code still runs as compiled
 // native C++; the ARM instructions in a ROM image are never executed here.

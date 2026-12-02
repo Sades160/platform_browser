@@ -13,6 +13,10 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #endif
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#include "../web/platform/web_host.h"
+#endif
 
 namespace ntr {
 namespace {
@@ -43,6 +47,8 @@ struct Runtime {
     float presentation_phase = 0;
     uint32_t cpsr_i = 0;     // 0x80 when interrupts are masked
     IrqHandler irq_handlers[IRQ_COUNT]{};
+    void (*before_present)() = nullptr;
+    uint64_t presentation_frame = 0;
     uint64_t irq_dispatches[IRQ_COUNT]{};
     uint64_t irq_handler_calls[IRQ_COUNT]{};
 };
@@ -102,8 +108,34 @@ void run_scanlines() {
 
 }  // namespace
 
+#if defined(__EMSCRIPTEN__)
+void web_end_of_tick() {
+    reg16(REG_VCOUNT)=192;
+    reg16(0x04000004)=(reg16(0x04000004)&~2u)|1u;
+    dispatch_pending_irqs();
+    ++g.frame;
+    if (g.max_frames && g.frame >= g.max_frames) g.stop = true;
+    const bool present = web_host_should_present(g.frame);
+    g.presentation_phase = 0;
+    if (g.before_present) g.before_present();
+    run_scanlines();
+    if (present) {
+        ++g.presentation_frame;
+        if (video_is_open() && !video_present_frame()) g.stop = true;
+    }
+    if (g.hook && !g.hook(g.presentation_frame)) g.stop = true;
+    web_host_wait_for_tick(present);
+    input_poll();
+}
+#endif
+
 void rt_vblank_wait() {
-#if defined(_WIN32)
+#if defined(__EMSCRIPTEN__)
+    if (!g.entry) return;
+    reg32(REG_IF) |= IRQ_VBLANK;
+    web_end_of_tick();
+    if (g.stop) web_host_halt(g.frame);
+#elif defined(_WIN32)
     if (!g.game_fiber) return;   // not running under rt_run; nothing to yield to
     reg32(REG_IF) |= IRQ_VBLANK;
     SwitchToFiber(g.host_fiber);
@@ -151,7 +183,25 @@ uint32_t rt_target_fps() { return g.target_fps; }
 float rt_presentation_phase() { return g.presentation_phase; }
 
 uint64_t rt_run(void (*game)(), FrameHook hook, uint64_t max_frames, void (*before_present)()) {
-#if !defined(_WIN32)
+#if defined(__EMSCRIPTEN__)
+    if (!io_init()) {
+        std::fprintf(stderr, "rt_run: io_init failed\n");
+        return 0;
+    }
+    const uint32_t requested_fps = g.target_fps;
+    g = Runtime{};
+    g.target_fps = requested_fps;
+    g.entry = game;
+    g.hook = hook;
+    g.max_frames = max_frames;
+    g.before_present = before_present;
+    reg32(REG_IME) = 1;
+    reg32(REG_IE) = IRQ_VBLANK;
+    input_poll();
+    game();
+    g.game_done = true;
+    return g.frame;
+#elif !defined(_WIN32)
     (void)game; (void)hook; (void)max_frames; (void)before_present;
     std::fprintf(stderr, "rt_run: fiber backend is Windows-only so far\n");
     return 0;

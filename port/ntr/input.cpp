@@ -15,6 +15,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <Xinput.h>
+#elif defined(__EMSCRIPTEN__)
+#include <emscripten.h>
 #endif
 
 namespace ntr {
@@ -76,6 +78,41 @@ void load_xinput() {
 }
 
 bool key_down(int key) { return (GetAsyncKeyState(key) & 0x8000) != 0; }
+#elif defined(__EMSCRIPTEN__)
+}
+}
+extern "C" int web_key_down(int key);
+extern "C" int web_gamepad_state(unsigned short *buttons, short *axes, unsigned char *triggers);
+namespace ntr {
+namespace {
+typedef unsigned long DWORD;
+struct XINPUT_GAMEPAD {
+    uint16_t wButtons;
+    uint8_t bLeftTrigger, bRightTrigger;
+    int16_t sThumbLX, sThumbLY, sThumbRX, sThumbRY;
+};
+struct XINPUT_STATE { DWORD dwPacketNumber; XINPUT_GAMEPAD Gamepad; };
+constexpr DWORD ERROR_SUCCESS = 0;
+DWORD web_xinput_get_state(DWORD index, XINPUT_STATE *state) {
+    if (index != 0) return 1;
+    unsigned short buttons = 0;
+    short axes[4] = {};
+    unsigned char triggers[2] = {};
+    if (!web_gamepad_state(&buttons, axes, triggers)) return 1;
+    state->Gamepad.wButtons = buttons;
+    state->Gamepad.sThumbLX = axes[0];
+    state->Gamepad.sThumbLY = axes[1];
+    state->Gamepad.sThumbRX = axes[2];
+    state->Gamepad.sThumbRY = axes[3];
+    state->Gamepad.bLeftTrigger = triggers[0];
+    state->Gamepad.bRightTrigger = triggers[1];
+    return ERROR_SUCCESS;
+}
+DWORD (*g_xinput_get_state)(DWORD, XINPUT_STATE *) = web_xinput_get_state;
+void load_xinput() {}
+bool key_down(int key) { return web_key_down(key) != 0; }
+#endif
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
 
 void write_touch_latch(bool pressed, uint16_t x, uint16_t y) {
     // ARM9 touch callback reads a 32-bit packed sample from DTCM 0x027FFFAA:
@@ -92,7 +129,7 @@ void write_touch_latch(bool pressed, uint16_t x, uint16_t y) {
 }  // namespace
 
 void input_poll() {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
     ++g_input_poll_count;
     load_xinput();
     XINPUT_STATE pad{};
@@ -413,7 +450,7 @@ void input_set_touch(bool pressed, uint16_t x, uint16_t y) {
     g_touch = pressed;
     g_touch_x = std::min<uint16_t>(x, 255);
     g_touch_y = std::min<uint16_t>(y, 191);
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
     if (io_init()) write_touch_latch(g_touch, g_touch_x, g_touch_y);
 #endif
     g_state.touch = g_touch;

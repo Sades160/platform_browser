@@ -609,7 +609,16 @@ void open_requested_renderer() {
 }  // namespace
 
 bool video_open(const char *title) {
-#if defined(_WIN32)
+#if defined(__EMSCRIPTEN__)
+    (void)title;
+    if (g_open) return true;
+    video_load_settings();
+    g_forced_software = true;
+    g_gpu = false;
+    texture_set_backend(TextureBackend::SoftwareReference);
+    g_open = true;
+    return true;
+#elif defined(_WIN32)
     if (g_window) return true;
     video_load_settings();
     if (!create_window(title ? title : "Super Mario 64 DS")) return false;
@@ -1260,8 +1269,30 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
 }  // namespace
 #endif
 
+#if defined(__EMSCRIPTEN__)
+}  // namespace ntr
+extern "C" void web_present_screens(const uint32_t *top, const uint32_t *bottom, int width, int height);
+namespace ntr {
+#endif
+
 bool video_present_frame() {
-#if defined(_WIN32)
+#if defined(__EMSCRIPTEN__)
+    if (!g_open) return false;
+    ppu_scanout(ENGINE_A, g_top);
+    ppu_scanout_obj(ENGINE_A, g_top);
+    if (!g_pause_screen && ppu_geometry_active()) {
+        const uint8_t foreground_mask = ppu_backgrounds_above_3d();
+        ppu_scanout(ENGINE_A, g_foreground, true, foreground_mask);
+        gx_render(g_top);
+        for (int y = 0; y < SCREEN_H; ++y)
+            for (int x = 0; x < SCREEN_W; ++x)
+                if (g_foreground.px[y][x] >> 24) g_top.px[y][x] = g_foreground.px[y][x];
+    }
+    ppu_scanout(ENGINE_B, g_bottom, true, 0x0f);
+    if (video_bottom_objects_visible()) ppu_scanout_obj(ENGINE_B, g_bottom);
+    web_present_screens(&g_top.px[0][0], &g_bottom.px[0][0], SCREEN_W, SCREEN_H);
+    return true;
+#elif defined(_WIN32)
     if (!g_window || !g_open) return false;
     static const char *profile_path=std::getenv("SM64DS_PC_GPU_PROFILE");
     const auto video_start=profile_path?std::chrono::steady_clock::now():std::chrono::steady_clock::time_point{};
