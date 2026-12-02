@@ -16,3 +16,7 @@ void *pc_web_convert_thread(void *) { return nullptr; }
 void pc_web_delete_fiber(void *) {}
 void pc_web_message_box(const char *text, const char *title) { web_js_message_box(text ? text : "", title ? title : ""); }
 }
+
+extern "C" void pc_web_message_update(void *self) __asm__("_ZN7Message6UpdateEv");
+struct MessageUpdateProxy { void Update(); };
+void MessageUpdateProxy::Update() { pc_web_message_update(this); }

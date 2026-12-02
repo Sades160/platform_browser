@@ -163,15 +163,34 @@ def self_callers(data):
         index += 1
         pos = end
     out = set()
+    calls = collections.defaultdict(list)
     for target, offset, sym in relocs:
         if target != code_index or sym >= len(syms) or not syms[sym] or syms[sym][0] != 0:
             continue
-        callee = syms[sym][1]
         for start, stop, func in bodies:
-            if start <= offset < stop and func == callee:
-                for entry in syms:
-                    if entry and entry[0] == 0 and entry[1] == func and entry[2]:
-                        out.add(entry[2])
+            if start <= offset < stop:
+                calls[func].append(syms[sym])
+    defined = {entry[1] for entry in syms if entry and entry[0] == 0 and entry[2]}
+    sizes = {func: stop - start for start, stop, func in bodies}
+    memo = {}
+
+    def forwards(func, depth=0):
+        if func in memo:
+            return memo[func]
+        memo[func] = False
+        targets = calls.get(func, [])
+        result = any(t[1] == func or (t[2] or '').startswith('.L') and '_bitcast' in (t[2] or '') for t in targets)
+        if not result and len(targets) == 1 and sizes.get(func, 999) < 64:
+            callee = targets[0][1]
+            result = callee < imported or (depth < 4 and forwards(callee, depth + 1))
+        memo[func] = result
+        return result
+
+    for start, stop, func in bodies:
+        if forwards(func):
+            for entry in syms:
+                if entry and entry[0] == 0 and entry[1] == func and entry[2]:
+                    out.add(entry[2])
     return out
 
 

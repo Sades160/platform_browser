@@ -30,8 +30,8 @@ def main() -> int:
         end = image.find(b"\0", offset)
         if end < 0:
             sys.exit(f"title course label {index} has no terminator")
-        labels.append(image[offset:end + 1])
-        ordinals.append(ordinal)
+        labels.append(image[offset:min(len(image), max(end + 1, offset + 64))])
+        ordinals.append((ordinal, image[entry + 4], image[entry + 5]))
 
     lines = [
         "// Generated from the local European Rev 0 overlay 3 image.",
@@ -43,7 +43,7 @@ def main() -> int:
         lines.append(f"static volatile signed char pc_title_label_{index}[{len(data)}] = {{{values}}};")
     lines.append('extern "C" {')
     lines.append("PcTitleCourseText data_ov003_020b117c[0x36] = {")
-    for index, ordinal in enumerate(ordinals):
+    for index, (ordinal, _, _) in enumerate(ordinals):
         lines.append(f"    {{pc_title_label_{index}, {ordinal}}},")
     lines.extend(["};"])
     # The scene code aliases bytes 0/1 of each 8-byte course entry as two
@@ -51,9 +51,9 @@ def main() -> int:
     # storage too, retaining the special -2/-1 selectors at the final rows.
     course_ids = [0] * (COUNT * 8)
     sublevels = [0] * (COUNT * 8)
-    for index, ordinal in enumerate(ordinals):
-        course_ids[index * 8] = ordinal & 0xFF
-        sublevels[index * 8] = (ordinal >> 8) & 0xFF
+    for index, (_, course, sublevel) in enumerate(ordinals):
+        course_ids[index * 8] = course
+        sublevels[index * 8] = sublevel
     for name, values in (("data_ov003_020b1180", course_ids),
                          ("data_ov003_020b1181", sublevels)):
         lines.append(f"signed char {name}[{len(values)}] = {{")

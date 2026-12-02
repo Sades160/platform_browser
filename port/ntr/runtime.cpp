@@ -1,5 +1,5 @@
 #if defined(__EMSCRIPTEN__)
-#define PC_WEB_WEAK __attribute__((weak))
+#define PC_WEB_WEAK
 #else
 #define PC_WEB_WEAK
 #endif
