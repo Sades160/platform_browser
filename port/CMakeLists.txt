@@ -46,7 +46,9 @@ if(NOT EMSCRIPTEN)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MAP")
     add_compile_options(/Oy-)
 else()
-    add_compile_options(-fms-extensions -fms-compatibility -fno-strict-aliasing -fwrapv
+    set(CMAKE_C_COMPILER_LAUNCHER "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/cc_wrap.py")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/cc_wrap.py")
+    add_compile_options(-fms-extensions -fms-compatibility -fms-compatibility-version=19.40 -fno-strict-aliasing -fwrapv
         -Wno-register -Wno-error=return-mismatch -Wno-microsoft -Wno-ignored-pragmas
         -Wno-ignored-attributes -Wno-unknown-pragmas -Wno-return-type)
 endif()
