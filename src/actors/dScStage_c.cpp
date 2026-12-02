@@ -99,7 +99,11 @@ unsigned char _ZN8SaveData13GetCoinRecordEj(unsigned int lv);
 void _ZN8SaveData21SetCoinRecordIfHigherEah(int a, int b);
 void _ZN3G2x18SetBlendBrightnessEPVtts(volatile unsigned short *p, int val, short amt);
 void _ZN2GX11LoadOBJPlttEPKvjj(const void *p, unsigned int a, unsigned int b);
+#if defined(__EMSCRIPTEN__)
+extern unsigned char _ZN3OAM14BOUNCING_ARROWE[];
+#else
 void _ZN3OAM14BOUNCING_ARROWE(void);
+#endif
 void _ZN3OAM6RenderEbP7OamAttriiii5Fix12IiES3_ii(int sub, void *attr, int x, int y, int a, int cc, int fx, int fy, int rot, int mode);
 void _ZN3OAM6RenderEbP7OamAttriiiiP9Matrix2x2(bool sub, OamAttr *attr, int x, int y, int a, int cc, Matrix2x2 *mtx);
 void _ZN3OAM9RenderSubEP7OamAttrii(void *attr, int x, int y);

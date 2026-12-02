@@ -60,3 +60,14 @@ void web_host_halt(uint64_t frame) {
 }
 
 }
+
+#include "ntr/input.h"
+
+extern "C" EMSCRIPTEN_KEEPALIVE void web_set_touch(int down, int x, int y)
+{
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x > 255) x = 255;
+    if (y > 191) y = 191;
+    ntr::input_set_touch(down != 0, static_cast<uint16_t>(x), static_cast<uint16_t>(y));
+}

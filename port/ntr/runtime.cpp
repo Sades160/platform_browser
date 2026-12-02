@@ -1,3 +1,8 @@
+#if defined(__EMSCRIPTEN__)
+#define PC_WEB_WEAK __attribute__((weak))
+#else
+#define PC_WEB_WEAK
+#endif
 // Host implementations of the decomp's ARM assembly primitives.
 //
 // build/host-src/asm-shims.txt lists all 115 of them; this file covers the ones
@@ -24,12 +29,12 @@
 // ---------------------------------------------------------------------------
 
 #if !defined(__EMSCRIPTEN__)
-extern "C" unsigned int _ZN3IRQ7DisableEv(void) { return ntr::rt_irq_disable(); }
-extern "C" unsigned int _ZN3IRQ7RestoreEj(unsigned int prev) {
+extern "C" PC_WEB_WEAK unsigned int _ZN3IRQ7DisableEv(void) { return ntr::rt_irq_disable(); }
+extern "C" PC_WEB_WEAK unsigned int _ZN3IRQ7RestoreEj(unsigned int prev) {
     return ntr::rt_irq_restore(prev);
 }
 #endif
-extern "C" unsigned int _ZN3IRQ6EnableEv(void) { return ntr::rt_irq_enable(); }
+extern "C" PC_WEB_WEAK unsigned int _ZN3IRQ6EnableEv(void) { return ntr::rt_irq_enable(); }
 namespace IRQ {
 unsigned int Disable() { return ntr::rt_irq_disable(); }
 unsigned int Restore(unsigned int prev) { return ntr::rt_irq_restore(prev); }
@@ -149,25 +154,25 @@ unsigned g_ie;                      // IE word stand-in
 void (*g_gxfifo_handler)(void);     // handler for mask 0x200000
 }  // namespace
 
-extern "C" void *_ZN3IRQ13GetIRQHandlerEj(unsigned mask) {
+extern "C" PC_WEB_WEAK void *_ZN3IRQ13GetIRQHandlerEj(unsigned mask) {
     if (mask == 0x200000u) return reinterpret_cast<void *>(g_gxfifo_handler);
     return reinterpret_cast<void *>(ntr::rt_irq_get_handler(mask));
 }
-extern "C" void _ZN3IRQ13SetIRQHandlerEjPFvvE(unsigned mask, void (*h)(void)) {
+extern "C" PC_WEB_WEAK void _ZN3IRQ13SetIRQHandlerEjPFvvE(unsigned mask, void (*h)(void)) {
     ntr::rt_irq_set_handler(mask, h);
     if (mask == 0x200000u) g_gxfifo_handler = h;
 }
-extern "C" unsigned _ZN3IRQ10EnableIRQsEj(unsigned mask) {
+extern "C" PC_WEB_WEAK unsigned _ZN3IRQ10EnableIRQsEj(unsigned mask) {
     const unsigned prev = g_ie;
     g_ie |= mask;
     return prev;
 }
-extern "C" unsigned _ZN3IRQ11DisableIRQsEj(unsigned mask) {
+extern "C" PC_WEB_WEAK unsigned _ZN3IRQ11DisableIRQsEj(unsigned mask) {
     const unsigned prev = g_ie;
     g_ie &= ~mask;
     return prev;
 }
-extern "C" void _ZN3IRQ15ClearInterruptsEj(unsigned) {}
+extern "C" PC_WEB_WEAK void _ZN3IRQ15ClearInterruptsEj(unsigned) {}
 
 // DMA to the FIFO is the display-list path (func_0205a290). ctrl bit 30 is
 // IRQ-on-complete (the final chunk); a GXFIFO-destined chunk without it relies

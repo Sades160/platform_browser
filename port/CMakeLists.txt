@@ -1526,7 +1526,25 @@ target_include_directories(sm64ds_pc PRIVATE
 target_compile_definitions(sm64ds_pc PRIVATE SM64DS_PLATFORM_PC SM64DS_GAME_TARGET
     PORT_REPO_ROOT="${PORT_REPO_ROOT_ABS}")
 add_dependencies(sm64ds_pc pc_host_headers)
-target_link_libraries(sm64ds_pc PRIVATE ntr windowscodecs ole32 winmm)
+if(EMSCRIPTEN)
+    target_sources(sm64ds_pc PRIVATE $<TARGET_OBJECTS:ntr>)
+    add_dependencies(sm64ds_pc ntr)
+    target_include_directories(sm64ds_pc PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ntr/include")
+    target_link_options(sm64ds_pc PRIVATE "${CMAKE_BINARY_DIR}/web-sigfix.o")
+    target_link_options(sm64ds_pc PRIVATE -sJSPI -sGLOBAL_BASE=119537664 -sINITIAL_MEMORY=201326592
+        -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=2097152 -sEXIT_RUNTIME=0 -sINVOKE_RUN=0 -sMODULARIZE=1
+        -sEXPORT_NAME=SM64DS -sFORCE_FILESYSTEM=1
+        -sENVIRONMENT=web --js-library "${CMAKE_CURRENT_SOURCE_DIR}/web/platform/web_library.js" -sEXPORTED_RUNTIME_METHODS=FS,callMain,HEAPU8,HEAP16,HEAPU16 -Wl,--error-limit=0 -sERROR_ON_UNDEFINED_SYMBOLS=0 -sWARN_ON_UNDEFINED_SYMBOLS=1 -sSINGLE_FILE=1)
+    set_target_properties(sm64ds_pc PROPERTIES SUFFIX ".js")
+    add_custom_command(TARGET sm64ds_pc PRE_LINK
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/weaken_duplicates.py" "${CMAKE_BINARY_DIR}"
+        COMMAND ${CMAKE_COMMAND} -E env "EMCC=${CMAKE_C_COMPILER}" "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/fix_signatures.py" "${CMAKE_BINARY_DIR}" "${CMAKE_BINARY_DIR}/web-sigfix.o")
+    add_custom_command(TARGET sm64ds_pc POST_BUILD
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/package_web.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/web/shell/index.html" "$<TARGET_FILE:sm64ds_pc>" "${CMAKE_BINARY_DIR}/dist")
+else()
+    target_link_libraries(sm64ds_pc PRIVATE ntr windowscodecs ole32 winmm)
+endif()
 if(MSVC)
     # Reconstructed ARM routines can intentionally fall through while leaving
     # their result in the return register; retain that control flow on host.

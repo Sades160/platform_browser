@@ -104,7 +104,9 @@ namespace {
 
 // Reserve one DS region at its real address. Fixed low bases keep (u32)&x exact.
 void *map_fixed(uintptr_t base, size_t size) {
-#if defined(_WIN32)
+#if defined(__EMSCRIPTEN__)
+    void *p = reinterpret_cast<void *>(base);
+#elif defined(_WIN32)
     void *p = VirtualAlloc(reinterpret_cast<void *>(base), size,
                            MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
 #else

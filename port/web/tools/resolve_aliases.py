@@ -32,7 +32,7 @@ def demangle_itanium(names):
 def demangle_msvc(names):
     result = {}
     for name in names:
-        out = subprocess.run([tool('llvm-undname'), name], capture_output=True, text=True).stdout.splitlines()
+        out = [l for l in subprocess.run([tool('llvm-undname'), name], capture_output=True, text=True).stdout.splitlines() if l.strip()]
         result[name] = out[-1].strip() if out else name
     return result
 
@@ -41,6 +41,9 @@ def normalize(text):
     text = re.sub(r'\b(public|private|protected):\s*', '', text)
     text = re.sub(r'\b(__cdecl|__thiscall|__stdcall|__fastcall|static|virtual|class|struct|enum|union)\s+', '', text)
     text = text.replace('(void)', '()')
+    if '(' not in text:
+        tokens = text.replace('*', ' ').replace('&', ' ').split()
+        return tokens[-1] if tokens else text
     text = re.sub(r'\s+', '', text)
     if '(' in text:
         head, _, tail = text.partition('(')
@@ -66,6 +69,8 @@ def main():
         path = pathlib.Path(mapping.read_text().strip())
         if path.exists():
             objects[path] = mapping.with_suffix('.inc')
+        elif mapping.with_suffix('.inc').exists() and mapping.with_suffix('.inc').read_text():
+            mapping.with_suffix('.inc').write_text('')
     pairs = []
     for obj in objects:
         for raw in PCALT.findall(obj.read_bytes()):
@@ -80,12 +85,28 @@ def main():
         if not match:
             continue
         path, kind, symbol = match.groups()
+        if '__pcsig_' in symbol:
+            continue
         if kind == 'U':
             undefined.add(symbol)
-        elif kind not in 'w':
+        elif kind.isupper() and kind not in 'W':
             defined[symbol].add(pathlib.Path(path))
             kinds[symbol] = kind
-    unresolved = {s for s in undefined if s not in defined}
+    generated = set()
+    for obj, inc in objects.items():
+        body = inc.read_text() if inc.exists() else ''
+        names = set(re.findall(r'__asm__\("(\w+)"\) __attribute__', body))
+        names.update(re.findall(r'\.globl (\w+)', body))
+        names.update(re.findall(r'\b(?:char|void) (\w+)(?:\(void\))? __attribute__\(\(alias', body))
+        for name in names:
+            owners = defined.get(name)
+            if owners is not None:
+                owners.discard(obj)
+                if not owners:
+                    defined.pop(name, None)
+                    kinds.pop(name, None)
+                    generated.add(name)
+    unresolved = {s for s in undefined if s not in defined} | generated
     itanium_names = [s for s in set(defined) | unresolved if s.startswith('_Z')]
     demangled = demangle_itanium(itanium_names)
     by_full = collections.defaultdict(set)
@@ -98,9 +119,14 @@ def main():
     def resolve(name, pool):
         if name.startswith('?'):
             text = msvc.get(name, name)
+            base = qualified(text)
+            if base.startswith('_Z') or ('::' not in base and base in pool):
+                return {base} & pool
             hits = {s for s in by_full.get(normalize(text), set()) if s in pool}
             if not hits:
-                hits = {s for s in by_name.get(qualified(text), set()) if s in pool}
+                hits = {s for s in by_name.get(base, set()) if s in pool}
+                if len(hits) != 1:
+                    return set()
             return hits
         if name.startswith('_Z') and name in pool:
             return {name}
@@ -112,16 +138,32 @@ def main():
     for _ in range(4):
         progress = False
         for left, right, _ in pairs:
+            vtable = re.fullmatch(r'\?\?_7(\w+)@@6B@', right)
+            if vtable:
+                symbol = f'_ZTV{len(vtable.group(1))}{vtable.group(1)}'
+                if symbol in defined and kinds.get(symbol) == 'D':
+                    for alias in resolve(left, unresolved - satisfied):
+                        if alias in defined:
+                            continue
+                        owner = sorted(defined[symbol])[0]
+                        lines[owner].add(f'__asm__(".globl {alias}\\n.set {alias}, {symbol}+8\\n");')
+                        satisfied.add(alias)
+                        defined[alias].add(owner)
+                        kinds[alias] = 'D'
+                        progress = True
+                continue
             targets = resolve(right, set(defined))
             if not targets:
                 continue
             target = sorted(targets)[0]
             for alias in resolve(left, unresolved - satisfied):
+                if alias == target or alias in defined:
+                    continue
                 owner = sorted(defined[target])[0]
                 if kinds.get(target) in FUNCTION_TYPES:
-                    decl = f'extern "C" void {alias}(void) __attribute__((alias("{target}")));'
+                    decl = f'PCX_EXTERN_C void __pcalias_{len(satisfied)}(void) __asm__("{alias}") __attribute__((alias("{target}")));'
                 else:
-                    decl = f'extern "C" char {alias}[] __attribute__((alias("{target}")));'
+                    decl = f'__asm__(".globl {alias}\\n.set {alias}, {target}\\n");'
                 lines[owner].add(decl)
                 satisfied.add(alias)
                 defined[alias].add(owner)
@@ -134,7 +176,7 @@ def main():
         body = lines.get(obj, set())
         text = ''
         if body:
-            text = '#ifdef __cplusplus\n' + '\n'.join(sorted(body)).replace('extern "C" ', 'extern "C" ') + '\n#else\n' + '\n'.join(sorted(b.replace('extern "C" ', '') for b in body)) + '\n#endif\n'
+            text = '#ifdef __cplusplus\n#define PCX_EXTERN_C extern "C"\n#else\n#define PCX_EXTERN_C\n#endif\n' + '\n'.join(sorted(body)) + '\n#undef PCX_EXTERN_C\n'
         if inc.read_text() != text:
             inc.write_text(text)
             changed += 1

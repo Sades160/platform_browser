@@ -47,7 +47,11 @@ FASTCALL_DEF = re.compile(r'(__fastcall\s+[\w:<>#]+\s*\(\s*[^,()]+?)\s*,\s*void\
 FASTCALL_PTR = re.compile(r'(__fastcall\s*\*\s*\w*\s*\)\s*\(\s*[^,()]+?)\s*,\s*void\s*\*\s*(?:\w+\s*)?(?=[,)])')
 
 
+DATA_AS_FUNCTION = re.compile(r'^(?P<indent>[ \t]*)extern\s+(?:const\s+)?(?:unsigned\s+)?(?:int|char|u8|u16|u32|s32|void\s*\*)\s+(?P<name>func_\w+|_Z\w*[CD][0-2]Ev)\s*(?:\[\s*\])?\s*;', re.M)
+
+
 def web_transform(text):
+    text = DATA_AS_FUNCTION.sub(lambda m: f"{m.group('indent')}extern void {m.group('name')}(void);", text)
     if '__fastcall' in text:
         text = FASTCALL_DEF.sub(r'\1', text)
         text = FASTCALL_PTR.sub(r'\1', text)
@@ -331,7 +335,7 @@ def main():
             source = pathlib.Path(args[source_index])
             if source.suffix in ('.c', '.cpp', '.cc', '.cxx'):
                 text = source.read_text(encoding='utf-8', errors='surrogateescape')
-                if 'alternatename' in text or '__fastcall' in text:
+                if 'alternatename' in text or '__fastcall' in text or DATA_AS_FUNCTION.search(text):
                     lang = 'c++' if source.suffix != '.c' or '-x' in args and args[args.index('-x') + 1] == 'c++' else 'c'
                     out_dir = cwd / 'web-alt'
                     out_dir.mkdir(exist_ok=True)

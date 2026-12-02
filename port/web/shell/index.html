@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Super Mario 64 DS - Browser Port</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #101014; color: #e8e8ee; font: 15px/1.45 system-ui, sans-serif; }
+body { display: flex; align-items: center; justify-content: center; }
+#picker { width: min(92vw, 460px); padding: 28px; border-radius: 14px; background: #1b1b22; box-shadow: 0 10px 40px #0008; }
+#picker h1 { margin: 0 0 6px; font-size: 20px; }
+#picker p { margin: 0 0 14px; color: #a9a9b6; }
+#drop { display: block; padding: 26px 16px; border: 2px dashed #4a4a5c; border-radius: 10px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+#drop.hover, #drop:hover { border-color: #e2403a; background: #24242e; }
+#drop strong { display: block; font-size: 16px; margin-bottom: 4px; }
+#file { display: none; }
+button { font: inherit; color: inherit; background: #2c2c38; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+button.primary { background: #e2403a; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+#saved { display: none; margin-top: 14px; gap: 8px; }
+#saved.show { display: flex; }
+#saved .primary { flex: 1; }
+#status { min-height: 1.4em; margin-top: 14px; color: #a9a9b6; }
+#status.error { color: #ff7b74; }
+#options { margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; color: #a9a9b6; font-size: 14px; }
+#options select { font: inherit; background: #2c2c38; color: inherit; border: 0; border-radius: 6px; padding: 5px 8px; }
+#game { display: none; height: 100%; width: 100%; align-items: center; justify-content: center; flex-direction: column; }
+#game.show { display: flex; }
+#screen { image-rendering: pixelated; background: #000; touch-action: none; height: min(100vh, calc(100vw * 2)); aspect-ratio: 256 / 384; max-width: 100vw; }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2c2c38; padding: 10px 16px; border-radius: 8px; display: none; max-width: 90vw; }
+#toast.show { display: block; }
+</style>
+</head>
+<body>
+<section id="picker">
+  <h1>Super Mario 64 DS</h1>
+  <p>Choose your own copy of the game (European ROM, .nds). It stays on this device and is never uploaded.</p>
+  <label id="drop" for="file"><strong>Select ROM file</strong>or drop it here</label>
+  <input id="file" type="file" accept=".nds,application/octet-stream">
+  <div id="saved"><button class="primary" id="resume">Play with saved ROM</button><button id="forget">Forget</button></div>
+  <div id="options">
+    <label for="speed">Performance</label>
+    <select id="speed">
+      <option value="1">Full (60 fps)</option>
+      <option value="2">Low-end (30 fps)</option>
+      <option value="3">Very low-end (20 fps)</option>
+    </select>
+  </div>
+  <div id="status"></div>
+</section>
+<section id="game"><canvas id="screen" width="256" height="384"></canvas></section>
+<div id="toast"></div>
+<script>
+(function () {
+  var EXPECTED = 'ce5829aaa79f06c67140ed1f45cbca738b0a9d0180538c8c1498472d859db032';
+  var $ = function (id) { return document.getElementById(id); };
+  var status = function (text, error) { $('status').textContent = text; $('status').className = error ? 'error' : ''; };
+  var toast = function (text) { var t = $('toast'); t.textContent = text; t.className = 'show'; clearTimeout(t.timer); t.timer = setTimeout(function () { t.className = ''; }, 5000); };
+  var speed = $('speed');
+  try { speed.value = localStorage.getItem('sm64ds-speed') || '1'; } catch (e) {}
+  speed.onchange = function () { try { localStorage.setItem('sm64ds-speed', speed.value); } catch (e) {} };
+
+  var db = function () {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('no storage'));
+      var req = indexedDB.open('sm64ds-web', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('rom'); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  };
+  var store = function (mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (resolve, reject) {
+        var tx = d.transaction('rom', mode), req = fn(tx.objectStore('rom'));
+        tx.oncomplete = function () { resolve(req && req.result); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  };
+  var saveRom = function (bytes) { return store('readwrite', function (s) { return s.put(bytes, 'rom'); }).catch(function () {}); };
+  var loadRom = function () { return store('readonly', function (s) { return s.get('rom'); }).catch(function () { return null; }); };
+  var forgetRom = function () { return store('readwrite', function (s) { return s.delete('rom'); }).catch(function () {}); };
+
+  var hex = function (buffer) { return Array.prototype.map.call(new Uint8Array(buffer), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); };
+  var verify = function (bytes) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(true);
+    return crypto.subtle.digest('SHA-256', bytes).then(function (d) { return hex(d) === EXPECTED; });
+  };
+
+  var accept = function (bytes, remember) {
+    status('Checking ROM...');
+    return verify(bytes).then(function (ok) {
+      if (!ok) { status('This file is not the supported ROM (European Super Mario 64 DS, revision 0).', true); return; }
+      if (remember) saveRom(bytes);
+      start(new Uint8Array(bytes));
+    });
+  };
+  var readFile = function (file) {
+    if (!file) return;
+    status('Reading ' + file.name + '...');
+    file.arrayBuffer().then(function (b) { return accept(b, true); }).catch(function () { status('Could not read that file.', true); });
+  };
+  $('file').onchange = function (e) { readFile(e.target.files[0]); };
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('hover'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('hover'); }); });
+  drop.addEventListener('drop', function (e) { readFile(e.dataTransfer.files[0]); });
+  $('forget').onclick = function () { forgetRom().then(function () { $('saved').className = ''; status('Saved ROM removed from this browser.'); }); };
+  loadRom().then(function (bytes) {
+    if (!bytes) return;
+    $('saved').className = 'show';
+    $('resume').onclick = function () { $('resume').disabled = true; accept(bytes, false); };
+  });
+
+  var canvas = $('screen'), ctx = canvas.getContext('2d', { alpha: false }), image = ctx.createImageData(256, 384);
+  var screenView = {
+    blit: function (bytes, w, h, bottomChanged) {
+      if (w !== image.width || h !== image.height) { canvas.width = w; canvas.height = h; image = ctx.createImageData(w, h); }
+      if (bottomChanged) { image.data.set(bytes); ctx.putImageData(image, 0, 0); }
+      else { var half = w * (h >> 1) * 4; image.data.set(bytes.subarray(0, half)); ctx.putImageData(image, 0, 0, 0, 0, w, h >> 1); }
+    }
+  };
+
+  var keys = new Uint8Array(256);
+  var gameKeys = function (e) { return document.body.classList.contains('playing') && e.keyCode < 256; };
+  window.addEventListener('keydown', function (e) { if (gameKeys(e)) { keys[e.keyCode] = 1; e.preventDefault(); } });
+  window.addEventListener('keyup', function (e) { if (gameKeys(e)) { keys[e.keyCode] = 0; e.preventDefault(); } });
+  window.addEventListener('blur', function () { keys.fill(0); });
+
+  var touch = function (module) {
+    var down = false;
+    var send = function (e, pressed) {
+      var r = canvas.getBoundingClientRect();
+      var x = Math.floor((e.clientX - r.left) * 256 / r.width), y = Math.floor((e.clientY - r.top) * 384 / r.height) - 192;
+      if (pressed && y < 0) return;
+      module._web_set_touch(pressed ? 1 : 0, x, Math.max(0, y));
+    };
+    canvas.addEventListener('pointerdown', function (e) { down = true; canvas.setPointerCapture(e.pointerId); send(e, true); e.preventDefault(); });
+    canvas.addEventListener('pointermove', function (e) { if (down) send(e, true); });
+    var up = function (e) { if (down) { down = false; send(e, false); } };
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+  };
+
+  var start = function (rom) {
+    status('Starting...');
+    if (typeof SM64DS !== 'function') { status('Game code is missing from this page.', true); return; }
+    var interval = Math.max(1, parseInt(speed.value, 10) || 1);
+    SM64DS({
+      canvas: canvas,
+      screenView: screenView,
+      webKeys: keys,
+      presentInterval: interval,
+      maxFrameSkip: interval > 1 ? 3 : 1,
+      onMessage: function (title, text) { toast(title + ': ' + text); },
+      print: function (t) { console.log(t); },
+      printErr: function (t) { console.warn(t); }
+    }).then(function (module) {
+      module.FS.writeFile('/rom.nds', rom);
+      $('picker').style.display = 'none';
+      $('game').className = 'show';
+      document.body.classList.add('playing');
+      touch(module);
+      try { module.callMain(['/rom.nds']); } catch (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e); toast('The game stopped: ' + e); } }
+    }).catch(function (e) { console.error(e); status('Could not start the game: ' + e, true); });
+  };
+  if (!('Suspending' in WebAssembly)) status('This browser is too old to run the game. Please update Chrome.', true);
+})();
+</script>
+<script src="sm64ds_pc.js"></script>
+</body>
+</html>
