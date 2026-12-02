@@ -1,4 +1,5 @@
 import ast
+import builtins
 import json
 import os
 import pathlib
@@ -18,12 +19,105 @@ class PlantedRetry(Exception):
     pass
 
 
+VARIANT = int(os.environ['ROMLESS_VARIANT']) if os.environ.get('ROMLESS_VARIANT') else None
+BASES = {}
+
+
+def tag_bases():
+    files = [EXTRACTED / 'arm9_dec.bin'] + sorted((EXTRACTED / 'overlays').glob('overlay_*.bin'))
+    bases = {}
+    cursor = 0
+    for path in files:
+        if path.is_file():
+            bases[str(path.resolve())] = cursor
+            cursor += (path.stat().st_size + 0xfff) & ~0xfff
+    return bases
+
+
+def tag_value(path, offset, width):
+    base = BASES.get(path)
+    if base is None:
+        return None
+    value = 0
+    for j in range(width):
+        digit = ((base + offset + j) >> (7 * (VARIANT % 4))) & 0x7f
+        if VARIANT >= 4:
+            digit ^= 0x7f
+        value |= digit << (8 * j)
+    return value
+
+
+class TrackedInt(int):
+    def __new__(cls, value, path, offset, width, shift=0):
+        obj = super().__new__(cls, value)
+        obj.path = path
+        obj.offset = offset
+        obj.width = width
+        obj.shift = shift
+        return obj
+
+    def shown(self):
+        if VARIANT is None or (self.width == 4 and 0x01ff8000 <= int(self) < 0x02800000):
+            return int(self)
+        value = tag_value(self.path, self.offset, self.width)
+        if value is None:
+            return int(self)
+        return value
+
+    def __format__(self, spec):
+        return format(self.shown(), spec)
+
+    def __str__(self):
+        return str(self.shown())
+
+    __repr__ = __str__
+
+    def _shifted(self, delta):
+        if not isinstance(delta, TrackedInt) and isinstance(delta, int) and delta % (1 << (8 * self.width)) == 0:
+            return TrackedInt(int(self) + delta, self.path, self.offset, self.width, self.shift + delta)
+        return None
+
+    def __sub__(self, other):
+        result = self._shifted(-other) if isinstance(other, int) else None
+        return result if result is not None else int(self) - other
+
+    def __add__(self, other):
+        result = self._shifted(other) if isinstance(other, int) else None
+        return result if result is not None else int(self) + other
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return -int(self)
+
+
+def wrap_values(fmt, buffer, offset, values):
+    if not isinstance(buffer, TrackedBytes):
+        return values
+    out = []
+    for index, value in enumerate(values):
+        if type(value) is int:
+            try:
+                code, at = element_layout(fmt, index)
+                if offset + at + struct.calcsize(code) > buffer.limit:
+                    raise ValueError
+                value = TrackedInt(value, buffer.path, buffer.base + offset + at, struct.calcsize(code))
+            except Exception:
+                pass
+        out.append(value)
+    return tuple(out)
+
+
 class TrackedBytes(bytes):
-    def __new__(cls, data, path, base):
+    def __new__(cls, data, path, base, limit=None):
         obj = super().__new__(cls, data)
         obj.path = path
         obj.base = base
+        obj.limit = len(obj) if limit is None else max(0, min(limit, len(obj)))
         return obj
+
+    def __add__(self, other):
+        return TrackedBytes(bytes.__add__(self, other), self.path, self.base, self.limit)
 
     def _ensure(self, pattern):
         if isinstance(pattern, (bytes, bytearray)) and len(pattern) >= 8 and bytes.find(self, pattern) < 0:
@@ -50,12 +144,19 @@ class TrackedBytes(bytes):
         self._ensure(pattern)
         return bytes.index(self, pattern, *args)
 
+    def __iter__(self):
+        for index, value in enumerate(bytes.__iter__(self)):
+            yield TrackedInt(value, self.path, self.base + index, 1) if index < self.limit else value
+
     def __getitem__(self, key):
         result = bytes.__getitem__(self, key)
+        if isinstance(key, int):
+            index = key if key >= 0 else len(self) + key
+            return TrackedInt(result, self.path, self.base + index, 1) if index < self.limit else result
         if isinstance(key, slice):
             start, _, step = key.indices(len(self))
             if step == 1:
-                return TrackedBytes(result, self.path, self.base + start)
+                return TrackedBytes(result, self.path, self.base + start, self.limit - start)
         return result
 
 
@@ -116,13 +217,28 @@ CALL_LOG = None
 def install_struct_hook():
     original = struct.unpack_from
 
+    original_unpack = struct.unpack
+    original_iter = struct.iter_unpack
+
     def unpack_from(fmt, buffer, offset=0):
         result = original(fmt, buffer, offset)
         if CALL_LOG is not None and isinstance(buffer, TrackedBytes):
             CALL_LOG.append((fmt, buffer, offset, result))
-        return result
+        return wrap_values(fmt, buffer, offset, result)
+
+    def unpack(fmt, buffer):
+        return wrap_values(fmt, buffer, 0, original_unpack(fmt, buffer))
+
+    def iter_unpack(fmt, buffer):
+        size = struct.calcsize(fmt)
+        for index, result in enumerate(original_iter(fmt, buffer)):
+            yield wrap_values(fmt, buffer, index * size, result)
 
     struct.unpack_from = unpack_from
+    struct.unpack = unpack
+    struct.iter_unpack = iter_unpack
+    original_hex = builtins.hex
+    builtins.hex = lambda value: original_hex(value.shown() if isinstance(value, TrackedInt) else value)
 
 
 def traced_read(node, frame):
@@ -372,6 +488,7 @@ def analyse(exc):
 
 
 def child(script, args):
+    BASES.update(tag_bases())
     install_hooks()
     install_struct_hook()
     sys.argv = [script] + args

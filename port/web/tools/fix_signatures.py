@@ -257,9 +257,9 @@ def missing_data(units, root):
     sizes = symbol_sizes(root)
     out = []
     for name in sorted(wanted - defined):
-        if name.startswith('__') or name.startswith('_Z'):
+        if name.startswith('__') or name.startswith('_Z') or name not in sizes:
             continue
-        size = sizes.get(name, 256)
+        size = sizes[name]
         out.append(f'__attribute__((aligned(16))) unsigned char pcbss_{len(out)}[{size}] __asm__("{name}");')
     return out
 

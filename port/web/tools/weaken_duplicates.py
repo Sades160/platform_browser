@@ -1,4 +1,5 @@
 import collections
+import json
 import os
 import pathlib
 import sys
@@ -66,15 +67,128 @@ def symbols(data):
     return out
 
 
-def rank(path, build):
+def self_callers(data):
+    if data[:4] != b'\0asm':
+        return set()
+    pos = 8
+    index = 0
+    imported = 0
+    bodies = []
+    code_index = None
+    relocs = []
+    syms = []
+    while pos < len(data):
+        section = data[pos]
+        size, body = leb(data, pos + 1)
+        end = body + size
+        if section == 2:
+            count, p = leb(data, body)
+            for _ in range(count):
+                n, p = leb(data, p)
+                p += n
+                n, p = leb(data, p)
+                p += n
+                kind = data[p]
+                p += 1
+                if kind == 0:
+                    imported += 1
+                    _, p = leb(data, p)
+                elif kind == 1:
+                    p += 1
+                    flags = data[p]
+                    _, p = leb(data, p + 1)
+                    if flags & 1:
+                        _, p = leb(data, p)
+                elif kind == 2:
+                    flags = data[p]
+                    _, p = leb(data, p + 1)
+                    if flags & 1:
+                        _, p = leb(data, p)
+                elif kind == 3:
+                    p += 2
+                else:
+                    p += 1
+                    _, p = leb(data, p)
+        if section == 10:
+            code_index = index
+            count, p = leb(data, body)
+            for i in range(count):
+                n, q = leb(data, p)
+                bodies.append((p - body, q + n - body, imported + i))
+                p = q + n
+        elif section == 0:
+            n, p = leb(data, body)
+            name = data[p:p + n]
+            p += n
+            if name.startswith(b'reloc.'):
+                target, p = leb(data, p)
+                count, p = leb(data, p)
+                for _ in range(count):
+                    kind = data[p]
+                    offset, p = leb(data, p + 1)
+                    sym, p = leb(data, p)
+                    if kind in (3, 4, 5, 8, 9, 11, 14, 15, 16, 17, 21, 22, 23, 25):
+                        _, p = leb(data, p)
+                    if kind == 0:
+                        relocs.append((target, offset, sym))
+            elif name == b'linking':
+                _, p = leb(data, p)
+                while p < end:
+                    kind = data[p]
+                    length, payload = leb(data, p + 1)
+                    if kind == 8:
+                        count, q = leb(data, payload)
+                        for _ in range(count):
+                            sym_kind = data[q]
+                            flags, q = leb(data, q + 1)
+                            entry = None
+                            if sym_kind in (0, 2, 4, 5):
+                                idx, q = leb(data, q)
+                                nm = None
+                                if not flags & UNDEFINED or flags & EXPLICIT_NAME:
+                                    n2, q = leb(data, q)
+                                    nm = data[q:q + n2].decode('utf-8', 'replace')
+                                    q += n2
+                                entry = (sym_kind, idx, nm)
+                            elif sym_kind == 1:
+                                n2, q = leb(data, q)
+                                q += n2
+                                if not flags & UNDEFINED:
+                                    for _ in range(3):
+                                        _, q = leb(data, q)
+                            elif sym_kind == 3:
+                                _, q = leb(data, q)
+                            syms.append(entry)
+                    p = payload + length
+        index += 1
+        pos = end
+    out = set()
+    for target, offset, sym in relocs:
+        if target != code_index or sym >= len(syms) or not syms[sym] or syms[sym][0] != 0:
+            continue
+        callee = syms[sym][1]
+        for start, stop, func in bodies:
+            if start <= offset < stop and func == callee:
+                for entry in syms:
+                    if entry and entry[0] == 0 and entry[1] == func and entry[2]:
+                        out.add(entry[2])
+    return out
+
+
+def rank(path, build, name=None, forwarders=None):
     text = str(path)
-    if '/sm64ds_pc.dir/pc-boot-src/' in text or '/platform_browser/src/' in text:
+    host = not any(part in text for part in ('/pc-boot-src/', '/platform_browser/src/', '/host-src/', '/web-asm/'))
+    if host and not (forwarders and name in forwarders.get(path, ())):
         return 0
-    if '/host-src/' in text:
+    if '/sm64ds_pc.dir/pc-boot-src/' in text:
         return 1
-    if '/web-asm/' in text:
+    if '/host-src/' in text:
+        return 2
+    if '/platform_browser/src/' in text:
         return 3
-    return 2
+    if '/web-asm/' in text:
+        return 5
+    return 4
 
 
 def archive_members(path):
@@ -92,8 +206,29 @@ def archive_members(path):
     return data, members
 
 
+def revert(build):
+    journal = build / 'web-weakened.json'
+    if not journal.is_file():
+        return
+    for entry in json.loads(journal.read_text()):
+        path = pathlib.Path(entry['path'])
+        if not path.is_file():
+            continue
+        stat = path.stat()
+        if stat.st_mtime_ns != entry['mtime'] or stat.st_size != entry['size']:
+            continue
+        data = bytearray(path.read_bytes())
+        for pos in entry['positions']:
+            data[pos] &= ~LOCAL
+        path.write_bytes(bytes(data))
+        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    journal.unlink()
+
+
 def main():
     build = pathlib.Path(sys.argv[1]).resolve()
+    revert(build)
+    journal = []
     units = []
     for obj in sorted((build / 'CMakeFiles/sm64ds_pc.dir').rglob('*.o')) + sorted((build / 'CMakeFiles/ntr.dir').rglob('*.o')):
         units.append((obj, 0, None))
@@ -114,10 +249,14 @@ def main():
             if name and kind in (0, 1) and not flags & (UNDEFINED | LOCAL) and not flags & WEAK:
                 owners[name].append(unit)
     weaken = collections.defaultdict(set)
+    forwarders = {}
     for name, objs in owners.items():
         if len(objs) < 2:
             continue
-        keep = min(objs, key=lambda u: (rank(u[0], build), str(u[0]), u[1]))
+        for unit in objs:
+            if unit[0] not in forwarders:
+                forwarders[unit[0]] = self_callers(bytes(table[unit][0]))
+        keep = min(objs, key=lambda u: (rank(u[0], build, name, forwarders), str(u[0]), u[1]))
         for unit in objs:
             if unit != keep:
                 weaken[unit].add(name)
@@ -127,14 +266,17 @@ def main():
         path, start, size = unit
         data, entries = table[unit]
         patched = bytearray(data)
+        positions = []
         for name, kind, flags, flag_pos in entries:
             if name in names and kind in (0, 1) and not flags & (UNDEFINED | LOCAL | WEAK):
                 patched[flag_pos] |= LOCAL
+                positions.append(flag_pos)
                 total += 1
         if size is None:
             stat = path.stat()
             path.write_bytes(bytes(patched))
             os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            journal.append({'path': str(path), 'mtime': stat.st_mtime_ns, 'size': stat.st_size, 'positions': positions})
         else:
             archives[path][start:start + size] = patched
             touched.add(path)
@@ -142,6 +284,7 @@ def main():
         stat = path.stat()
         path.write_bytes(bytes(archives[path]))
         os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    (build / 'web-weakened.json').write_text(json.dumps(journal))
     print(f'weakened={total} units={len(weaken)}')
 
 

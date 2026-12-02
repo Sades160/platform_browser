@@ -145,6 +145,129 @@ button:disabled { opacity: .5; cursor: default; }
     canvas.addEventListener('pointercancel', up);
   };
 
+
+  var u16 = function (b, o) { return b[o] | (b[o + 1] << 8); };
+  var u32 = function (b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; };
+  var blz = function (input) {
+    var size = input.length, appended = 0, found = false, packed = 0, extra = 0, headerLen = 0, compLen = 0;
+    for (; appended < 0x20 && appended + 8 <= size; appended += 4) {
+      var footer = size - appended - 8;
+      packed = u32(input, footer); extra = u32(input, footer + 4);
+      headerLen = packed >>> 24; compLen = packed & 0xffffff;
+      if (headerLen < 8 || compLen > footer + 8 || headerLen > footer + 8) continue;
+      var ok = true;
+      for (var i = footer + 8 - headerLen; i < footer; i++) if (input[i] !== 0xff) { ok = false; break; }
+      if (ok) { found = true; break; }
+    }
+    if (!found || !extra) throw new Error('bad compressed module');
+    var baseSize = size - appended, pass = baseSize - compLen, streamSize = compLen - headerLen;
+    var decoded = new Uint8Array(baseSize - pass + extra), total = decoded.length;
+    var produced = 0, consumed = 0, flags = 0, mask = 1, stream = pass;
+    while (produced < total) {
+      if (mask === 1) { if (consumed >= streamSize) throw new Error('truncated module'); flags = input[stream + streamSize - 1 - consumed++]; mask = 0x80; }
+      else mask >>= 1;
+      if (flags & mask) {
+        var first = input[stream + streamSize - 1 - consumed++], second = input[stream + streamSize - 1 - consumed++];
+        var length = (first >> 4) + 3, disp = (((first & 15) << 8) | second) + 3;
+        if (disp > produced) disp = 2;
+        if (length > total - produced) throw new Error('corrupt module');
+        var src = produced - disp;
+        for (var j = 0; j < length; j++) decoded[total - 1 - produced++] = decoded[total - 1 - src++];
+      } else decoded[total - 1 - produced++] = input[stream + streamSize - 1 - consumed++];
+    }
+    var out = new Uint8Array(size + extra);
+    out.set(input.subarray(0, pass), 0);
+    out.set(decoded, pass);
+    out.set(input.subarray(baseSize), pass + decoded.length);
+    return out;
+  };
+  var readRom = function (rom) {
+    var fntOff = u32(rom, 0x40), fntSize = u32(rom, 0x44), fatOff = u32(rom, 0x48), fatSize = u32(rom, 0x4c);
+    var files = [];
+    for (var i = 0; i < fatSize / 8; i++) files.push({ start: u32(rom, fatOff + i * 8), end: u32(rom, fatOff + i * 8 + 4), path: '' });
+    var fnt = rom.subarray(fntOff, fntOff + fntSize), seen = {};
+    var walk = function (dir, prefix, depth) {
+      if (depth > 32 || seen[dir]) return;
+      seen[dir] = 1;
+      var rec = (dir & 0xfff) * 8, off = u32(fnt, rec), id = u16(fnt, rec + 4);
+      while (off < fnt.length) {
+        var type = fnt[off++];
+        if (!type) break;
+        var len = type & 0x7f, name = '';
+        for (var k = 0; k < len; k++) name += String.fromCharCode(fnt[off + k]);
+        off += len;
+        if (type & 0x80) { var sub = u16(fnt, off); off += 2; walk(sub, prefix + name + '/', depth + 1); }
+        else { if (files[id]) files[id].path = prefix + name; id++; }
+      }
+    };
+    walk(0xf000, '', 0);
+    var overlays = [], ovtOff = u32(rom, 0x50), ovtSize = u32(rom, 0x54);
+    for (var o = 0; o < ovtSize; o += 32) {
+      var e = ovtOff + o, fileId = u32(rom, e + 24), info = u32(rom, e + 28);
+      var stored = rom.subarray(files[fileId].start, files[fileId].end);
+      overlays[u32(rom, e)] = { ram: u32(rom, e + 4), data: stored, compressed: (info >>> 24) & 1 };
+    }
+    var arm9Off = u32(rom, 0x20), arm9Ram = u32(rom, 0x28), arm9Size = u32(rom, 0x2c);
+    return { files: files, overlays: overlays, arm9: rom.subarray(arm9Off, arm9Off + arm9Size), arm9Ram: arm9Ram };
+  };
+  var arm9Image = function (arm9, ram) {
+    for (var p = 0; p + 0x24 <= arm9.length; p += 4) {
+      if (u32(arm9, p) === 0xdec00621 && u32(arm9, p + 4) === 0x2106c0de) {
+        var params = p - 0x1c, end = u32(arm9, params + 0x14);
+        if (!end) return arm9;
+        var cut = end - ram, out = blz(arm9.subarray(0, cut)), whole = new Uint8Array(out.length + arm9.length - cut);
+        whole.set(out); whole.set(arm9.subarray(cut), out.length);
+        return whole;
+      }
+    }
+    return arm9;
+  };
+  var overlayImage = function (ov) { return ov.compressed ? blz(ov.data) : ov.data; };
+  var kind = function (path) { var m = /\.[^.\/]+$/.exec(path); return ({ '.bca': 'animation', '.bmd': 'model', '.btp': 'texture-sequence', '.kcl': 'collision', '.narc': 'archive', '.sdat': 'sound-archive', '.bin': 'data' })[m ? m[0].toLowerCase() : ''] || 'file'; };
+  var hex4 = function (n) { return '0x' + ('000' + n.toString(16)).slice(-4); };
+  var installRom = function (module, rom) {
+    var FS = module.FS, info = readRom(rom), root = '/game';
+    FS.mkdirTree(root + '/build/assets');
+    var dirs = {}, byPath = {}, rows = ['file_id\thex_id\tpath\tkind\tsize'];
+    info.files.forEach(function (f, id) {
+      if (!f.path) return;
+      byPath[f.path] = id;
+      var full = root + '/extracted/dsd/files/' + f.path, dir = full.slice(0, full.lastIndexOf('/'));
+      if (!dirs[dir]) { FS.mkdirTree(dir); dirs[dir] = 1; }
+      FS.writeFile(full, rom.subarray(f.start, f.end), { canOwn: true });
+      rows.push(id + '\t' + hex4(id) + '\t' + f.path + '\t' + kind(f.path) + '\t' + (f.end - f.start));
+    });
+    FS.writeFile(root + '/build/assets/files.tsv', rows.join('\n') + '\n');
+    var ov0 = overlayImage(info.overlays[0]), table = 0x020bd4b8 - info.overlays[0].ram, handles = ['handle\thex_handle\tfile_id\thex_file_id\tpath\tkind\tsize'];
+    for (var h = 0; h < 0x80a; h++) {
+      var ptr = u32(ov0, table + h * 4) - info.overlays[0].ram, end = ptr, path = '';
+      while (end < ov0.length && ov0[end]) path += String.fromCharCode(ov0[end++]);
+      var id = byPath[path];
+      if (id === undefined) throw new Error('asset ' + h + ' missing: ' + path);
+      handles.push(h + '\t' + hex4(h) + '\t' + id + '\t' + hex4(id) + '\t' + path + '\t' + kind(path) + '\t' + (info.files[id].end - info.files[id].start));
+    }
+    FS.writeFile(root + '/build/assets/handles.tsv', handles.join('\n') + '\n');
+    var map = window.SM64DS_ROM_MAP;
+    if (map) {
+      var images = {}, heap = module.HEAPU8, mods = map.modules;
+      var image = function (name) {
+        if (images[name]) return images[name];
+        var m = /overlay_(\d+)\.bin$/.exec(name);
+        return (images[name] = m ? overlayImage(info.overlays[parseInt(m[1], 10)]) : arm9Image(info.arm9, info.arm9Ram));
+      };
+      var runs = map.runs;
+      for (var r = 0; r < runs.length; r += 3) {
+        var addr = runs[r], g = runs[r + 1], len = runs[r + 2], k = mods.length - 1;
+        while (k > 0 && mods[k][1] > g) k--;
+        var img = image(mods[k][0]), off = g - mods[k][1];
+        if (off + len <= img.length) heap.set(img.subarray(off, off + len), addr);
+      }
+    }
+    module.ENV.SM64DS_ASSET_ROOT = root;
+    new URLSearchParams(location.search).getAll('env').forEach(function (pair) { var at = pair.indexOf('='); if (at > 0) module.ENV[pair.slice(0, at)] = pair.slice(at + 1); });
+    if (/[?&]trace=1/.test(location.search)) module.ENV.SM64DS_PC_TRACE = '1';
+    FS.writeFile('/rom.nds', rom, { canOwn: true });
+  };
   var start = function (rom) {
     status('Starting...');
     if (typeof SM64DS !== 'function') { status('Game code is missing from this page.', true); return; }
@@ -157,14 +280,14 @@ button:disabled { opacity: .5; cursor: default; }
       maxFrameSkip: interval > 1 ? 3 : 1,
       onMessage: function (title, text) { toast(title + ': ' + text); },
       print: function (t) { console.log(t); },
-      printErr: function (t) { console.warn(t); }
+      printErr: function (t) { console.warn(t); },
+      preRun: [function (module) { installRom(module, rom); }]
     }).then(function (module) {
-      module.FS.writeFile('/rom.nds', rom);
       $('picker').style.display = 'none';
       $('game').className = 'show';
       document.body.classList.add('playing');
       touch(module);
-      try { module.callMain(['/rom.nds']); } catch (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e); toast('The game stopped: ' + e); } }
+      try { module.callMain(['/rom.nds']); } catch (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e, e && e.stack); toast('The game stopped: ' + e); } }
     }).catch(function (e) { console.error(e); status('Could not start the game: ' + e, true); });
   };
   if (!('Suspending' in WebAssembly)) status('This browser is too old to run the game. Please update Chrome.', true);
