@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
-project(sm64ds-port C CXX ASM_MASM)
+if(EMSCRIPTEN)
+    project(sm64ds-port C CXX)
+else()
+    project(sm64ds-port C CXX ASM_MASM)
+endif()
 include(CTest)
 add_executable(smoke_approach_byte tests/smoke_approach_byte.cpp "${CMAKE_CURRENT_SOURCE_DIR}/../src/_Z15ApproachLinear2Riii.cpp")
 add_test(NAME smoke_approach_byte COMMAND smoke_approach_byte)
@@ -8,6 +12,11 @@ add_test(NAME smoke_replay_path COMMAND smoke_replay_path)
 add_executable(smoke_ironball_encounter tests/smoke_ironball_encounter.cpp)
 add_test(NAME smoke_ironball_encounter COMMAND smoke_ironball_encounter)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+if(EMSCRIPTEN)
+    set(SM64DS_PYRUN "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/romless.py")
+else()
+    set(SM64DS_PYRUN "${Python3_EXECUTABLE}")
+endif()
 if(WIN32)
     add_executable(smoke_game_clock tests/smoke_game_clock.cpp hal/os_time.cpp)
     target_compile_definitions(smoke_game_clock PRIVATE SM64DS_GAME_TARGET)
@@ -15,7 +24,7 @@ if(WIN32)
 endif()
 set(TOAD_REWARD_ORIGINAL "${CMAKE_BINARY_DIR}/toad-reward-test/toad_reward_original.inc")
 add_custom_command(OUTPUT "${TOAD_REWARD_ORIGINAL}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/toad_reward_test_source.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/toad_reward_test_source.py"
         "${CMAKE_CURRENT_SOURCE_DIR}/../src/game/actors/d_a_kinopio.cpp" "${TOAD_REWARD_ORIGINAL}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/toad_reward_test_source.py"
         "${CMAKE_CURRENT_SOURCE_DIR}/../src/game/actors/d_a_kinopio.cpp"
@@ -24,7 +33,7 @@ add_executable(smoke_toad_reward tests/smoke_toad_reward.cpp "${TOAD_REWARD_ORIG
 target_include_directories(smoke_toad_reward PRIVATE "${CMAKE_BINARY_DIR}/toad-reward-test")
 add_test(NAME smoke_toad_reward COMMAND smoke_toad_reward)
 if(WIN32)
-    execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/sdl3_dependency.py"
+    execute_process(COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/sdl3_dependency.py"
         "${CMAKE_BINARY_DIR}/controller-deps" RESULT_VARIABLE SDL3_RESULT OUTPUT_VARIABLE SDL3_SDK OUTPUT_STRIP_TRAILING_WHITESPACE)
     if(NOT SDL3_RESULT EQUAL 0)
         message(FATAL_ERROR "Could not prepare the pinned SDL gamepad SDK")
@@ -33,8 +42,10 @@ if(WIN32)
     configure_file("${SDL3_SDK}/lib/x86/SDL3.dll" "${CMAKE_BINARY_DIR}/SDL3.dll" COPYONLY)
     configure_file("${SDL3_SDK}/LICENSE.txt" "${CMAKE_BINARY_DIR}/SDL3-LICENSE.txt" COPYONLY)
 endif()
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MAP")
-add_compile_options(/Oy-)
+if(NOT EMSCRIPTEN)
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MAP")
+    add_compile_options(/Oy-)
+endif()
 
 # Gate 1: compile the manifest slice out of ../src plus the HAL, link the
 # smoke runner. 32-bit host only -- platform.h enforces it at compile time.
@@ -303,7 +314,7 @@ function(sm64ds_hostgen_symbols out_var)
     set(seen_sources "")
     foreach(sym IN LISTS ARGN)
         execute_process(
-            COMMAND "${Python3_EXECUTABLE}" "${PORT_REPO_ROOT_ABS}/tools/srcpath.py" "${sym}"
+            COMMAND ${SM64DS_PYRUN} "${PORT_REPO_ROOT_ABS}/tools/srcpath.py" "${sym}"
             WORKING_DIRECTORY "${PORT_REPO_ROOT_ABS}"
             RESULT_VARIABLE resolve_result
             OUTPUT_VARIABLE sym_rel
@@ -329,7 +340,7 @@ function(sm64ds_hostgen_symbols out_var)
             list(APPEND hostgen_extra_deps "${CMAKE_CURRENT_SOURCE_DIR}/tools/particle_host.py")
         endif()
         add_custom_command(OUTPUT "${sym_out}"
-            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/hostgen.py"
+            COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/hostgen.py"
                     --out "${CMAKE_BINARY_DIR}/host-src" ${sym}
             DEPENDS "${sym_src}"
                     "${PORT_REPO_ROOT_ABS}/tools/srcpath.py"
@@ -407,7 +418,7 @@ target_compile_definitions(smoke_touch_state PRIVATE SM64DS_PLATFORM_PC)
 add_test(NAME smoke_touch_state COMMAND smoke_touch_state)
 set(REC_ROOM_TOUCH_GEN "${CMAKE_BINARY_DIR}/host-src/rec_room_touch_fixture.cpp")
 add_custom_command(OUTPUT "${REC_ROOM_TOUCH_GEN}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/rec_room_touch_fixture.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/rec_room_touch_fixture.py"
             "${PORT_REPO_ROOT_ABS}/src/actors/dScMiniGm_c.cpp" "${REC_ROOM_TOUCH_GEN}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/rec_room_touch_fixture.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/hostgen.py"
@@ -466,7 +477,7 @@ list(APPEND SLICE4B_SOURCES
 # extracted arm9 image so Nintendo bytes never enter the repo.
 set(ROMDATA_C "${CMAKE_BINARY_DIR}/host-src/romdata.c")
 add_custom_command(OUTPUT "${ROMDATA_C}"
-    COMMAND python "${CMAKE_CURRENT_SOURCE_DIR}/tools/romdata.py" "${ROMDATA_C}"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/romdata.py" "${ROMDATA_C}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/romdata.py"
     COMMENT "romdata from extracted/arm9_dec.bin")
 
@@ -499,7 +510,7 @@ if(NOT EXISTS "${PC_GAME_LINK_HISTORY}")
                    "${PC_GAME_LINK_HISTORY}" COPYONLY)
 endif()
 add_custom_command(OUTPUT "${OV002_DATA_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
             --out "${OV002_DATA_CPP}" --link-log "${PC_GAME_LINK_HISTORY}"
             ${OV002_DATA_SYMBOLS}
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
@@ -513,7 +524,7 @@ add_custom_command(OUTPUT "${OV002_DATA_CPP}"
 # exact source bytes local and reconstruct them from the user's ROM as needed.
 set(OV015_DATA_CPP "${CMAKE_BINARY_DIR}/host-src/ov015_data.cpp")
 add_custom_command(OUTPUT "${OV015_DATA_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
             --out "${OV015_DATA_CPP}" --overlay 15 data_ov015_021135f4
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
             "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov015/symbols.txt"
@@ -523,7 +534,7 @@ add_custom_command(OUTPUT "${OV015_DATA_CPP}"
 # Basement BTA pointers and CLPS bytes are rebuilt only from the local ROM.
 set(OV012_DATA_CPP "${CMAKE_BINARY_DIR}/host-src/ov012_data.cpp")
 add_custom_command(OUTPUT "${OV012_DATA_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/basement_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/basement_data.py"
             "${PORT_REPO_ROOT_ABS}" "${OV012_DATA_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/basement_data.py"
             "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_0012.bin")
@@ -532,7 +543,7 @@ add_custom_command(OUTPUT "${OV012_DATA_CPP}"
 # table with native pointers into strings copied from the user's local ROM.
 set(TITLE_OVERLAY_DATA_CPP "${CMAKE_BINARY_DIR}/host-src/title_overlay_data.cpp")
 add_custom_command(OUTPUT "${TITLE_OVERLAY_DATA_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/title_overlay_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/title_overlay_data.py"
             "${PORT_REPO_ROOT_ABS}" "${TITLE_OVERLAY_DATA_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/title_overlay_data.py"
             "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_0003.bin"
@@ -542,7 +553,7 @@ add_custom_command(OUTPUT "${TITLE_OVERLAY_DATA_CPP}"
 # decompressed ROM image. These are table data, not host pointers.
 set(LEVEL_OVERLAY_TABLE_CPP "${CMAKE_BINARY_DIR}/host-src/level_overlay_tables.cpp")
 add_custom_command(OUTPUT "${LEVEL_OVERLAY_TABLE_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_tables.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_tables.py"
             "${PORT_REPO_ROOT_ABS}" "${LEVEL_OVERLAY_TABLE_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_tables.py"
             "${PORT_REPO_ROOT_ABS}/extracted/arm9_dec.bin"
@@ -553,7 +564,7 @@ add_custom_command(OUTPUT "${LEVEL_OVERLAY_TABLE_CPP}"
 # native sources to reference the data without mapping DS virtual addresses.
 set(OV008_IMAGE_CPP "${CMAKE_BINARY_DIR}/host-src/ov008_image.cpp")
 add_custom_command(OUTPUT "${OV008_IMAGE_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay8_image.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay8_image.py"
             --out "${OV008_IMAGE_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay8_image.py"
             "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov008/symbols.txt"
@@ -566,7 +577,7 @@ add_executable(smoke_overlay8 tests/smoke_overlay8.cpp "${OV008_IMAGE_CPP}")
 # Overlay 9 owns the stage-data record selected by the level table.
 set(OV009_IMAGE_CPP "${CMAKE_BINARY_DIR}/host-src/ov009_image.cpp")
 add_custom_command(OUTPUT "${OV009_IMAGE_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay9_image.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay9_image.py"
             --out "${OV009_IMAGE_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay9_image.py"
             "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov009/relocs.txt"
@@ -583,7 +594,7 @@ file(GLOB LEVEL_OVERLAY_METADATA_INPUTS
     "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov0*/relocs.txt"
     "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_00*.bin")
 add_custom_command(OUTPUT "${LEVEL_OVERLAY_DATA_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_data.py"
             --out "${LEVEL_OVERLAY_DATA_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/level_overlay_data.py"
             "${PORT_REPO_ROOT_ABS}/extracted/arm9_dec.bin" ${LEVEL_OVERLAY_METADATA_INPUTS}
@@ -597,7 +608,7 @@ target_link_libraries(smoke_level_overlay PRIVATE ntr)
 # hold unrelated strings in overlay 0. Emit local bytes and their ROM relocations.
 set(OV001_IMAGE_CPP "${CMAKE_BINARY_DIR}/host-src/ov001_image.cpp")
 add_custom_command(OUTPUT "${OV001_IMAGE_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay1_image.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay1_image.py"
             --out "${OV001_IMAGE_CPP}" --symbols
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay1_image.py"
             "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov001/symbols.txt"
@@ -1222,7 +1233,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${PORT_REPO_ROOT_ABS}/build/pc-game-link-history.log" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR PC_BOOT_SOURCE_CHANGED)
     execute_process(
-        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/boot_closure.py"
+        COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/boot_closure.py"
                 --decomp "${PORT_REPO_ROOT_ABS}"
                 --json "${CMAKE_BINARY_DIR}/pc-boot-audit.json"
                 --cmake "${BOOT_CLOSURE_CMAKE}"
@@ -1273,7 +1284,7 @@ file(GLOB_RECURSE PC_HEADER_INPUTS CONFIGURE_DEPENDS
     "${PORT_REPO_ROOT_ABS}/include/*.h")
 set(PC_HEADER_STAMP "${CMAKE_BINARY_DIR}/pc-host-include.stamp")
 add_custom_command(OUTPUT "${PC_HEADER_STAMP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/host_headers.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/host_headers.py"
             "${PORT_REPO_ROOT_ABS}" "${CMAKE_BINARY_DIR}/pc-host-include"
             "${PC_HEADER_STAMP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/host_headers.py" ${PC_HEADER_INPUTS}
@@ -1291,7 +1302,7 @@ if(NOT EXISTS "${CMAKE_BINARY_DIR}/host-src/pc_link_data.json")
 endif()
 set(BOOT_LINK_LOG "${PORT_REPO_ROOT_ABS}/build/pc-game-link-history.log")
 add_custom_command(OUTPUT "${BOOT_LINK_DATA_CPP}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_data.py"
             "${PORT_REPO_ROOT_ABS}" "${BOOT_LINK_LOG}" "${BOOT_LINK_DATA_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_data.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_host.py"
@@ -1318,7 +1329,7 @@ sm64ds_hostgen_symbols(PARTICLE_RENDER_GEN ${PARTICLE_RENDER_SYMS})
 set(DSMT_DATA_ASM "${CMAKE_BINARY_DIR}/host-src/dsmt_data.asm")
 set(MINIGAME_MENU_DATA_ASM "${CMAKE_BINARY_DIR}/host-src/minigame_menu_data.asm")
 add_custom_command(OUTPUT "${MINIGAME_MENU_DATA_ASM}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_menu_data.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_menu_data.py"
             "${PORT_REPO_ROOT_ABS}" "${MINIGAME_MENU_DATA_ASM}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_menu_data.py"
             "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov005/symbols.txt"
@@ -1326,11 +1337,11 @@ add_custom_command(OUTPUT "${MINIGAME_MENU_DATA_ASM}"
             "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_0005.bin")
 set(PC_BOOT_DSMT_GEN "${CMAKE_BINARY_DIR}/host-src/pc_boot_dsmt.cpp")
 add_custom_command(OUTPUT "${PC_BOOT_DSMT_GEN}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py"
       "${PORT_REPO_ROOT_ABS}" "${PC_BOOT_DSMT_GEN}" --boot-source "${PORT_REPO_ROOT_ABS}/src/actors/dScBoot_c.cpp"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py" "${PORT_REPO_ROOT_ABS}/src/actors/dScBoot_c.cpp")
 add_custom_command(OUTPUT "${DSMT_DATA_ASM}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py" "${PORT_REPO_ROOT_ABS}" "${DSMT_DATA_ASM}"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py" "${PORT_REPO_ROOT_ABS}" "${DSMT_DATA_ASM}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py"
       "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov007/symbols.txt"
       "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov007/relocs.txt"
@@ -1341,7 +1352,7 @@ add_custom_command(OUTPUT "${DSMT_DATA_ASM}"
 # same consumer hook through a generated PC copy, preserving retail bytes.
 set(PLAYER_RENDER_GEN "${CMAKE_BINARY_DIR}/host-src/player_render.cpp")
 add_custom_command(OUTPUT "${PLAYER_RENDER_GEN}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/texture_consumer_hooks.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/texture_consumer_hooks.py"
             "${PORT_REPO_ROOT_ABS}/src/_ZN6Player6RenderEv.cpp" "${PLAYER_RENDER_GEN}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/texture_consumer_hooks.py"
             "${PORT_REPO_ROOT_ABS}/src/_ZN6Player6RenderEv.cpp"
@@ -1349,7 +1360,7 @@ add_custom_command(OUTPUT "${PLAYER_RENDER_GEN}"
 
 set(PC_TITLE_GEN "${CMAKE_BINARY_DIR}/host-src/pc_title_session.cpp")
 add_custom_command(OUTPUT "${PC_TITLE_GEN}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/pc_title_session.py"
+    COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/pc_title_session.py"
             "${PORT_REPO_ROOT_ABS}/src/actors/dScTitle_c.cpp" "${PC_TITLE_GEN}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/pc_title_session.py"
             "${PORT_REPO_ROOT_ABS}/src/actors/dScTitle_c.cpp"

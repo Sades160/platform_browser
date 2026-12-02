@@ -1,0 +1,1034 @@
+[
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 24552,
+  "hex": "108b1102d6003a000200000000400600004006000000000100006400",
+  "source": "lava_volcano_host.py:198"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23104,
+  "hex": "1c791102d8003c000600001000800c0000800c000000000100000001",
+  "source": "bully_host.py:55"
+ },
+ {
+  "file": "overlays/overlay_0070.bin",
+  "offset": 16980,
+  "hex": "ac1012020a017d00030000000000000000800200000000010080a200",
+  "source": "amp_host.py:13"
+ },
+ {
+  "file": "overlays/overlay_0070.bin",
+  "offset": 16884,
+  "hex": "3c000000442212026822120248221202010000004c221202",
+  "source": "amp_host.py:18"
+ },
+ {
+  "file": "overlays/overlay_0070.bin",
+  "offset": 16868,
+  "hex": "6d61745f62696c696b79753200",
+  "source": "amp_host.py:24"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 22840,
+  "hex": "44741102d7003b000600001000400600004006000000000100000001",
+  "source": "bully_host.py:11"
+ },
+ {
+  "file": "overlays/overlay_0021.bin",
+  "offset": 13956,
+  "hex": "642d1102dd004600020000000000000000c0120000007d0100007d01",
+  "source": "grock_host.py:7"
+ },
+ {
+  "file": "overlays/overlay_0100.bin",
+  "offset": 29144,
+  "hex": "6c311402dc004500020000000040060000007d000000800100008001",
+  "source": "ironball_host.py:9"
+ },
+ {
+  "file": "overlays/overlay_0073.bin",
+  "offset": 17600,
+  "hex": "c81e1202da003e000000001000401f0000401f000000000100000001",
+  "source": "search"
+ },
+ {
+  "file": "overlays/overlay_0060.bin",
+  "offset": 37224,
+  "hex": "bc8c11021c0193000200000000000000000019000000dc0500000000",
+  "source": "bowser_host.py:241"
+ },
+ {
+  "file": "overlays/overlay_0060.bin",
+  "offset": 36748,
+  "hex": "dc7c1102a60091000000000000000000008038010080380100803801",
+  "source": "bowser_host.py:10"
+ },
+ {
+  "file": "overlays/overlay_0046.bin",
+  "offset": 1052,
+  "hex": "434c5053",
+  "source": "bowser_host.py:13"
+ },
+ {
+  "file": "overlays/overlay_0046.bin",
+  "offset": 1056,
+  "hex": "0800",
+  "source": "bowser_host.py:13"
+ },
+ {
+  "file": "overlays/overlay_0060.bin",
+  "offset": 36964,
+  "hex": "08841102a70092000000000000001900000019000000000100009001",
+  "source": "bowser_host.py:38"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1312,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1376,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1440,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1184,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1248,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1344,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1408,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1280,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1472,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0048.bin",
+  "offset": 1216,
+  "hex": "434c505308000200",
+  "source": "bowser_host.py:63"
+ },
+ {
+  "file": "overlays/overlay_0090.bin",
+  "offset": 13080,
+  "hex": "e82f1302e2005000030000000040060000803e000000000100000001",
+  "source": "manta_host.py:16"
+ },
+ {
+  "file": "overlays/overlay_0090.bin",
+  "offset": 12868,
+  "hex": "54261302e60055000200001000800c0000800c000000000100000001",
+  "source": "skeeter_host.py:11"
+ },
+ {
+  "file": "overlays/overlay_0090.bin",
+  "offset": 12844,
+  "hex": "0000000000e0010000000000",
+  "source": "skeeter_host.py:14"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 13452,
+  "hex": "0c2911023400cd000200000000000300000018000000000100000001",
+  "source": "simple_lift_host.py:211"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9204,
+  "hex": "434c5053",
+  "source": "simple_lift_host.py:214"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9208,
+  "hex": "0800",
+  "source": "simple_lift_host.py:214"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9210,
+  "hex": "0100",
+  "source": "simple_lift_host.py:214"
+ },
+ {
+  "file": "overlays/overlay_0057.bin",
+  "offset": 924,
+  "hex": "434c505308000100",
+  "source": "chief_chilly_host.py:38"
+ },
+ {
+  "file": "overlays/overlay_0057.bin",
+  "offset": 956,
+  "hex": "434c505308000100",
+  "source": "chief_chilly_host.py:38"
+ },
+ {
+  "file": "overlays/overlay_0057.bin",
+  "offset": 1020,
+  "hex": "434c505308000100",
+  "source": "chief_chilly_host.py:38"
+ },
+ {
+  "file": "overlays/overlay_0056.bin",
+  "offset": 8612,
+  "hex": "94151102ad000f000200000000000000000040000000000200000000",
+  "source": "simple_lift_host.py:382"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23820,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:388"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23908,
+  "hex": "e87f110245002f01020000000000080000001d000000000200000002",
+  "source": "simple_lift_host.py:513"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23692,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:516"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23500,
+  "hex": "434c505308000100",
+  "source": "lava_puzzle_host.py:26"
+ },
+ {
+  "file": "overlays/overlay_0022.bin",
+  "offset": 11092,
+  "hex": "78151102470017010200000000000000000078000000000200000000",
+  "source": "simple_lift_host.py:605"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23756,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:612"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23564,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:345"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23532,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:345"
+ },
+ {
+  "file": "overlays/overlay_0095.bin",
+  "offset": 8140,
+  "hex": "d46e13023e013c010200000000000000000050000000000100000000",
+  "source": "lava_volcano_host.py:22"
+ },
+ {
+  "file": "overlays/overlay_0030.bin",
+  "offset": 15748,
+  "hex": "434c505308000100",
+  "source": "lava_volcano_host.py:353"
+ },
+ {
+  "file": "overlays/overlay_0089.bin",
+  "offset": 7272,
+  "hex": "282813021a0195000200002000400600004006000000fa000000fa00",
+  "source": "bowser_host.py:275"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 14652,
+  "hex": "c42e11023a00b6000200000200001000000050000000000200000000",
+  "source": "bay_pillar_host.py:12"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11020,
+  "hex": "434c5053",
+  "source": "bay_pillar_host.py:14"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11024,
+  "hex": "0800",
+  "source": "bay_pillar_host.py:14"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11026,
+  "hex": "0100",
+  "source": "bay_pillar_host.py:14"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 7356,
+  "hex": "d41a11029400db000700000000803e0000007d000000e80300000500",
+  "source": "simple_lift_host.py:828"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5136,
+  "hex": "434c5053",
+  "source": "simple_lift_host.py:831"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5140,
+  "hex": "0800",
+  "source": "simple_lift_host.py:831"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5142,
+  "hex": "0100",
+  "source": "simple_lift_host.py:831"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 26308,
+  "hex": "70ad11023b0139010300000000000600000010000000000200000000",
+  "source": "clam_host.py:11"
+ },
+ {
+  "file": "overlays/overlay_0102.bin",
+  "offset": 22196,
+  "hex": "fc8e14022a01bb000200000000000000000020000000000100000000",
+  "source": "warp_pipe_host.py:14"
+ },
+ {
+  "file": "overlays/overlay_0102.bin",
+  "offset": 22168,
+  "hex": "2c8f14023100ca000000000000003000000080000000000100000000",
+  "source": "warp_pipe_host.py:18"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9556,
+  "hex": "434c505308000100",
+  "source": "warp_pipe_host.py:22"
+ },
+ {
+  "file": "overlays/overlay_0102.bin",
+  "offset": 22112,
+  "hex": "8c8f14023d00b9000200000000000000000050000000000200000000",
+  "source": "warp_pipe_host.py:25"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11052,
+  "hex": "434c5053",
+  "source": "warp_pipe_host.py:31"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11056,
+  "hex": "0800",
+  "source": "warp_pipe_host.py:31"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11058,
+  "hex": "0100",
+  "source": "warp_pipe_host.py:31"
+ },
+ {
+  "file": "overlays/overlay_0102.bin",
+  "offset": 22140,
+  "hex": "5c8f14023b00b7000200000000000000000020000000000200000000",
+  "source": "warp_pipe_host.py:33"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11084,
+  "hex": "434c5053",
+  "source": "warp_pipe_host.py:35"
+ },
+ {
+  "file": "overlays/overlay_0016.bin",
+  "offset": 11088,
+  "hex": "0800",
+  "source": "warp_pipe_host.py:35"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16480,
+  "hex": "082913028a00b3000200000000000000000040000000000200000000",
+  "source": "simple_lift_host.py:78"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13828,
+  "hex": "4500",
+  "source": "simple_lift_host.py:80"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13844,
+  "hex": "0040",
+  "source": "simple_lift_host.py:81"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16592,
+  "hex": "482813029300da000200000000000000000035000000000100000000",
+  "source": "simple_lift_host.py:82"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13836,
+  "hex": "3c00",
+  "source": "simple_lift_host.py:85"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5008,
+  "hex": "434c5053",
+  "source": "simple_lift_host.py:89"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5012,
+  "hex": "0800",
+  "source": "simple_lift_host.py:89"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5014,
+  "hex": "0100",
+  "source": "simple_lift_host.py:89"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16508,
+  "hex": "d82813029a00e1000200000000000000000035000000000200000000",
+  "source": "simple_lift_host.py:90"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13830,
+  "hex": "5000",
+  "source": "simple_lift_host.py:93"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13846,
+  "hex": "0040",
+  "source": "simple_lift_host.py:94"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16536,
+  "hex": "a82813029b00e2000200000000000000000035000000000200000000",
+  "source": "simple_lift_host.py:95"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13832,
+  "hex": "4e00",
+  "source": "simple_lift_host.py:98"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13848,
+  "hex": "0040",
+  "source": "simple_lift_host.py:99"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2452,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:101"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2516,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:102"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16648,
+  "hex": "e82713023700d0000200000000000000000035000000000100000000",
+  "source": "simple_lift_host.py:103"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13840,
+  "hex": "3200",
+  "source": "simple_lift_host.py:106"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 13856,
+  "hex": "00c0",
+  "source": "simple_lift_host.py:107"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9140,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:109"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 26120,
+  "hex": "f0a811020d00a000030000000040060000800c000000000100000000",
+  "source": "treasure_chest_host.py:10"
+ },
+ {
+  "file": "overlays/overlay_0026.bin",
+  "offset": 10920,
+  "hex": "701a11025a00fb000000000000000000000000010000000000000000",
+  "source": "docks_host.py:13"
+ },
+ {
+  "file": "overlays/overlay_0026.bin",
+  "offset": 7732,
+  "hex": "434c505308000400",
+  "source": "docks_host.py:16"
+ },
+ {
+  "file": "overlays/overlay_0098.bin",
+  "offset": 18360,
+  "hex": "088013022b01bc000200000000000c0000000e000000000100000001",
+  "source": "arrow_sign_host.py:18"
+ },
+ {
+  "file": "overlays/overlay_0098.bin",
+  "offset": 18388,
+  "hex": "d07f13022c01bd000200000000000c0000000e000000000100000001",
+  "source": "arrow_sign_host.py:18"
+ },
+ {
+  "file": "overlays/overlay_0094.bin",
+  "offset": 4916,
+  "hex": "98671302ea005900000000000040060000800c000000000100000001",
+  "source": "owl_host.py:7"
+ },
+ {
+  "file": "overlays/overlay_0077.bin",
+  "offset": 17204,
+  "hex": "d4711202ee005d00030000000040060000800c000000000100000001",
+  "source": "heave_ho_host.py:10"
+ },
+ {
+  "file": "overlays/overlay_0077.bin",
+  "offset": 17180,
+  "hex": "000000000000000000c00200",
+  "source": "heave_ho_host.py:12"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 34960,
+  "hex": "90c51102d1003100060000000040060000400600000000010000a000",
+  "source": "boo_host.py:24"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 34988,
+  "hex": "20c51102d20032000600000000800c0000800c00000000010000a000",
+  "source": "boo_host.py:24"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 35016,
+  "hex": "d0c41102d4003400020000000040060000400600000000010000a000",
+  "source": "boo_host.py:24"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 35044,
+  "hex": "a0c41102d30033000000000000000000001000000000000000000000",
+  "source": "boo_host.py:24"
+ },
+ {
+  "file": "overlays/overlay_0095.bin",
+  "offset": 7884,
+  "hex": "fc67130220002c01020000010000000000401f000000af0000004b00",
+  "source": "udlift_host.py:20"
+ },
+ {
+  "file": "overlays/overlay_0095.bin",
+  "offset": 7912,
+  "hex": "cc67130221002d01020000010000000000401f000000af0000004b00",
+  "source": "udlift_host.py:20"
+ },
+ {
+  "file": "overlays/overlay_0095.bin",
+  "offset": 7940,
+  "hex": "9c67130283000501020000010000000000401f000000af0000004b00",
+  "source": "udlift_host.py:20"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 25884,
+  "hex": "b0a11102f4006600020000000040060000800c000000000100000001",
+  "source": "manta_host.py:16"
+ },
+ {
+  "file": "overlays/overlay_0079.bin",
+  "offset": 17692,
+  "hex": "e8651202a4004a000200001000000000000032000000000100009600",
+  "source": "whomp_host.py:10"
+ },
+ {
+  "file": "overlays/overlay_0062.bin",
+  "offset": 31452,
+  "hex": "78741102be0064000300001000800c00000032000000000100000001",
+  "source": "chuckya_host.py:27"
+ },
+ {
+  "file": "overlays/overlay_0027.bin",
+  "offset": 10040,
+  "hex": "6c181102d9003d00060000100040060000400600000000010080bb00",
+  "source": "bully_host.py:87"
+ },
+ {
+  "file": "overlays/overlay_0070.bin",
+  "offset": 17444,
+  "hex": "fc2112020f0182000600000000e0010000c003000000000100000001",
+  "source": "flame_chomp_host.py:10"
+ },
+ {
+  "file": "overlays/overlay_0070.bin",
+  "offset": 17228,
+  "hex": "f81a12020e018100030000000000000000d00200000000010080ed00",
+  "source": "flame_chomp_host.py:23"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16284,
+  "hex": "942313029000d7000200000000001000000030000000000100000000",
+  "source": "simple_lift_host.py:241"
+ },
+ {
+  "file": "overlays/overlay_0091.bin",
+  "offset": 16256,
+  "hex": "cc2313029d002e010200000000001000000030000000000100000000",
+  "source": "simple_lift_host.py:244"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2388,
+  "hex": "434c5053",
+  "source": "simple_lift_host.py:258"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2392,
+  "hex": "0800",
+  "source": "simple_lift_host.py:258"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2394,
+  "hex": "0100",
+  "source": "simple_lift_host.py:258"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5232,
+  "hex": "434c5053",
+  "source": "simple_lift_host.py:258"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5236,
+  "hex": "0800",
+  "source": "simple_lift_host.py:258"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5238,
+  "hex": "0100",
+  "source": "simple_lift_host.py:258"
+ },
+ {
+  "file": "overlays/overlay_0002.bin",
+  "offset": 373472,
+  "hex": "68350b022301a1000000000000000600000020000000000100000000",
+  "source": "treasure_chest_host.py:10"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 13648,
+  "hex": "a02b11023300cc000200000000000000000035000000000100000000",
+  "source": "simple_lift_host.py:181"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9396,
+  "hex": "434c5053",
+  "source": "simple_lift_host.py:185"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9400,
+  "hex": "0800",
+  "source": "simple_lift_host.py:185"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9402,
+  "hex": "0100",
+  "source": "simple_lift_host.py:185"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 13860,
+  "hex": "b82c11023200cb000200000000803e0000007d00000000020000cd00",
+  "source": "rainbow_disc_host.py:62"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 13812,
+  "hex": "8000",
+  "source": "rainbow_disc_host.py:66"
+ },
+ {
+  "file": "overlays/overlay_0015.bin",
+  "offset": 9332,
+  "hex": "434c505308000200",
+  "source": "rainbow_disc_host.py:67"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 24104,
+  "hex": "fc80110248001801020000000000080000001a000000000200000000",
+  "source": "simple_lift_host.py:652"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23724,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:658"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23788,
+  "hex": "434c50530800",
+  "source": "lava_volcano_host.py:458"
+ },
+ {
+  "file": "overlays/overlay_0023.bin",
+  "offset": 3616,
+  "hex": "28171102540024010000000200000000000050000000000100000001",
+  "source": "lava_volcano_host.py:272"
+ },
+ {
+  "file": "overlays/overlay_0023.bin",
+  "offset": 2392,
+  "hex": "16060000",
+  "source": "lava_volcano_host.py:273"
+ },
+ {
+  "file": "overlays/overlay_0023.bin",
+  "offset": 2408,
+  "hex": "17060000",
+  "source": "lava_volcano_host.py:274"
+ },
+ {
+  "file": "overlays/overlay_0064.bin",
+  "offset": 23404,
+  "hex": "434c505308000100",
+  "source": "lava_volcano_host.py:276"
+ },
+ {
+  "file": "overlays/overlay_0030.bin",
+  "offset": 18352,
+  "hex": "24151102670080000300000000e00b0000e00b000000000100000001",
+  "source": "lava_volcano_host.py:395"
+ },
+ {
+  "file": "overlays/overlay_0030.bin",
+  "offset": 15684,
+  "hex": "434c505308000100",
+  "source": "lava_volcano_host.py:397"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 6960,
+  "hex": "dc1411028c00d3000200000000a00f0000a00f000000fa000000fa00",
+  "source": "simple_lift_host.py:791"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5168,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:792"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 7160,
+  "hex": "081811028e00d5000200000000001000000030000000000100000000",
+  "source": "simple_lift_host.py:761"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 4976,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:764"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 7984,
+  "hex": "241e11028b00d2000200000000000600000015000000000100000000",
+  "source": "fall_block_host.py:46"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5200,
+  "hex": "434c5053",
+  "source": "fall_block_host.py:48"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5204,
+  "hex": "0800",
+  "source": "fall_block_host.py:48"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 7772,
+  "hex": "0c1d11028d00d4000200000000001200000020000000000200000000",
+  "source": "simple_lift_host.py:688"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 4944,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:694"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 7564,
+  "hex": "f41b11029100d8000200000000000600000000010000000200000000",
+  "source": "simple_lift_host.py:716"
+ },
+ {
+  "file": "overlays/overlay_0045.bin",
+  "offset": 5040,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:722"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 4940,
+  "hex": "4c1611029900e0000000000000005000000000010000000200000000",
+  "source": "simple_lift_host.py:33"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2580,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:43"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2260,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:43"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2292,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:43"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2548,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:43"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 2612,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:43"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 4536,
+  "hex": "bc1311029c00e3000200000000000000000038000000000200000000",
+  "source": "rainbow_disc_host.py:129"
+ },
+ {
+  "file": "overlays/overlay_0047.bin",
+  "offset": 4480,
+  "hex": "380100007002",
+  "source": "rainbow_disc_host.py:133"
+ },
+ {
+  "file": "overlays/overlay_0017.bin",
+  "offset": 2612,
+  "hex": "801411023e00ba00000000000000000000a000000000000000000000",
+  "source": "ship_water_host.py:11"
+ },
+ {
+  "file": "overlays/overlay_0017.bin",
+  "offset": 2292,
+  "hex": "434c505308000100",
+  "source": "ship_water_host.py:13"
+ },
+ {
+  "file": "overlays/overlay_0036.bin",
+  "offset": 11736,
+  "hex": "38251102820004010200000000000000000030000000000100000000",
+  "source": "carpet_host.py:26"
+ },
+ {
+  "file": "overlays/overlay_0036.bin",
+  "offset": 10672,
+  "hex": "4415110281000301020000000040060000803e000000c20100006400",
+  "source": "rainbow_disc_host.py:34"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 35924,
+  "hex": "7cd411024200d1000200000000000000000008000000000100000000",
+  "source": "fall_block_host.py:84"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 11052,
+  "hex": "f8161102600010010200000000000000000010000000000100000001",
+  "source": "simple_lift_host.py:927"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 7820,
+  "hex": "434c505308000100",
+  "source": "simple_lift_host.py:929"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 12252,
+  "hex": "64291102620012010200000000000600000010000000000100000001",
+  "source": "simple_lift_host.py:891"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 7852,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:893"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 7336,
+  "hex": "2c431102d1060000",
+  "source": "simple_lift_host.py:897"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 7352,
+  "hex": "24431102d2060000",
+  "source": "simple_lift_host.py:897"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 11440,
+  "hex": "741e1102630013010200000000000000000025000000000200000002",
+  "source": "simple_lift_host.py:853"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 7884,
+  "hex": "434c505308000200",
+  "source": "simple_lift_host.py:855"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 11860,
+  "hex": "682111025e000e010200000000000000000011000000c20100006400",
+  "source": "rainbow_disc_host.py:97"
+ },
+ {
+  "file": "overlays/overlay_0029.bin",
+  "offset": 11812,
+  "hex": "4404",
+  "source": "rainbow_disc_host.py:101"
+ },
+ {
+  "file": "overlays/overlay_0102.bin",
+  "offset": 23468,
+  "hex": "b4d614021d0197000200000000400600004006000000000100006400",
+  "source": "shell_host.py:8"
+ },
+ {
+  "file": "overlays/overlay_0002.bin",
+  "offset": 382304,
+  "hex": "0080",
+  "source": "tree_host.py:44"
+ },
+ {
+  "file": "overlays/overlay_0022.bin",
+  "offset": 12544,
+  "hex": "5c241102530023010200000000000600000015000000000100000000",
+  "source": "fall_block_host.py:13"
+ },
+ {
+  "file": "overlays/overlay_0100.bin",
+  "offset": 30680,
+  "hex": "287314021f002b010200000000000000000030000000000100000001",
+  "source": "carpet_host.py:76"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 35632,
+  "hex": "60d3110241003500000000000040060000400600000000010000a000",
+  "source": "merry_go_round_host.py:21"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 35688,
+  "hex": "e0d211029f003800000000000040060000400600000000010000a000",
+  "source": "merry_go_round_host.py:23"
+ },
+ {
+  "file": "overlays/overlay_0063.bin",
+  "offset": 35716,
+  "hex": "a0d21102a0003900000000000040060000400600000000010000a000",
+  "source": "merry_go_round_host.py:25"
+ }
+]
