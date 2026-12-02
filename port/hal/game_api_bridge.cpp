@@ -249,7 +249,9 @@ void _ZN4CP1514MPUDataRegion7Ej(unsigned int value)
 unsigned int _ZN4CP1517MPUGetDataRegion7Ev(void)
 { return g_host_mpu_region7.load(); }
 unsigned int _ZN4CP1518GetDTCMBaseAddressEv(void) { return 0x027c0000u; }
+#if !defined(__EMSCRIPTEN__)
 void _ZN4CP1516WaitForInterruptEv(void) {}
+#endif
 struct IRQ {
     static unsigned int Disable();
     static void Restore(unsigned int);

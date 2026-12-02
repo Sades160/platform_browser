@@ -80,8 +80,10 @@ int dScStage_c::CleanupResources()
            this read and LoadSkybox's store are the two ends of the evidence. */
         void **o = (void **)mSkyboxModel;
         if (o)
-#ifdef SM64DS_PLATFORM_PC
+#if defined(SM64DS_PLATFORM_PC) && defined(_MSC_VER)
             mSkyboxModel->Destructor0();
+#elif defined(SM64DS_PLATFORM_PC)
+            delete mSkyboxModel;
 #else
             DestroyVirt(o);
 #endif

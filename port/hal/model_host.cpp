@@ -166,6 +166,7 @@ unsigned short data_02099f94[8] = { 4, 8, 16, 32, 64, 128, 256, 512 };
 // with these names. The real destructor bodies below them have distinct
 // Itanium symbols and own resource release; these slot fillers are never
 // dispatched by the smoke drivers.
+#ifdef _MSC_VER
 void ModelBase::Destructor1() {}
 void ModelBase::Destructor0() {}
 void Model::Destructor1() {}
@@ -186,6 +187,8 @@ void ModelAnim2::Destructor0()
     this->~ModelAnim2();
     ModelAnim2::operator delete(this);
 }
+
+#endif
 
 // The host exposes DS texture VRAM as one fixed, contiguous address window.
 // These selectors choose the standard A bank (textures) and E bank

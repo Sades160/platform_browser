@@ -657,7 +657,9 @@ struct SharedFilePtrC *_ZN13SharedFilePtr9ConstructEj(
    spelling forwarding to the other. */
 #include "SharedFilePtr.h"
 
+#if !defined(__EMSCRIPTEN__)
 void *SharedFilePtr::Load()
 {
     return _ZN13SharedFilePtr4LoadEv((struct SharedFilePtrC *)this);
 }
+#endif

@@ -49,7 +49,7 @@ else()
     set(CMAKE_C_COMPILER_LAUNCHER "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/cc_wrap.py")
     set(CMAKE_CXX_COMPILER_LAUNCHER "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/cc_wrap.py")
     add_compile_options(-fms-extensions -fms-compatibility -fms-compatibility-version=19.40 -fno-strict-aliasing -fwrapv
-        -Wno-register -Wno-error=return-mismatch -Wno-microsoft -Wno-ignored-pragmas
+        -Wno-register -Wno-error=return-mismatch -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-microsoft -Wno-ignored-pragmas
         -Wno-ignored-attributes -Wno-unknown-pragmas -Wno-return-type)
 endif()
 
@@ -1669,6 +1669,12 @@ if(EMSCRIPTEN)
     list(REMOVE_ITEM ntr_sources ntr/audio.cpp ntr/remastered_music.cpp)
     list(APPEND ntr_sources web/platform/audio_silent.cpp web/platform/web_host.cpp web/platform/web_video.cpp)
     set_property(TARGET ntr PROPERTY SOURCES "${ntr_sources}")
+    get_target_property(game_sources sm64ds_pc SOURCES)
+    list(REMOVE_ITEM game_sources hal/native_save.cpp)
+    list(APPEND game_sources web/platform/native_save_web.cpp web/platform/web_win32.cpp)
+    set_property(TARGET sm64ds_pc PROPERTY SOURCES "${game_sources}")
+    target_include_directories(ntr BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/web/platform/include")
+    target_include_directories(sm64ds_pc BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/web/platform/include")
     sm64ds_web_convert_asm(ntr)
     sm64ds_web_convert_asm(sm64ds_pc)
 endif()

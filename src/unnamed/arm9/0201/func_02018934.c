@@ -9,6 +9,7 @@ typedef struct PcArchiveAllocation { struct PcArchiveAllocation *next; void *ptr
 static PcArchiveAllocation *pc_archive_allocations;
 typedef struct PcArchiveObject { struct PcArchiveObject *next; void *self; void *fatb; void *fimg; } PcArchiveObject;
 static PcArchiveObject *pc_archive_objects;
+static int pc_archive_free(void *ptr);
 static void pc_archive_register_parsed_archive(void *self, void *fatb, void *fimg)
 {
     PcArchiveObject *node = (PcArchiveObject *)malloc(sizeof(*node));

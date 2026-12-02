@@ -34,7 +34,7 @@ int  func_020393b4(void *o);                /* local extern: dBgW +4 owner */
 int  func_0203938c(void *o);                /* local extern: dBgW +0x10 clip y */
 int  func_0203939c(void *o);                /* local extern: dBgW +0xc clip dist */
 int  Vec3_Dist(const Vector3 *a, const Vector3 *b); /* local extern: undeclared */
-dBgW *data_020a0c80[];                      /* enabled-collider table, 0x18 slots */
+extern dBgW *data_020a0c80[];                    /* enabled-collider table, 0x18 slots */
 }
 
 // @symbol _ZN12dBgCh_SphCrr10DetectClsnEv

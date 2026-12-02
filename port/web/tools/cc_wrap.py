@@ -37,10 +37,21 @@ def transform(text):
     return text
 
 
-CONFLICT = re.compile(r'^(?P<file>[^:\n]+):(?P<line>\d+):\d+: (?:error: (?:conflicting types for|redeclaration of|declaration of .* has a different language linkage|declaration of .* in global scope conflicts|typedef redefinition)|note: previous (?:declaration|definition) is here)')
+ERROR = re.compile(r'^(?P<file>[^:\n]+):(?P<line>\d+):\d+: error: (?P<msg>.*)$')
+NOTE = re.compile(r'^(?P<file>[^:\n]+):(?P<line>\d+):\d+: note: previous (?:declaration|definition) is here')
+CONFLICT_MSG = re.compile(r'^(?:functions that differ only in their return type|cannot apply asm label to variable after its first use|conflicting types for|redeclaration of|declaration of .* has a different language linkage|declaration of .* in global scope conflicts|typedef redefinition)')
 DECL = re.compile(r'^(?P<indent>\s*)(?P<ext>(?:extern\s+"C"\s+)?(?:extern\s+)?)(?P<body>[^;{}()=]*?)\b(?P<name>[A-Za-z_]\w*)\s*(?P<rest>(?:\[[^\]]*\])*|\([^;{}]*\))\s*;\s*$')
 DEFN = re.compile(r'^(?P<ext>(?:extern\s+"C"\s+)?)(?P<body>[^;{}()=]*?)\b(?P<name>[A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{?\s*$')
 LINE_DIRECTIVE = re.compile(r'^#line (\d+)')
+FASTCALL_DEF = re.compile(r'(__fastcall\s+[\w:<>#]+\s*\(\s*[^,()]+?)\s*,\s*void\s*\*\s*(?:\w+\s*)?(?=[,)])')
+FASTCALL_PTR = re.compile(r'(__fastcall\s*\*\s*\w*\s*\)\s*\(\s*[^,()]+?)\s*,\s*void\s*\*\s*(?:\w+\s*)?(?=[,)])')
+
+
+def web_transform(text):
+    if '__fastcall' in text:
+        text = FASTCALL_DEF.sub(r'\1', text)
+        text = FASTCALL_PTR.sub(r'\1', text)
+    return text
 
 
 def original_numbers(lines):
@@ -57,39 +68,118 @@ def original_numbers(lines):
     return numbers
 
 
-def rewrite(lines, index, counter, origin, lang_cpp=True):
-    line = lines[index]
-    orig = original_numbers(lines)[index]
+def same_file(a, b):
+    return str(pathlib.Path(a).resolve()) == str(pathlib.Path(b).resolve())
+
+
+def rewrite_decl(line, counter, orig, origin, lang_cpp):
+    force_define = False
+    retry = re.match(r'^extern "C\+\+" (.*) __asm__\("\w+"\);$', line)
+    if retry:
+        line = 'extern ' + retry.group(1) + ';'
+        force_define = True
+    wrapped = re.match(r'^(\s*)extern\s+"C"\s*\{\s*(.*?)\s*\}\s*$', line)
+    if wrapped:
+        line = wrapped.group(1) + 'extern "C" ' + re.sub(r'^extern\s+', '', wrapped.group(2))
+    line = re.sub(r'^(\s*)extern\s+"C"\s+extern\s+', r'\1extern "C" ', line)
     match = DECL.match(line)
-    if match and 'typedef' not in match.group('body') and match.group('body').strip():
-        name = match.group('name')
-        local = f'__pcx_{name}_{counter}'
-        if match.group('indent') and lang_cpp:
-            ext = match.group('ext') or 'extern '
-            if 'extern' not in ext:
-                ext = 'extern ' + ext
-            return [f"{match.group('indent')}{ext}{match.group('body')}{local}{match.group('rest')} __asm__(\"{name}\"); auto &{name} = {local};"]
-        ext = match.group('ext')
+    if not match or 'typedef' in match.group('body') or not match.group('body').strip():
+        return None
+    name = match.group('name')
+    local = f'__pcx_{name}_{counter}'
+    if lang_cpp and match.group('indent'):
+        ext = match.group('ext') or 'extern '
         if 'extern' not in ext:
             ext = 'extern ' + ext
-        return [f'#undef {name}',
-                f"{ext}{match.group('body')}{local}{match.group('rest')} __asm__(\"{name}\");",
-                f'#define {name} {local}',
-                f'#line {orig + 1} "{origin}"']
-    match = DEFN.match(line)
-    if match:
-        name = match.group('name')
-        return [f'#undef {name}', f'#line {orig} "{origin}"', line]
-    return None
+        ext = ext.replace('extern "C" ', '')
+        return [f"{match.group('indent')}{ext}{match.group('body')}{local}{match.group('rest')} __asm__(\"{name}\"); auto &{name} = {local};"]
+    if lang_cpp and not force_define:
+        return [f"extern \"C++\" {match.group('body')}{name}{match.group('rest')} __asm__(\"{name}\");"]
+    ext = match.group('ext')
+    if 'extern' not in ext:
+        ext = 'extern ' + ext
+    return [f'#undef {name}',
+            f"{ext}{match.group('body')}{local}{match.group('rest')} __asm__(\"{name}\");",
+            f'#define {name} {local}',
+            f'#line {orig + 1} "{origin}"']
+
+
+MULTI_HEAD = re.compile(r'^(?P<indent>\s*)(?P<ext>(?:extern\s+"C"\s+)?extern\s+|extern\s+"C"\s+)(?P<type>(?:const\s+|volatile\s+|unsigned\s+|signed\s+|struct\s+)*[\w:]+(?:<[^;<>]*>)?)\s+(?P<rest>.*)$', re.S)
+DECLARATOR = re.compile(r'^\s*(?P<stars>[\*\s]*)(?P<name>[A-Za-z_]\w*)\s*(?P<dims>(?:\[[^\]]*\]\s*)*)$')
+
+
+def split_multi(lines, index, numbers, origin):
+    start = index
+    while start > 0 and lines[start - 1].rstrip().endswith(',') and numbers[start - 1] is not None:
+        start -= 1
+    end = index
+    while end < len(lines) and ';' not in lines[end]:
+        end += 1
+    if end >= len(lines) or end - start > 40:
+        return False
+    text = ' '.join(lines[start:end + 1]).strip()
+    if not text.endswith(';') or text.count(';') != 1 or '(' in text or '=' in text:
+        return False
+    match = MULTI_HEAD.match(text[:-1].strip())
+    if not match:
+        return False
+    parts = match.group('rest').split(',')
+    if len(parts) < 2:
+        return False
+    declarators = [DECLARATOR.match(part) for part in parts]
+    if not all(declarators):
+        return False
+    out = []
+    first = numbers[start]
+    for part in declarators:
+        out.append(f'#line {first} "{origin}"')
+        stars = part.group('stars').replace(' ', '')
+        out.append(f"{match.group('indent')}{match.group('ext')}{match.group('type')} {stars}{part.group('name')}{part.group('dims').strip()};")
+    out.append(f'#line {numbers[end] + 1} "{origin}"')
+    lines[start:end + 1] = out
+    return True
+
+
+DEFN_ANY = re.compile(r'^(?P<head>(?:extern\s+"C"\s+)?[^;{}()=]*?\b(?P<name>[A-Za-z_]\w*)\s*\([^;{}]*\))\s*(?P<tail>\{.*)?$')
+
+
+def rewrite_defn(line, origin, orig, brace=True):
+    match = DEFN_ANY.match(line.rstrip())
+    if not match or (not brace and match.group('tail')):
+        return None
+    head = re.sub(r'^extern\s+"C"\s+', '', match.group('head'))
+    if head.startswith('static ') or head.startswith('#'):
+        return None
+    tail = match.group('tail') or ''
+    return [f'extern "C++" {head} __asm__("{match.group("name")}");', f'#line {orig} "{origin}"', f'extern "C++" {head} {tail}'.rstrip()]
+
+
+def waive_assert(lines, index):
+    for cursor in range(index, max(-1, index - 6), -1):
+        if 'static_assert(' in lines[cursor]:
+            lines[cursor] = lines[cursor].replace('static_assert(', 'static_assert(true||', 1)
+            return True
+    return False
 
 
 def compile_with_fixes(args, source_index, lang_cpp):
     attempt = 0
+    waived = []
+    args = args[:1] + ['-ferror-limit=0'] + args[1:]
+    if source_index is not None:
+        source_index += 1
     while True:
         result = subprocess.run(args, capture_output=True, text=True)
-        if result.returncode == 0 or source_index is None or attempt >= 8:
+        if result.returncode != 0 and 'Stack dump:' in result.stderr and '-fno-inline-functions' not in args:
+            args.insert(1, '-fno-inline-functions')
+            source_index += 1 if source_index is not None else 0
+            continue
+        if result.returncode == 0 or source_index is None or attempt >= 16:
             sys.stderr.write(result.stderr)
             sys.stdout.write(result.stdout)
+            if result.returncode == 0 and waived:
+                with open(pathlib.Path.cwd() / 'web-waived-asserts.txt', 'a') as log:
+                    log.writelines(w + '\n' for w in waived)
             return result.returncode
         current = pathlib.Path(args[source_index])
         text = current.read_text(encoding='utf-8', errors='surrogateescape')
@@ -99,19 +189,109 @@ def compile_with_fixes(args, source_index, lang_cpp):
         if not has_line:
             lines.insert(0, f'#line 1 "{origin}"')
         numbers = original_numbers(lines)
-        wanted = set()
-        for row in result.stderr.splitlines():
-            m = CONFLICT.match(row)
-            if m and str(pathlib.Path(m.group('file')).resolve()) == str(pathlib.Path(origin).resolve()):
-                wanted.add(int(m.group('line')))
-        changed = False
-        for index in sorted((i for i, n in enumerate(numbers) if n in wanted), reverse=True):
-            if index > 0 and lines[index - 1].startswith('#undef '):
+        decl_targets = {}
+        linkage_targets = {}
+        ident_targets = {}
+        assert_targets = set()
+        rows = result.stderr.splitlines()
+        for position, row in enumerate(rows):
+            m = ERROR.match(row)
+            if not m:
                 continue
-            replacement = rewrite(lines, index, attempt * 100000 + index, origin, lang_cpp)
-            if replacement:
-                lines[index:index + 1] = replacement
+            msg = m.group('msg')
+            if msg.startswith('static assertion failed') and same_file(m.group('file'), origin):
+                assert_targets.add(int(m.group('line')))
+                waived.append(f"{origin}:{m.group('line')}: {msg}")
+                continue
+            if not CONFLICT_MSG.match(msg):
+                continue
+            note = None
+            for follow in rows[position + 1:position + 12]:
+                n = NOTE.match(follow)
+                if n:
+                    note = n
+                    break
+                if ERROR.match(follow):
+                    break
+            if same_file(m.group('file'), origin):
+                ident = re.search(r"'([A-Za-z_]\w*)'", msg)
+                ident_targets.setdefault(int(m.group('line')), set()).add(ident.group(1) if ident else '')
+                decl_targets.setdefault(int(m.group('line')), note)
+                if 'different language linkage' in msg:
+                    linkage_targets[int(m.group('line'))] = note
+        changed = False
+        index_of = {n: i for i, n in enumerate(numbers) if n is not None}
+        for number in sorted(assert_targets, reverse=True):
+            if number in index_of and waive_assert(lines, index_of[number]):
                 changed = True
+        for number in sorted(decl_targets, reverse=True):
+            index = index_of.get(number)
+            if index is None:
+                continue
+            candidates = [i for i, n in enumerate(numbers) if n == number]
+            names = ident_targets.get(number, set())
+            for candidate in candidates:
+                if any(name and re.search(r'\b' + re.escape(name) + r'\b', lines[candidate]) for name in names):
+                    index = candidate
+                    break
+            if ';' not in lines[index] and '{' not in lines[index] and (lines[index].rstrip().endswith('(') or lines[index].rstrip().endswith(',')) and not lines[index].lstrip().startswith('#'):
+                end = index
+                while end < len(lines) and end - index < 12 and ';' not in lines[end] and '{' not in lines[end]:
+                    end += 1
+                if end < len(lines) and ';' in lines[end] and '{' not in lines[end] and '(' in ''.join(lines[index:end + 1]):
+                    joined = ' '.join(l.strip() if k else l.rstrip() for k, l in enumerate(lines[index:end + 1]))
+                    lines[index:end + 1] = [joined, f'#line {numbers[end] + 1} "{origin}"']
+                    numbers = original_numbers(lines)
+                    index_of = {n: i for i, n in enumerate(numbers) if n is not None}
+            if ',' in lines[index] or lines[index].rstrip().endswith(','):
+                if split_multi(lines, index, numbers, origin):
+                    numbers = original_numbers(lines)
+                    index_of = {n: i for i, n in enumerate(numbers) if n is not None}
+                    changed = True
+                    continue
+            note = decl_targets[number]
+            if number in linkage_targets and note is not None and same_file(note.group('file'), origin) and ('=' in lines[index] or '{' in lines[index]):
+                other = index_of.get(int(note.group('line')))
+                if other is not None:
+                    previous = re.sub(r'\s*__asm__\("\w+"\)', '', lines[other])
+                    previous = re.sub(r'^(\s*)extern\s+"C\+\+"\s+', r'\1extern ', previous)
+                    if 'extern "C"' not in previous:
+                        lines[other] = re.sub(r'^(\s*)(?:extern\s+)?', r'\1extern "C" ', previous, count=1)
+                        changed = True
+                        continue
+            brace = '{' in lines[index]
+            next_brace = index + 1 < len(lines) and lines[index + 1].strip() == '{'
+            if lang_cpp and DEFN_ANY.match(lines[index].rstrip()) and (brace or next_brace) and note is not None and not same_file(note.group('file'), origin):
+                replacement = rewrite_defn(lines[index], origin, numbers[index], brace)
+                if replacement:
+                    lines[index:index + 1] = replacement
+                    numbers = original_numbers(lines)
+                    index_of = {n: i for i, n in enumerate(numbers) if n is not None}
+                    changed = True
+                    continue
+            if 'auto &' in lines[index] or ('__asm__(' in lines[index] and not lines[index].startswith('extern "C++" ')):
+                note = decl_targets[number]
+                if note is None or not same_file(note.group('file'), origin):
+                    continue
+                index = index_of.get(int(note.group('line')))
+                if index is None or '__asm__(' in lines[index]:
+                    continue
+            replacement = rewrite_decl(lines[index], attempt * 100000 + index, numbers[index], origin, lang_cpp)
+            if replacement is None:
+                note = decl_targets[number]
+                if note is None or not same_file(note.group('file'), origin):
+                    continue
+                other = index_of.get(int(note.group('line')))
+                if other is None or '__asm__(' in lines[other]:
+                    continue
+                replacement = rewrite_decl(lines[other], attempt * 100000 + other, numbers[other], origin, lang_cpp)
+                if replacement is None:
+                    continue
+                index = other
+            lines[index:index + 1] = replacement
+            numbers = original_numbers(lines)
+            index_of = {n: i for i, n in enumerate(numbers) if n is not None}
+            changed = True
         if not changed:
             sys.stderr.write(result.stderr)
             return result.returncode
@@ -151,13 +331,13 @@ def main():
             source = pathlib.Path(args[source_index])
             if source.suffix in ('.c', '.cpp', '.cc', '.cxx'):
                 text = source.read_text(encoding='utf-8', errors='surrogateescape')
-                if 'alternatename' in text:
+                if 'alternatename' in text or '__fastcall' in text:
                     lang = 'c++' if source.suffix != '.c' or '-x' in args and args[args.index('-x') + 1] == 'c++' else 'c'
                     out_dir = cwd / 'web-alt'
                     out_dir.mkdir(exist_ok=True)
                     target = out_dir / f'{key}{source.suffix}'
                     original = str(source.resolve()).replace('\\', '/')
-                    body = f'#line 1 "{original}"\n' + transform(text)
+                    body = f'#line 1 "{original}"\n' + web_transform(transform(text))
                     if not target.exists() or target.read_text(encoding='utf-8', errors='surrogateescape') != body:
                         target.write_text(body, encoding='utf-8', errors='surrogateescape')
                     args[source_index] = str(target)

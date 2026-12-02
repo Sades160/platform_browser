@@ -13,10 +13,20 @@ struct PcMemberCallback {
 
     template<class T>
     PcMemberCallback &operator=(R (T::*method)(Args...)) {
+#if defined(__EMSCRIPTEN__)
+        static_assert(sizeof(method) == sizeof(address) + sizeof(adjustment),
+                      "native callback adapter requires single inheritance");
+        std::memcpy(&address, &method, sizeof(address));
+        std::memcpy(&adjustment, reinterpret_cast<const char *>(&method) + sizeof(address), sizeof(adjustment));
+        if (adjustment & 1)
+            __builtin_trap();
+        adjustment >>= 1;
+#else
         static_assert(sizeof(method) == sizeof(address),
                       "native callback adapter requires single inheritance");
         std::memcpy(&address, &method, sizeof(address));
         adjustment = 0;
+#endif
         return *this;
     }
 

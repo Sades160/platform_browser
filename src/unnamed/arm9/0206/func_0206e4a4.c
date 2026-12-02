@@ -5,7 +5,11 @@
  * and emits the result through the caller's WriteProc, applying field width,
  * justification and fill. Returns the character count, or -1 if WriteProc fails.
  */
+#ifdef __SIZE_TYPE__
+typedef __SIZE_TYPE__ size_t;
+#else
 typedef unsigned int size_t;
+#endif
 
 typedef struct {
     unsigned char justification_options;

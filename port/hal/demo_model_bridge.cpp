@@ -83,6 +83,12 @@ void dExtAnmModel_c::Render(const Vector3 *scale)
 
 void dExtAnmModel_c::Virtual18(u32 mat, const Vector3 *scale)
 { reinterpret_cast<ModelAnim *>(this)->ModelAnim::Virtual18(mat, scale); }
+#elif defined(__EMSCRIPTEN__)
+extern "C" void *_ZTVN8daDemo_c13simpleModel_cE[];
+extern "C" void *_ZTVN8daDemo_c10anmModel_cE[];
+extern "C" void pc_demo_install_model_table(void *self, int animated) {
+    *(void ***)self = (animated ? _ZTVN8daDemo_c10anmModel_cE : _ZTVN8daDemo_c13simpleModel_cE) + 2;
+}
 #else
 static_assert(sizeof(daDemo_c) == 0x104, "DEMO actor layout");
 static_assert(offsetof(daDemo_c::anmModel_c, mScale) == 0x64, "DEMO animation parameter base");

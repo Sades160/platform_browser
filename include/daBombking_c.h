@@ -163,7 +163,11 @@ struct daBombking_c : dEnemyBase_c {
 /* ~daBombking_c, the key function, owns the compiler-emitted definition of this
  * vtable. The factory is `return new daBombking_c()`; the leaf size_t operator
  * new forwards to `_ZN7fBase_cnwEj` until #2570's fBase overload lands. */
+#if defined(__EMSCRIPTEN__)
+extern "C" int _ZTV12daBombking_c[];
+#else
 extern int _ZTV12daBombking_c[];
+#endif
 
 #ifndef SM64DS_PLATFORM_PC
 /* ROM layout under mwccarm; host ABI divergence is tracked separately. */
