@@ -1,0 +1,143 @@
+2026-11-30 SNOWMAN'S LAND100COIN READINESS: STATIC AUDIT ONLY.
+
+The earned52Star save has Snowman's Land mission mask254, so the100coin
+Star bit0 remains uncredited. Original GiveCoins calls the linked recovered
+hundred-coin worker func_ov002_020b18f0. It requires total>=100 in a main
+course and event0x1f clear, then spawns actor178/param0x20 above the player,
+sets the event and attaches the original marker. This is source/link evidence,
+not a verified live100coin reward.
+
+Private authored-table inventory finds16 yellow coins in the exterior and
+20yellow plus8red coins in the igloo:52coin value in directly placed coin
+actors. All have native profile registrations. There are21 authored Spindrift
+records across the two scenes; the recovered defeat/swallow handlers award
+3coins. This gives115 static potential from those sources, but does not prove
+spawn conditions, all defeats, accessibility or an accepted100coin route.
+Other enemies, boxes and interactions were not included in that subtotal.
+
+The exterior also contains two Moneybags (profile261/GAMAGUCHI/daGmch_c)
+and one Fly Guy (profile232/PROPELLER_HEYHO/daPropeller_Heyho_c). At the time of this static audit, the
+native profile registry had no entries for either. Original Moneybags code
+awards5coins on defeat or swallowing; Fly Guy's default reward is2. Recovered
+sources and headers exist, but native factories/resource/state tables and
+runtime behavior still need integration and verification. This identifies
+missing registrations, not a runtime actor census or complete coverage audit.
+
+Next integrate Moneybags using its original callback/resource behavior and
+test reveal/pursuit, player interaction, five-coin payout/collection and
+course lifecycle before relying on it for a100coin route. Then address Fly
+Guy and verify actual coin supply. Do not inflate rewards or synthesize
+credits to bypass missing actors. Sol High is suitable for this callback/
+host-layout integration; the last user-confirmed model is already Sol High.
+
+No native code changed, rebuild or gameplay test was needed for this static
+audit. Private generated actor/placement reports remain outside public source
+and build kits. Existing verified igloo kit is unchanged. Full game unfinished.
+
+Implementation follow-up (2026-11-30): Moneybags profile261 now connects the
+original factory, all nine enter/update pairs and four animation pointers.
+Its generated host adapter defers the five resource constructors until actor
+initialization. Native size0x3f4 and key member offsets have compile-time
+checks; the native-data audit checks the profile and callback/resource table.
+A muted original mission7 entry spawned both authored Moneybags. The nearby
+one revealed from its coin disguise and hopped, then returned to disguise.
+The earned52 save remains unchanged. Combat/payout and lifecycle verification
+are still pending. Fly Guy is still missing, and a live100coin route remains
+unverified. The original byte-opacity helper was inspected and already works;
+no shared-helper gameplay change was retained. A focused regression test now
+checks its byte writeback without corrupting adjacent phase/timer fields.
+
+Combat follow-up: muted original mission7 Luigi run completed11000frames.
+Moneybags was stomped at8578 and spawned exactly five native coin actors.
+Actual course count progressed0->1->2->3->4->5, reaching5 at8839, and stayed5
+through11000. Exactly one payout event occurred. Power Star total remained52,
+mission mask254 and the isolated save bytes were unchanged. Production build,
+all three targeted tests and native-data audit passed. Yoshi swallowing and
+course re-entry remain unverified; no F installation or stable promotion.
+
+Yoshi lifecycle/payout follow-up (2026-12-01): A muted fresh-save mission6
+replay defeated the first Moneybags, left/re-entered Snowman's Land, found the
+second authored Moneybags (new UID426), and triggered Yoshi's real swallow
+callback. Its stored five-coin reward egg was spat with normal attack input;
+the native egg spawned five yellow coin actors. The first payout attempt
+collected only one because the QA pilot's 7000-unit near-target stick value
+fell below the game's analog deadzone. Raising that test-only value to 14000
+kept movement active. On the rebuilt replay all five coins were collected,
+their coin-counter trace reached5, and screenshot frame16200 shows HUD coin
+count5. The player remained grounded on the course collision surface while
+collecting; the blue backdrop is the course's sky, not a missing floor. Build
+and muted runtime exited0 with zero submitted audio samples. This change only
+affects the opt-in QA pilot, not production game input. Local evidence is in
+`work/native-muted-audio-walk-earned50-yoshi-snow-mission6-moneybags-payout-r17-deadzone-extended-20261201-20261021/`.
+
+Fly Guy integration prep: Current port/CMakeLists.txt includes neither
+`src/game/actors/d_a_propeller_heyho.cpp` nor the Fly Guy fireball TU, and
+`port/hal/actor_vtables.cpp` has no profile232 registration. The recovered
+Fly Guy source already defines its factory/profile and all six state pairs;
+its class layout is 0x3e8. This is a host-link/runtime-adapter gap, not a
+missing gameplay decompilation. Before runtime acceptance, connect the six
+state pairs and model/animation resource handles using the same evidence-led
+host adaptation approach as `port/tools/moneybags_host.py`, then register
+profile232 and verify whether the separate fireball profile is needed by the
+Snowman's Land placements. Strong-model implementation is recommended due to
+the actor state/resource ABI and projectile linkage; no Fly Guy code changed
+and no build/test was run during this read-only mapping.
+
+Host-link detail: Fly Guy's six recovered state records are
+0x0212358c/9c/ac/bc/cc/dc; they call 12 member-pointer symbols at
+0x021230c0..0x02123118 which currently fail host linking. Its model and six
+animation handles use FAT IDs0x411 and0x412..0x417. The prior link transcript
+also shows these host handle constructors/destructors unresolved. A direct
+source-list add therefore cannot be treated as complete integration; the
+state-record and resource-handle adapter must be implemented and checked
+against the original addresses before enabling profile232.
+
+Moneybags acceptance checker: `port/tools/check_moneybags_yoshi_replay.py`
+passes the r17 muted run and rejects the earlier r14 run where four coins
+timed out. It checks the new Moneybags UID after re-entry, swallowed reward
+egg payout, exactly five spawned coin actors, all five collected counter
+increments, clean muted exit and post-payout screenshot.
+
+Fly Guy profile follow-up audit (2026-12-01): The recovered Fly Guy source calls `dActor_c::SpawnFireball` from its fire state. `daPropeller_Heyho_Fire_c.cpp` and its class header are present in the decomp, but a search of the current PC HAL/registry finds no `PROPELLER_HEYHO` or `daPropeller_Heyho_Fire_c` registration. The only similar registered projectile profile found is `KERONPA_FIRE` (profile271), which belongs to a different enemy and must not be reused as Fly Guy's fireball. Therefore integration scope includes checking the original fireball's profile ID/lifecycle and wiring its own factory/profile if Snowman's Land reaches that state. This is source/registry evidence; no live Fly Guy or fireball behavior has been tested.
+
+Snowman's Land Fly Guy parameter check (2026-12-01): The private scene inventory records its single authored actor232 at entry11 with param1=255. Recovered InitResources converts the low byte0xff to `mCanSpitFire=0`, so this specific Snowman's Land actor will not choose the fireball state. Its local gameplay test can validate the Fly Guy actor/callback/resources without requiring a fireball spawn; the separate fireball profile remains a broader-game integration requirement for Fly Guys whose parameter enables fire.
+
+Moneybags repeat lifecycle and Yoshi payout (2026-12-02): A fresh muted Mission 6 replay confirmed the original Moneybags (UID197) is swallowed, the course is exited and re-entered, and a distinct Moneybags (UID424) appears. Yoshi swallows the second actor, spits its reward egg, and collects all five native yellow coins from that payout. The strict `check_moneybags_yoshi_replay.py` acceptance check passes; the final coin pickup is recorded before the post-payout screenshot, the audio submission reports zero audible samples, and all isolated QA save fixtures match their seed hashes. This verifies the Moneybags lifecycle/payout milestone only; it does not verify a complete 100-coin route or the still-missing Fly Guy integration. No gameplay/source behavior was changed by this replay, and no diagnostic executable is promoted as a stable release.
+
+Fly Guy integration map (2026-12-02, recovered-source review): `d_a_propeller_heyho.cpp` defines six state records with original init/main callback addresses: wander `{0x021230e8, 0x021230c8}`, chase `{0x021230d8, 0x021230f0}`, dive `{0x021230c0, 0x02123118}`, settle `{0x02123108, 0x021230d0}`, fire `{0x02123110, 0x021230e0}`, and knocked `{0x021230f8, 0x02123100}`. Its model handle is file `0x411` (`data_ov070_02123530`); animation handles are files `0x417`, `0x412`, `0x413`, `0x414`, `0x415`, and `0x416` (`data_ov070_02123520`, `02123518`, `02123510`, `02123528`, `02123508`, `02123500`). Recovered `InitResources` loads these resources and starts wander; `CleanupResources` releases them. These are source mappings, not native runtime proof. Current PC build still omits actor232; an ABI-safe callback/resource adapter, registry integration, and muted runtime checks remain necessary. Snowman's Land's authored parameters disable fire; the separate fireball profile remains a requirement for fire-capable placements elsewhere.
+
+Fly Guy host integration and first runtime check (2026-12-02): The native build now compiles the recovered `d_a_propeller_heyho.cpp` callbacks through `port/tools/propeller_heyho_host.py`. The adapter keeps the six recovered state records as identities and dispatches each state's init/main through typed native handlers instead of interpreting the original ARM overlay member-pointer bytes. Compile-time checks preserve the actor size (`0x3e8`) and current-state offset (`0x3bc`). Profile232 is registered in the native actor table. The Windows development build completed successfully (SHA256 `6186ae865a26f22b76c68d5de562b3db0e1b3a6ad015767d312f2182276c40d9`).
+
+A fresh isolated-save Mission6 Snowman's Land replay using this build completed normally with muted output. Native actor census found profile232 alive at ticks9000,14500,15000 and17000; the valid frame15000 capture shows three propeller-backed flying enemies in the course. This is evidence of safe course entry, actor presence and visible models only. Movement AI, attack/hurt behavior, Yoshi swallowing, scene re-entry, and fire-capable placements are not yet accepted. The captured profile232 instance's census position did not change across the sampled snapshots, so direct motion testing remains necessary. A follow-up capture that omitted the known lifecycle-entry arguments failed to confirm mission6 and remained in level5; its images are rejected as invalid course evidence. Profile233/fireball remains unregistered and was not needed for the authored Snowman's Land actor, whose placement disables fire.
+
+No fresh-folder ROM-free kit reconstruction was performed for this revision; do not package or promote this executable as a stable build. No ROM, extracted/generated game assets, full executable, saves, logs, or screenshots are included in this source note or public export.
+
+Fly Guy runtime follow-up (R45/R46): This update supersedes the earlier integration-prep statements above. The native profile232 actor, state adapter and model/animation resource path are integrated and compile. The Snowman's Land actor's Yoshi swallow path is now verified. A separate opt-in `SM64DS_PC_FLYGUY_CAPTURE` trace observed the normal tongue collider hitting Fly Guy UID206 at ticks9944-9945; at9946 the player's `mObjInMouth` held UID206/type232 and the actor gained the incoming-mouth flag `0x20000`; at9952 it advanced to held-mouth flag `0x40000`. Fly Guy then transitioned out of active actor state and the mouth pointer cleared. The earlier interpretation that `0x20000` meant rejection was incorrect: recovered `dEnemyBase_c::UpdateYoshiEat` and byte-matched `Player::St_YoshiPower_Main` show it is a phase of swallowing.
+
+The extended muted R46 replay reached11200 frames. The original Fly Guy `OnTurnIntoEgg` callback paid its configured two coins (`unk_10a + 1`, with init value1); the final screenshot shows coin count2. Player state capture at the end reports grounded, `player_disabled=0` and `player_no_control=0`; its action state remained in the final one-tick exit step, so separate post-exit movement input is not yet proven. Both replay processes exited0 with output muted and zero submitted samples; native build succeeded and all71 CTests passed. Only an opt-in QA trace and local runner changed; no gameplay behavior was patched.
+
+Still open: verify Yoshi movement after the last swallow-state exit tick, test other character/placement variants and re-entry, and integrate/verify the fireball profile for parameter-enabled Fly Guys elsewhere. The authored Snowman's Land Fly Guy disables fire. This does not establish complete Fly Guy combat/course coverage or justify a stable build promotion. Test screenshots, ROM-derived assets, full executables and save fixtures remain local and are not part of the public source export.
+
+Fly Guy follow-up (R47-R50, 2026-12-02): These replays do not establish a post-swallow movement defect. R47 auto-exited the course before its movement window; R48 did not confirm the mission; R49 remained in the mission selector. R50 reached Snowman's Land but changed the accepted R46 approach targets (x4780,z-3090 to x5261,z-2776), took damage before the tongue hit, and never swallowed Fly Guy. Its stick window (ticks10250-10450) also fell inside a `RouteResume` hold that intentionally zeroes test controls until tick10800. The valid next input-recovery experiment must retain the accepted R46 encounter route and only apply stick input after route automation releases control. No gameplay regression or fix is inferred from these invalid setups.
+
+Fly Guy post-swallow control handoff (R55, 2026-12-01): Kept the accepted R46 encounter and swallow/reward setup, then added an automation-only Snowman's Land route-stop tick so a timed left-stick segment could be applied after the scripted route released controls. R55 reached Mission6/level19, stopped route control at tick11250, and applied stick input from ticks11253-11590. The recorded player left `St_YoshiPower_Main`, returned to `St_Walk_Main` by tick11280, stayed enabled (`player_disabled=0`, `player_no_control=0`), and changed position while the scheduled stick was active. The chosen forward direction carried Yoshi down the icy slope into `St_ButtSlide_Main`; he was still in the same course and returned to `St_Walk_Main` by tick11600. This verifies that normal movement input is accepted after swallowing, but does not verify a safe route, a second Fly Guy encounter, or repeated swallowing. The opt-in stick schedule now runs after route-bot input so this handoff is reproducible; no retail input behavior changes without automation flags. Native build and all71 CTests passed. The muted replay exited0 with zero submitted audible samples. Screenshot frames11300 and11500 show post-swallow course play; local replay data remains private. No fresh-folder ROM-free reconstruction, release, or stable-install promotion was performed.
+
+Post-swallow steering comparison (R56-R58, 2026-12-01): R56 stopped cleanly but did not receive a scheduled stick segment because the runner was invoked without its `-StickSchedule` argument; it is invalid as a movement test. R57 corrected the setup and applied reverse input (0,-20000). Yoshi moved uphill briefly, then entered `St_StomachSlide_Main` and came to rest against the wall; no death or course exit occurred. R58 used a perpendicular segment (20000,0) with the same accepted Mission6 encounter, route-stop tick11250 and isolated save. The confirmed input moved Yoshi while he remained enabled in `St_Walk_Main`; after releasing the stick he slid briefly and returned to `St_Wait_Main` by tick11600, remaining in level19 and stationary through tick11800. The final screenshot shows him upright on the snowy floor near a tree. The muted run exited0 with zero submitted audible samples. This verifies a safe post-swallow control recovery/stop for that direction, not a complete return route, duplicate-credit behavior, or a repeated Fly Guy encounter. Frame11800 is local test evidence only.
+
+Current-source correction: profile232 and the typed native state adapter for the main Fly Guy are already integrated, as verified in the R45/R46 record above and current runtime registry. The separate fireball actor is not: `daPropeller_Heyho_Fire_c.cpp` and `__sinit_ov065_0211c110.c` are absent from the active source/link closure. A read-only `boot_closure.py` audit rooted at `daPropeller_Heyho_Fire_c_classInit` includes the fireball TU and SharedFilePtr/Model call dependencies but does not discover the initializer because the handle reference is data-based. It reports 1,253 TUs due broad default indirect actor roots and four symbols without recovered source; two math helpers are already present in the current ITCM link map and two are ARM EABI division helpers. This is static dependency evidence only, not compile or runtime acceptance. Fireball registration, one-time shared-resource initialization/cleanup, and fire-capable placement tests remain open. No gameplay code, build, ROM-free kit, or stable release was changed by these audits.
+
+Fly Guy fireball integration (2026-12-02): Added the recovered `daPropeller_Heyho_Fire_c` actor to native profile233, its overlay65 shared-resource initializer to the one-time actor startup path, and a host callback-table adapter with recovered layout assertions. The main Fly Guy retains its original authored fire-disabled setting; only the opt-in `SM64DS_PC_TEST_FLYGUY_FIREBALL` QA environment flag forces the fire-enabled path. A second opt-in read-only trace records live profile233 projectile actors.
+
+The native x86 build succeeded (development executable SHA256 `43CCC9A0A4D98CD019CBB79D4D00D71A2DA808FC72D9963B6FC79C1FD1F2141A`), and all71 CTests passed. A fresh isolated muted Mission6 replay confirmed the original selection, entered Snowman's Land, reached the native Fly Guy (profile232/UID206), and exited with code0. Audio submission reported `output_muted=1 nonzero_samples=0`. The profile233 trace contained only its header, so this replay did not observe a live fireball; projectile spawn, movement, impact, and damage remain unverified. This is an integration/build pass, not gameplay acceptance for the fire attack. No ROM-free build kit or release was reconstructed or published.
+
+Fly Guy live-fire correction and verification (R72/R73, 2026-12-02): The previous empty profile233 trace did not prove that no fireball spawned. R72 adds opt-in read-only fire permission, state-token and animation-frame fields. It confirms the recovered fire state and animation frame13. The current dActor_c::SpawnFireball helper requests shared profile254, so R73 expands the trace to watch both233 and254 without changing attack behavior. The x86 build succeeds (EXE SHA25652FCCB2A471159D88252347C47FA057074172C3A3644CC87F4A0A2E8C197F63A); six focused input/camera/scene-clock CTests pass.
+
+Muted isolated R73 confirms Mission6 and original transition into Snowman's Land, then three shared profile254 projectiles: UID289 at ticks9349-9360, UID295 at10199-10212 and UID302 at11211-11400. All change position; the first two are absent on following samples, while the third remains live when the run ends. Frame9360 visibly shows a fireball between Fly Guy and Yoshi. The first two disappear without a corresponding player burn-state transition, so player damage and exact terrain-impact cause remain unverified. Normal authored placement still disables fire; the replay uses the existing opt-in fire-enabled QA flag. Run exits0, audio errors0/submitted nonzero samples0; isolated slot1/minigame saves match their seed hashes. Profile233 remains registered but its spawn/lifecycle is not exercised by this attack. No new ROM-free kit/release or F stable promotion. Next bounded check: arrange a real projectile/player collision and verify burning, recovery and cleanup.
+
+Fly Guy fireball contact/recovery (R74-R76, 2026-12-02): R74 moved only the final approach target to4650,-3170/radius25. Yoshi slid downhill before contact; closest observed projectile/player-origin separation was204.8 units, so it does not test damage. R75 was cancelled before the encounter when its held-jump schedule was found malformed; it is not an accepted test. R76 keeps R74's route and holds the DS jump key with overlapping valid pulses at9308/9312/9316/9320/9324/9328. The real player enters Jump at9309 and lands9357. Shared fireball UID289 is last live at9370; Yoshi enters BurnFire at9371. Reviewed frames9380/9500 show the damaged health meter (8 before contact, then7 and5 during burning) and fire/smoke effect. Burn ends9532, Walk resumes9533, Wait resumes9585. All54 recorded recovery samples through9800 have player_disabled=0 and player_no_control=0. This verifies one selected projectile hit, damage, cleanup and movement recovery; later route hazards/slides and re-entry/repeated-hit/full-course behavior are outside acceptance.
+
+Same native EXE52FCCB2A471159D88252347C47FA057074172C3A3644CC87F4A0A2E8C197F63A; no game-code repair was needed. Muted R76 exits0, audioerrors0/submitted nonzero samples0, isolated slot1/minigames saves unchanged. Private contact-acceptance.json passes. Previously verified build and six focused CTests remain applicable because executable/source behavior is unchanged. No fresh reconstruction/build-kit release/F stable promotion. Next bounded task can use Luna Medium to verify Fly Guy reset and fire attack after original course exit/re-entry.
+
+Fly Guy original course re-entry (R77, 2026-12-02): Extended only the automation lifecycle selector's existing Snowman's Land mission handling to recognize the fire-enabled Fly Guy QA flag alongside Moneybags. Native build succeeds (EXE550CB6BC0D87C30DAF44FF96E0C800A2C44862B778C91EED6ED078FB3B42A58C); six focused input/camera/clock CTests pass. R77 confirms Mission6 twice, requests original Exit Course at8770, returns to castle at9104, and re-enters through the original painting/selector (course loads12710, control-ready lifecycle event12814). First Fly Guy206 is replaced by422, with identical initial position(15974400,3117056,-12288000), state token, eaten/death flags0, fire permission1 and cooldown0. The fresh instance fires moving shared projectiles505 at13416-13427 and511 at14270-14283. This verifies selected reset and firing after one original course cycle; re-entry damage/other placements/characters/long repeat cycles remain unverified. Authored placement still disables fire without the opt-in QA flag.
+
+R77 exits0; audioerrors0/submitted nonzero samples0, isolated slot1/minigames saves match seeds. Private reentry-acceptance.json PASS. Reviewed frame13500 shows the fresh Fly Guy and Yoshi after returning; no projectile is visible in that frame. Later slope/hazard travel is outside acceptance. No fresh ROM-free reconstruction/release/F stable promotion. Next bounded milestone: refresh the ROM-free kit from the reviewed source and verify the fresh reconstruction; Luna Medium is suitable for that workflow.

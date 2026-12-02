@@ -1,0 +1,120 @@
+Native Bowser and Dark World: selected diagnostic checks, unfinished game
+
+Native Bowser, his tail, fire, spike bombs and key remain behind the
+SM64DS_PC_BOWSER_PREVIEW environment option. Selected isolated tests verify
+Mario grabbing and spinning the tail, an ordinary throw into a native bomb,
+defeat, key pickup, original Save & Continue and restored castle control.
+A fresh-process repeat verifies another key pickup without duplicate saved
+credit. The saved key opens the original basement door; saving and reloading
+preserves that door's unlocked flag. Fire with Mario unlocked drops his cap;
+an empty eligible-character mask uses the existing coin branch instead of
+entering an unbounded cap-selection loop.
+
+Six native diamond platforms (KM1_UKISHIMA, actor 135) now spawn in course 35.
+Their original square paths, resources and velocity-based rider collision are
+connected. An ordinary-input test enters through the original castle's
+12-star Mario gate and trapdoor, dismisses the course intro, traverses the
+opening path, activates the timed switch, lands on its temporary brick and
+returns safely before expiry. Mario then boards a moving diamond, rides a
+full cycle and jumps onto the far bank. The final selected muted run has 504
+grounded static-floor samples after that landing, no deaths, no audio errors
+and unchanged isolated save files. Six focused input/session/camera tests pass.
+Tested executable SHA256:
+47103871263A53FCE26B0454DEA5F48F7CEFB18D49C468DC5B5E1C0D068E8842
+
+These routes use synthetic prerequisite saves; they do not prove earned
+campaign progression. Private saves, screenshots, ROM data and full game
+executables are excluded from public source and build kits. The remaining
+course still has missing actors; the wheel integration is described below.
+Original traversal from this far bank to the boss arena is unverified.
+Do not describe the full course, full game or stable installation as accepted.
+The optional Wario route also has selected checks documented separately.
+Publication does not resume gameplay debugging or change the goal status.
+
+Later local integration: the wheel axle and its four carts now spawn and
+rotate with native mounted actor IDs. The recovered Vector3 initializer runs
+on a complete native array rather than an uninitialized 12-byte BSS label.
+A muted original-entry replay checks 1444 cart samples, all at the original
+400-unit radius and 300-unit depth offset. The previous diamond crossing
+regression also passes. A subsequent muted replay verified the approach, boarding and rider carry on
+one Dark World wheel cart. The pilot uses a running slope jump and a dive to
+reach the flat ledge, then a long jump to the cart. The build generator now
+reads the wheel and axle surface table lengths from their local CLPS headers.
+The cart table had contained only its header; floor queries also require the
+following surface-property entry. The final build recorded 434 consecutive
+grounded samples on the same cart, spanning 800 units horizontally and
+vertically with neutral controls after landing. This selected replay uses
+synthetic prerequisites.
+
+A subsequent muted replay verifies a direct long jump from that cart onto
+the raised gray stone ledge. The input pilot centres Mario on the cart,
+builds the original required running speed, waits for the original crouch
+state, then jumps with a consistent heading. Air braking uses the original
+1.5-unit speed change per simulation update. The final replay records 83
+consecutive static-floor samples on the upper ledge at its original -1980
+height, followed by normal idle control, zero audio errors and unchanged
+isolated saves. The overshooting earlier replay fails the same acceptance
+checker. These changes correct QA inputs; the original player physics are
+preserved. Later course traversal and a fresh ROM-free kit remain open.
+
+2026-11-06 additional selected route: the optional
+SM64DS_PC_TEST_WHEEL_UPPER_BANK input pilot walks from the accepted wheel ledge
+down the original coin ramp to the stone bank around x2400/y-2480/z3800.
+A muted 16000-frame test reaches the bank at14936, records193 sustained
+static grounded contacts after settling, returns to normal Wait with neutral
+input, exits0 and preserves both isolated save files. Audio errors and audible
+submitted samples are zero. Build and six focused clock/input/camera tests pass.
+This adds QA inputs only; it does not change ordinary movement or course data.
+The original exit to level36 is near x6655/y2850/z93; traversal from the bank
+to that exit remains unverified. Do not equate this bank with the boss entrance.
+The prior wheel/upper-ledge ROM-free kit has now been reconstructed and
+published at source7fb66f4; this new optional bank pilot is not yet in that kit.
+
+Further selected wheel route: the optional SM64DS_PC_TEST_WHEEL_MAIN_LEDGE
+pilot mirrors the cart long jump toward the higher landing on the left,
+where original static KCL is flat near x-1100/y-1612.56/z3688. The normal
+rightward dismount remains the default for the earlier opt-in dismount test.
+A 15000-frame muted replay boards cart137 at13332, launches13994 and lands
+on the higher surface14064. It records186 consecutive grounded samples and
+normal neutral Wait/control afterward. Audio errors/audible submitted samples
+are zero, exit is0, and both isolated synthetic saves are byte-identical.
+The native build and six focused clock/input/camera tests pass.
+
+Private static KCL analysis finds a continuous rising walk from this landing
+around the left side toward x-6000/y999/z-2100. That walk is not yet runtime
+verified. The lower right bank is a separate branch and does not establish
+boss access. The extending platform138 now has a selected native crossing check in
+native-extending-platform-2026-11-06.txt. The seesaws133 and drifting stairs134
+farther along the upper course still need native integration/acceptance.
+The boss entrance and complete course remain unverified.
+
+Experimental uphill continuation (not gameplay accepted): the optional
+SM64DS_PC_TEST_WHEEL_MAIN_ROUTE starts only after a settled main-ledge landing
+and drives a supplied normal-input route. Six focused tests and the native
+build pass. The first static-grid route fell at a diagonal ramp turn and
+returned to the castle. A second route uses finer collision samples with
+45-unit clearance, passes all111 markers and reaches the upper left bank,
+but ends hanging from its edge instead of standing safely. It also has an
+earlier enemy-damage state. The strict gameplay checker rejects both runs;
+a route-complete log is not evidence of safe final support. Both runs exit0
+with muted device output, zero audio errors and unchanged isolated saves.
+The main-course walk, missing platform crossing and boss entrance remain
+unverified. These opt-in QA additions do not change ordinary game physics.
+
+2026-11-06 final-bank input correction VERIFIED. The earlier endpoint was
+on the cliff at x-6000, so Mario coasted beyond it after the route marker
+accepted his position. The corrected private input route preserves its first
+109 markers and replaces the final two with an interior stop at
+x-6300/y966/z-2100 on the same bank. No game-code or physics change was needed.
+A fresh muted21500-frame replay on the same executable completes all110
+markers, then records369 consecutive grounded samples and normal neutral
+Wait/control. Mario settles near x-6228/y974/z-2102, about228 units inside
+the edge. Original KCL confirms a100-unit supported neighborhood around the
+actual stopping point. The final approach has no damage/fall/ledge hang.
+The process exits0, audio errors and audible submitted samples are zero,
+and both isolated synthetic saves are byte-identical. Build is up to date
+and six focused clock/input/camera checks pass. The old ledge-hanging case
+fails the same physical stop checks.
+This accepts the final approach only. The preserved earlier route still
+includes an enemy hit and brief earlier ledge grab. Full clean traversal,
+the missing moving platforms and boss entrance remain unverified.

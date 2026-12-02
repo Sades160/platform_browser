@@ -1,0 +1,262 @@
+CURRENT 2026-10-28: Native Boo209/Big Boo210/icon211/basket212 factories and original resource startup are connected. Two distinct authored Mission1 Boo chases, ordinary attack defeats, separate five-coin pickups and main-hall boss prerequisite counter0/1/2 are verified after original room returns. All three Mission1 stairs stay hidden/untriggered. Build, seven focused CTests, full native actor-data audit and strict muted runtime checkers pass; isolated saves unchanged. Active Big Boo combat, three prerequisite Boos, Star reward and staircase rise remain open. Read native-boo-integration-2026-10-28.txt. All-three-step climb/upper landing in Mission2 is separately verified. Full campaign remains incomplete.
+
+UPDATE 2026-10-28: Original-input ramp jump and hall door entry now verified.
+All three native staircase pieces render; both children have the correct parent,
+visibility and enabled collision after linking. Mario lands and remains grounded
+on the first step, with matching floor height (2805 contact samples). Muted
+6500-frame run exits cleanly, reports no audio errors, and preserves isolated
+saves. Seven focused CTests pass on the unchanged compiled build. This uses
+diagnostic course entry and a prepared mission prerequisite. Upper-step traversal,
+mission1 final child visibility, boss-triggered rising and lifecycle remain open.
+The older outside-hall blocker below is superseded by this evidence.
+CURRENT 2026-10-28: KAIDAN65 now passes authored three-step native spawn/resource and master-visibility checks in level12 missions1/2, using original selection and prepared isolated prerequisites. Build, seven focused tests, full native data audit and strict muted spawn checks pass. Rendering/contact/final child links/rise/lifecycle remain open. The input pilot reaches the courtyard ramp but catches on its entrance lip; repair from measured collision before testing inside the hall. Big Boo210, which releases the staircase through its original death path, is still unregistered. Read native-kaidan65-integration-2026-10-28.txt. Trapdoor160 contact/tilt/recovery is verified for all four characters in selected diagnostic level46 tests; earned course entry and other placements remain open. Bookshelf158 remains unsupported and depends on switch213. Full campaign/actor acceptance remains open.
+Historical updates follow in chronological order; newer dated entries supersede earlier status.
+
+UPDATE2026-10-27: Native falling-block66 and spinning-floor159 now pass selected diagnostic Luigi-maze/Mario contact/render/collapse/recovery. Four actual floor contacts, original shake/drop/collider disable/Kill/hidden wait, normal ledge jump and final grounded control; spinning-floor original128-unit rotation/rider callbacks verified. Muted5000-frame test/build/eight CTests/full native data audit pass; saves unchanged. Original sources/headers unchanged; symbol-only support5280. Read native-falling-block-and-spinning-floor-2026-10-27.txt. Full group rearm/respawn, repeat contact, bridge crossing/course unload-reentry, BBH interaction/earned entry/other characters remain open. Only159 is registered from shared furniture;65/158/160 unsupported. Static profiles77/1350 missing records/430 missing level-actor pairs are candidate counts, not full runtime acceptance.
+
+UPDATE2026-10-27: Native arrow signs299/300 now pass selected Mario collision and original Battlefield course reentry. Both directions show real player wall ownership, live mesh queries/render, old-five destruction and fresh-five reset. Native build8tests/full descriptor/resource/callback audit pass. Original actor/header unchanged; symbol-only support5274. Read native-arrow-signs-verified-2026-10-27.txt. Other courses/characters/destruction attacks/fullcampaign remain open. Static registered profiles75 does not prove complete actor coverage.
+
+UPDATE2026-10-27: Original heart Exit Course/castle/painting reentry and second actual healing are VERIFIED. Testing found native common-model cache64 vs original100 records; restored original capacity instead of skipping cleanup. Read native-healing-heart-reentry-2026-10-27.txt. Muted45000-frame original-menu cycle observes68 models safely, cache clear/rebuild, old heart177 cleanup/new428 ready, two real damage/heart5->8 recoveries, normal control/saves unchanged/exit0/errors0/device0. Native8+3 tests/full audit pass; old undersized PE rejected by audit. New exact-hash private F preview passes separate startup/resource check. Original actor/header/Player unchanged; support5272/no new data recipe. Other placements/characters/full campaign remain open. Next reviewed ROM-free source/kit refresh, Luna Medium; goal ACTIVE.
+
+UPDATE2026-10-27: Native HEART297 now connects original model/animation/collision/healing. Muted28000-frame original-menu Battlefield test takes real Goomba damage, then original heart heals5->8; spin/cooldown/full-health clamp/native sound calls/control/saves/clean exit pass. Native build/8 CTests/full data audit PASS; selected exact-hash private F preview passes diagnostic startup/resource load. Read native-healing-heart-2026-10-27.txt. Original actor/header/Player untouched, symbol support5272 unchanged. Other characters/placements/listening and original course reentry remain open; do not equate73 registry profiles or16 static heart entries with full runtime coverage. Next bounded heart course-cycle test, Luna Medium. Public2a1/ambient kit remains older baseline; goal ACTIVE.
+
+UPDATE2026-10-27: Original level8 SET_SE mission/collected-Star gate passes three isolated comparisons via diagnostic bootstrap + original mission selection. Investigation also found native sound-distance words left0; native main now calls original default preset initializer once. Full9-pair ROM comparison/live before0,0 and after90,550 reads prove repair. New FD70 build/8 CTests/full native audit, three4000-frame gate cases and6500-frame castle underwater regression pass muted/unchanged saves/control. Read native-ambient-level8-and-range-2026-10-27.txt. Level8 emitter remains out of range at tested shore; nearby playback/full course/earned progression/listening/spatial mixing remain unverified. Next reviewed ROM-free kit refresh/fresh reconstruction/runtime/F delivery, Luna Medium. Goal ACTIVE.
+
+UPDATE2026-10-27: Original camera-underwater ambient suppression and resumption VERIFIED in an actual lake dive/shore return. Same4 above-water emitters stop/expire their voices while camera submerged, then restart with fresh native handles; music-ID branch is not involved. Muted6500-frame original-menu route, normal final control/unchanged isolated saves/exit0/errors0/device0. No native code fix or closure change. See native-ambient-underwater-2026-10-27.txt. Earlier underwater-pending notes below are historical. Next bounded level8 mission/collected-Star gate test, Luna Medium. Other gates/listening/spatial mixing/full campaign remain open; goal ACTIVE.
+
+UPDATE2026-10-27: Native ambient emitter350/SET_SE now passes selected castle-ground playback, original range and room-cycle checks. Five original emitters and five fresh replacements select correct native archive/bank/sound IDs, reuse voices and expire after unload. Muted12000-frame original route,79 exact range rejections, native build/8 focused+2 audio CTests/data audit pass; final control and isolated saves unchanged. Read native-ambient-emitter-2026-10-27.txt. Underwater/disabled/level8 gates, other scenes, listening fidelity and spatial mixing remain open. Next bounded underwater suppression/resumption test, Luna Medium. Public1761cc8/light kit remains earlier baseline; current ambient source is not yet published. Full goal ACTIVE.
+
+UPDATE2026-10-27: Same-process lobby front-door exit/re-entry and repeat light37 hint VERIFIED. Original light98 cleans up; new214 loads/renders and repeats message402. Muted10000-frame original route, build/8 CTests/native audit pass; normal final control, activation-clear isolated saves unchanged. Read native-castle-light-reload-2026-10-27.txt. Earlier next-cycle notes below are historical. Next Luna Medium for reviewed ROM-free kit refresh/fresh reconstruction/runtime/F delivery including the new actor and QA. Full campaign remains open; goal ACTIVE.
+
+UPDATE2026-10-27: Light-beam37/C1_HIKARI is natively connected. Exact original profile/native factory and layout assertions pass; deferred model1453 starts safely. Same-hash muted runs verify rendered beam, original action-button hint402/jingle completion/control restoration, original tower entry/real switch save,13-Star rejection and hiding on fresh reload of the actually earned activated save. All accepted runs exit0/errors0/device0; only expected switch bit+CRC changes in positive save, hidden saves unchanged. Source/header/Player original bytes unchanged; symbol support still5271 names/no aliases added. Build/8 CTests/native-data audit PASS. Read native-castle-light-beam-2026-10-27.txt. Next bounded check: same-process castle room unload/reload and repeat hint before activation (Luna Medium). Earlier missing-light notes below are historical. Full campaign remains open; current actor build not yet exported/installed or packaged into a new kit.
+
+UPDATE2026-10-27: Original castle-to-switch-tower entry now VERIFIED using original title/File A/castle approach, marked surface13 and inspection camera with isolated14-Star Mario prerequisites. A13-Star negative check stays in the castle despite the same floor/look-angle conditions. Original entry3082, physical switch press/activation3655 and original save dialogue complete3980; final normal control, only activation bit+CRC saved. Build/8 CTests/native audit and both muted6000-frame cases pass. See native-castle-tower-entry-2026-10-27.txt. Next confirmed omission: light-beam37/C1_HIKARI model/instruction actor, absent from native registry. Its8-function source/header, handle1453 and original cylinder exist; connect through native patterns, then test threshold/activation visibility. Luna Medium suitable to start. Earning prerequisites/other characters/campaign remain open. The reviewed ROM-free switch kit was already published/copied to F; do not repeat its completed refresh.
+
+UPDATE2026-10-27: Question Switch26/HATENA_SWITCH is now natively integrated and verified for physical ground-pound press, depressed collision/animation, original save dialogue, valid saved activation flag, fresh-process depressed reload, and a real Battlefield block reward from that earned save. Build/7 CTests/native descriptor+CLPS audit pass; all3 accepted runs muted/exit0/errors0 and only the intended isolated save flag+CRC changes. Read native-question-switch-2026-10-27.txt. Initial Tower entry uses the diagnostic picker; original castle access, already-active repeat contact and full campaign remain open. Symbol-only build support adds2 reviewed collision labels; private fresh data reconstruction matches the linked build. Prior missing-switch notes below are historical. Next bounded delivery: reviewed ROM-free kit refresh/fresh reconstruction/runtime (Luna Medium).
+
+UPDATE2026-10-27: Selected Battlefield content5 block underside ABI repair and ordinary rewards have recorded muted lifecycle acceptance for Yoshi Fire Flower, Mario Feather/wings (including same-course refresh), Luigi vanish, and Wario metal. Each course-cycle test uses original Exit Course/painting transitions and distinct new block/item actors; Luigi/Wario power expiry also passes. Isolated prerequisites/characters are explicit; earning the activation switch, other content/placements, power-specific obstacles and full campaign remain open. See native-question-block-integration-2026-10-26.txt, native-feather-music-abi-2026-10-27.txt, native-luigi-question-block-2026-10-27.txt and native-wario-question-block-2026-10-27.txt. NEXT confirmed omission: native Question Switch26/HATENA_SWITCH, whose recovered factory/profile are absent from the current native port/link map. Connect original press/collision/resources/dialogue/particles/save flag; do not replace earning the switch with synthetic fixture state. Sol Medium recommended for integration. Earlier underside/reward-failure notes below are historical.
+
+UPDATE2026-10-26: Native question-block20/Power Flower306/Feather345 factories and resources are connected; build/seven CTests/native profile-state audit pass. Original locked/active rendering is observed, but a centered Yoshi underside jump does not deliver the original callback, so bounce/reward acceptance FAILS. Compare original eligibility and native collision result/update order with Sol High before changing rules. Read native-question-block-integration-2026-10-26.txt. No F/public/kit promotion; full actor/campaign coverage remains open.
+
+UPDATE2026-10-26: Selected Mario crate carry/throw/break and ALL THREE actual coin pickups VERIFIED. Signpost-aware input detour plus original open descent reaches coin128 before expiry; normal ledge jump/climb restores final Wait. Original distance respawn preserves paid flag; no second payout. Muted3000-frame run, strict checker and build/eight focused CTests pass; saves unchanged. Only QA/tracing/checker changed; original actor/coin/Player files unchanged. See native-mario-crate-carry-verified-2026-10-26.txt. Prior failed cases remain historical diagnostics. Diagnostic entry/synthetic prerequisites/one placement; foreground camera occlusion in lower-floor captures is NOT camera acceptance. Other variants and campaign remain open.
+
+UPDATE2026-10-26: Two geometry-planned Mario thrown-crate pickup attempts remain diagnostic. Projected path following resolves marker orbit, but the third coin descends out of reach before interception; counter2 and final scripted OnWall do not pass full acceptance. See native-mario-crate-interception-diagnostic-2026-10-26.txt. Sol High recommended for original jump/descent/contact investigation before another replay. Full actor/campaign coverage remains open.
+
+UPDATE2026-10-26: Selected Mario HMC crate grab/carried walk/original40-20 throw/ownership release/wall break/debris have component evidence. Full three-coin pickup acceptance FAILS: corrected impact-coin search collects2, direct pilot hits terrain and the third coin disappears without credit. Two focused pickup attempts exhausted; inspect terrain before retrying. Read native-mario-crate-carry-diagnostic-2026-10-26.txt. Carry/throw components do not establish full character/placement coverage or stable acceptance.
+
+UPDATE2026-10-26: Selected HMC crate course exit/re-entry and a fresh three-coin payout are VERIFIED with Yoshi. Original Exit Course returns to the lobby; ordinary basement doors/ledges/pool and Mission1/Yoshi selection re-enter HMC. New authored instance starts idle/unpaid; both visits ground-pound, render debris and actually collect three coins. Build+7 focused CTests and muted19000-frame lifecycle/checker pass; isolated saves unchanged. Initial diagnostic entry and synthetic prerequisites are explicit. See native-hmc-crate-reentry-verified-2026-10-26.txt. Carry/throw, other placements and full campaign remain open. Earlier re-entry-unverified notes below are historical.
+
+UPDATE 2026-10-26: The same crate egg was launched with normal attack input, hit a nearby wall and burst once. Exactly three coins appeared and were ordinarily collected; the course counter advanced0->3. Muted6500-frame run, build, six CTests and native-data audit pass, with normal Yoshi control and unchanged saves. Diagnostic picker used. Long-distance egg targeting, crate carrying and throwing, course re-entry and original course entry remain open. See native-wooden-crate-spit-verified-2026-10-26.txt.
+
+UPDATE 2026-10-26: Yoshi capture/swallow of one authored Hazy Maze Cave crate and creation of its original cuboid egg carrying three coins are VERIFIED. Normal-input muted4500-frame replay, build, six CTests and native-data audit pass; saves unchanged. Diagnostic picker used. See native-wooden-crate-eat-verified-2026-10-26.txt. Spitting/carrying/throwing, egg launch/reward release, course re-entry and wider variants remain open.
+
+UPDATE 2026-10-26: Wooden crate194 selected Yoshi ground-pound, three-coin pickup, same-session distance/off-screen respawn, and repeat ground-pound are verified for one authored Hazy Maze Cave crate. The second break gives no duplicate coins. See native-wooden-crate-respawn-verified-2026-10-26.txt. Carry/throw/eat/course re-entry and wider variants remain open; this is not full actor coverage.
+
+UPDATE2026-10-26: Native wooden crate194 is connected and its selected Yoshi ground-pound/three-coin pickup is VERIFIED. Original Hazy Maze Cave placement unique22 receives the real callback/Kill2374, original effect14 renders, three coins spawn2375 and ordinary pickup advances0->3. Build+6focusedCTests/native-data audit pass; muted4800-frame run exits0/errors0/device0 and preserves isolated saves. See native-wooden-crate-pound-verified-2026-10-26.txt. Seven typed state pairs are connected; carry/throw/eat/fire/respawn/course re-entry remain unverified. This diagnostic-picker test does not prove original castle entry. The earlier absent-factory note below is historical.
+
+UPDATE2026-10-26: Original intro sleep-bubble pop VERIFIED on a current native build. Both original emitters254/255 are created and drawn; timed screenshots show the yellow pop and small bubbles, cleanup and restored Yoshi control. Two empty-save original-menu muted runs exit0, errors0/device0 and leave saves pristine. See native-intro-sleep-bubble-verified-2026-10-26.txt. Next native-actor candidate is wooden crate194: original37-function/seven-state source exists; the current native registry lacks its factory/profile. The static inventory has eight authored placements across five levels. Connect genuine carry/throw/Yoshi-eat/break, resources, collision and cleanup before runtime acceptance. Preserve original three-coin and attack rules. Static placement counts alone do not prove runtime behavior.
+
+UPDATE2026-10-25: Standard red brick15 character rules and debris VERIFIED on current build. Original source AND ROM explicitly reject Yoshi ground pounds;36 actual native callbacks reach that guard, leave the block intact and create no brick debris. Mario's same authored brick receives its callback and Kill at5514, then visibly renders20 original debris particles across28 updates. Both muted6500-frame original-menu runs exit0, errors0/device0 and preserve isolated saves. See native-brick-character-rules-verified-2026-10-25.txt. The previous missing-callback escalation was based on overlooking the Yoshi early return; do not bypass it. Intro bubble pop and broader variants remain open.
+
+UPDATE2026-10-25: Yoshi's two original ground pounds on castle signpost184 now VERIFIED: native floor contact, two45-unit sinks,2->1->0 remaining pounds, original effects and restored control. Default reading also passes on the final build. See native-signpost-ground-pound-verified-2026-10-25.txt. Only the opt-in input pilot changed; original sign gameplay code is unchanged. Respawn/carry/throw and broader variants remain open. Earlier ground-pound route escalation is superseded.
+
+UPDATE2026-10-25: signpost184 selected castle reading VERIFIED; see native-signpost-verified-2026-10-25.txt. Other actions/re-entry remain open. Koopa pickup/save/repeat already VERIFIED; older failures below are historical.
+
+CORRECTION 2026-10-25: Koopa flagpole escalation was stale. Native pickup/save and fresh-process duplicate-credit acceptance already pass; check-koopa-pickup-save-20261025.py was rerun against the accepted repeat case and passes. Current koopa_replay.h contains the successful two-leg walk-around-pole input. Do not redo that repair. See native-koopa-pickup-save-verified-2026-10-25.txt and native-koopa-repeat-credit-verified-2026-10-25.txt. Current next actor candidate: wooden signpost184, 106 authored placements and no native profile before this turn. Signpost integration is now in progress; no runtime acceptance yet. Private static audit now reads CURRENT source registry, not the older public export; output private-actor-scene-inventory-20261025. Pre-signpost audit:64 explicit profiles,5388 placements,1666 placements/523 level-actor pairs without explicit profile. Static inventory does not prove runtime support.
+
+UPDATE 2026-10-25: Native1up276 and original popup331 now integrated. Yoshi collects an original Secret Slide type2 mushroom for exactly one life (4 to5); popup, cleanup, Star/save regression pass in muted runtime. See native-oneup-verified-2026-10-25.txt. Other mushroom variants and respawn after re-entry remain open. The older big-brick integration candidate in the private first-pass inventory is superseded.
+
+UPDATE 2026-10-25: Original title/castle/lobby/character-room/Secret Slide entry
+is VERIFIED with existing two-Star Mario QA save, muted runtime and screenshots.
+Only test approach changed; native gameplay unchanged. See
+native-secret-slide-original-entry-verified-2026-10-25.txt. Next Luna Medium for
+original exit/re-entry checks. Historical routing failures below superseded.
+
+CURRENT SECRET SLIDE ROUTING CORRECTION 2026-10-25: Lobby2 -> one-Star side
+door -> character room50 is now verified. The key door/upper hall5 is unrelated.
+Actual slide window remains unentered after two approaches; Astra Medium
+recommended. See native-secret-slide-character-room-2026-10-25.txt.
+
+# Complete native actor and level-object coverage
+
+Update2026-10-25: original Mission2 Mario now legitimately wins Koopa's race
+after opening the gates. Flag player contact precedes Koopa's finish; winning
+dialogue and native StarID2/kind4 spawn pass twice. Pickup/save/reload/repeat
+remain open because the opt-in pilot grabs the finish flagpole and sends no
+dismount edge after climb entry. Stop after two focused collection attempts;
+see native-koopa-win-and-star-spawn-2026-10-25.txt. Original gameplay code is
+unchanged; only the QA pilot's reward target filter was corrected.
+
+Update2026-10-25: after opening both Mission2 gates, Mario can use original Exit
+Course, castle painting and Mission2 re-entry. Fresh switch11 returns full height
+with event0 off; fresh gate40 actors return closed with collision enabled. A
+second normal press opens both and Mario walks through grounded. Koopa race
+result/reward and wider actor variants remain open. See native-battlefield-gate-
+reentry-verified-2026-10-25.txt and native-battlefield-gate-opening-verified-
+2026-10-25.txt.
+
+Update2026-10-24: Yoshi has now ridden both authored Battlefield orange lifts
+(actor29 params2 and7) from original Mission2, with native grounded contact,
+neutral ascent and safe upper-bank dismount. Param2 also survives Exit Course,
+castle return and Mission2 re-entry. See native-lift-variant7-verified-
+2026-10-24.txt and native-lift-reentry-verified-2026-10-24.txt. Other characters,
+other courses, destruction/respawn and gate/race progression remain open.
+
+Update2026-10-24: selected Yoshi lift29/param2 ride -> original Exit Course ->
+castle painting/Mission2 re-entry -> new lift ride now passes in one muted
+native run. Old actors unload, fresh lifts reset and move, native contacts
+match ground height and both dismounts restore control. See
+native-lift-reentry-verified-2026-10-24.txt.
+
+Update2026-10-24: selected Yoshi original lift29 boarding, neutral-input
+ascent, jump to the upper bank and restored control now pass. Native contacts
+match ground height exactly; original actor code is unchanged. Second lift,
+broader course coverage and gate/switch/race reward lifecycles remain open. Current
+reconstructed-kit original Mission1/Mission2 tests also verify Koopa's expected
+conditional spawn and common lift/bridge/gate presence. Read
+native-lift-ride-verified-2026-10-24.txt. This supersedes broad missing-spawn
+and unqualified full-ride statements for these selected cases only.
+
+Update2026-10-24: native ITEM_BLOCK21 setup/spawn, Mario hit, Star reward,
+save/reload and repeat collection without duplicate credit pass. The two earlier
+failed input-only approaches were superseded by the accepted projected route.
+Original castle-to-slide entry, Yoshi-specific hit and finish/timer HUD remain
+open. Read native-secret-slide-save-repeat-verified-2026-10-24.txt.
+
+New user report2026-10-24: Princess's Secret Slide has a green background where
+the void should be black, plus missing Star box, finish line and counter/timer.
+The opaque black rear-plane now renders correctly in a muted native diagnostic
+replay, with five focused rendering tests passing. Missing Star box (actor21
+ITEM_BLOCK), finish mechanism and timer still need native gameplay investigation.
+Ordinary castle portrait entry, complete slide and Star rewards remain unverified.
+See native-secret-slide-background-2026-10-24.txt for current evidence and limits.
+See native-castle-secret-slide-report-2026-10-24.txt.
+
+Requested 2026-10-22. Status: IN PROGRESS; specific integrations and selected
+gameplay checks are recorded below. Complete actor/course coverage remains
+part of the full PC-port goal.
+
+Player report: bridges, metal gates, buttons/switches and other objects are
+missing in some levels. Audit every course, castle area, sub-area and minigame
+for the actors and scenery expected in the original game. Cover enemies,
+platforms, bridges, doors, gates, switches, interactive objects, collectibles,
+effects, and objects created dynamically by other actors or scripts.
+
+1. Build a coverage inventory from the user's local ROM scene/object records
+   and the native actor registry. Track course, area, mission, actor type and
+   variant, native implementation/resource status, and the original conditions
+   under which it should exist. Keep ROM-derived scene inventories private.
+   Treat missing static geometry, textures or render submissions separately
+   when an apparently missing object is not an actor-spawn failure.
+2. Record unsupported profiles, missing factories/callbacks, unavailable
+   overlays/resources, initialization failures and failed dynamic spawns with
+   enough scene/actor context to reproduce them. Do not silently discard an
+   actor or count a placeholder as implemented. Distinguish absent actors from
+   actors that exist but are invisible, culled, misplaced or missing collision.
+3. Prioritize bridges, metal gates and switches because they can block access
+   and progression. Integrate their original behavior through the existing
+   native closure and resource system, preserving dependencies between actors.
+   Preserve original mission, character, Star, save and event spawn conditions;
+   do not spawn every conditional object simultaneously to satisfy coverage.
+4. Verify each integration with a native build and relevant profile/data,
+   adapter and behavior checks. In muted runtime tests with isolated QA saves,
+   demonstrate visible objects, correct placement, collision, interaction,
+   animation and linked effects (for example a switch opening its gate).
+   Test dynamic creation/destruction, area transitions and course re-entry.
+   Check saving/reloading and reward credit where those actors affect progress.
+5. Maintain per-course/area/mission coverage and unresolved entries, including
+   dynamically created actors and minigames. Record exact build and replay
+   evidence, and show screenshots in the chat. Registry entries or successful
+   draw callbacks alone do not prove that an object appears and works in play.
+
+Acceptance: all expected actor types/variants and required scenery have native
+support, original conditional behavior is retained, and level/mission coverage
+demonstrates appearance and gameplay function. Unchecked content stays marked
+unverified; no claim that all actors spawn based only on one course or mission.
+
+Preserve the original ROM and user saves. Full executables, extracted assets,
+scene inventories, private traces and screenshots remain local under the
+existing publication rules. Refresh ROM-free build support only through the
+reviewed reconstruction and publication workflow when source closure grows.
+
+## Confirmed report: Koopa the Quick missing (2026-10-23)
+
+Update2026-10-24: decline/retry and original Yoshi refusal now pass muted native
+runtime checks with original dialogues/choice inputs/cooldown and unchanged
+saves. See native-koopa-interactions-2026-10-24.txt. Race result/reward lifecycle
+and later-course variant remain open.
+
+Update2026-10-24: actual original-menu Mission1/Mission2 comparison now verifies
+the authored conditional absence/presence of Koopa and his finish flag. Common
+Battlefield lifts, bridge and gates spawn in both missions and lifts move.
+See native-koopa-mission-filter-2026-10-24.txt. A zero-star replay that did not
+enter Battlefield cannot diagnose Koopa spawning. Full race/reward acceptance
+and complete lift ride/disembark remain open.
+
+Update2026-10-23: the original race actor188 and finish flag205 are now native.
+Mission2 spawn, original offer/accept/start and autonomous26-node summit finish
+pass muted runtime checks. Mario's winning route and Star lifecycle remain
+unverified; the input pilot stalls on a steep slope. The original integration
+gap described below is resolved for these two profiles, while full race
+acceptance is still open. See native-koopa-integration-2026-10-23.txt.
+
+The original Battlefield Mission2 placement exists for RACE_NOKO(actor188,
+daRNk_c, ov062), but the current native profile registry and boot closure do
+not register this actor. Its race flag/finish actor(daRFlag_c, actor205) is also
+unregistered. Thus this report has a confirmed native integration gap; a new
+save or a render-distance setting cannot supply the missing implementation.
+
+After the current timed-switch checks, integrate the original race actor,
+flag and their resource/state/path/dialogue/timer dependencies. Preserve
+original mission and entry conditions. Verify Mission2 spawn through the
+original course selection, talking/accepting/declining, normal racing to the
+finish, win/loss/retry and Power Star collection/save/reload without duplicate
+credit. Later verify the other authored Koopa race/course variant separately.
+Keep tests muted, saves isolated and show screenshots. Do not count a visible
+stationary Koopa or a forced reward as the completed race integration.
+
+## Battlefield navigation and brick effects reports (2026-10-23)
+
+Prioritize missing UPDOWN_LIFT29 (two authored rotating lifts), BOMB_SEESAW39
+(tilting bridge), and SWITCHDOOR40 (two switch gates). Native actor profiles
+were absent. Connect genuine factories/resources/collision and preserve paths,
+standing and ground-pound responses, switch-event rotation, original ranges,
+cleanup and re-entry. Verify each independently with isolated muted replays,
+visible screenshots and contact/motion traces. Other shared-class variants
+require separate resource review and acceptance before registration.
+
+The large brick Kill method already requests original particle effect0x0a
+(variant46 uses0x48). A break/actor-destruction check does not establish visual
+effect acceptance. Trace resource loading, emitter creation, updates and draw
+submission for a genuine break. Restore original effects rather than adding
+placeholder geometry. Show before/during/after screenshots; preserve original
+character/attack restrictions and reward rules. Cause and repair remain open.
+
+Update2026-10-23: selected original block16/Mario debris is now VERIFIED.
+Native Stage graphics slot1 was a no-op; it now calls the original particle
+renderer. Two native renderer callback tables restored as well. Paired input
+replays retain identical gameplay/camera observations and visibly render the
+original debris/dust/stars. See native-particle-rendering-2026-10-23.txt for
+scope. Yoshi small brick15, intro bubble and other effects still need checks.
+This does not complete the Battlefield scenery/race or overall actor coverage.
+
+Update2026-10-25: Koopa race Star pickup, original save, fresh-process reload and repeat collection without duplicate credit now pass; see native-koopa-repeat-credit-verified-2026-10-25.txt. The selected Yoshi idle-camera regression test also holds a constant 794.98-unit distance for 17 samples after stopping; see native-camera-idle-regression-2026-10-25.txt. The narrow-slide failures are historical and superseded by the later projected-route pilot that collected the Star (native-slide-pilot-and-box-verified-2026-10-24.txt). A fresh normal-menu route with a two-Star save now passes the exterior-to-lobby door, then stops at the original keyhole door because the isolated save has not earned that key; see native-secret-slide-castle-route-boundary-2026-10-25.txt. Continue from legitimate key progression or a clearly labeled prerequisite-seeded QA save. Remaining Secret Slide gates include its original entrance, Yoshi-specific box contact and finish/timer HUD. Preserve original physics and rules.
+Key-seeded follow-up 2026-10-25: With the established isolated 40-Star/key-held QA save, the original doors and stairs reached level5; the trace confirms level2->5 at tick3536 and Yoshi visible on the red stairwell. A shortened geometry route later stalled against the inner stairwell wall at approximately (-975,1100,-1947), before its last waypoint. Do not classify this as a collision bug or fresh-save progression. Next use the full original geometry path in work/toad40-stair-and-upper-route-20261021.json, then locate and test the authored Secret Slide opening. Evidence is appended to native-secret-slide-castle-route-boundary-2026-10-25.txt.
+Full-route update: The previously documented complete stairwell route now passes normal original transitions level1->2 at tick2762 and level2->5 at tick3536. It reached waypoints through58 and visibly placed Yoshi in the upper hall beside Toad (frames7000/9000), but its last two narrow points and the Secret Slide entrance remain unverified. Exit0, muted output with zero device samples, isolated save unchanged. See the full-route follow-up in native-secret-slide-castle-route-boundary-2026-10-25.txt. Next inspect authored upstairs exits/paintings near this position and approach the correct slide opening by normal input; no state forcing.
+
+
+Update 2026-10-25: Secret Slide special floor types15 and16 now start/stop the recovered Timer in a natural muted entry test, and the PC HUD displays elapsed time beside the minimap counters. Timed Star actor178/param66 spawns at the finish. The visible finish-line marker/geometry is still unverified; see native-secret-slide-timer-hud-2026-10-25.txt. Full actor coverage remains open.
+
+
+
+UPDATE2026-10-28: Current-build Battlefield original Mission1/Mission2 runtime
+actor censuses re-confirmed both lifts (actor29), the seesaw bridge (39), and
+two switch gates (40) in both missions. Koopa188 and finish flag205 appear only
+in Mission2. Two original-menu muted runs, eight focused CTests, unchanged
+isolated saves, exit0/audio errors0/device samples0. No spawn regression or code
+change. Read native-battlefield-actor-spawn-current-2026-10-28.txt. This selected
+comparison does not complete the user's full cross-course actor coverage audit.
+
+
+
+UPDATE2026-10-30: HMC UDLIFT33 and Rainbow Ride RC_RIFT02 131 profiles are now registered alongside BBH32. All three original descriptors/factories and the shared actor's matching resource rows are statically audited. HMC actor33 instances and HMC initializer were observed in a muted level13 run. Actual nearby rendering, rider support, movement and re-entry remain unverified; Rainbow Ride runtime selection stayed in St_LevelEnter_Main with no actor131 init observation. See native-shared-udlift-variants-2026-10-30.txt.
