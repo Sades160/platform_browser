@@ -54,7 +54,28 @@ bool load(size_t level) {
 }
 } // namespace
 
+#if defined(__EMSCRIPTEN__)
+static void web_bind_once() {
+    static bool done = false;
+    if (done) return;
+    done = true;
+    FILE *f = std::fopen("/arm9.bin", "rb");
+    if (!f) return;
+    std::fseek(f, 0, SEEK_END);
+    long n = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    unsigned char *buf = static_cast<unsigned char *>(std::malloc(n > 0 ? n : 1));
+    if (buf && std::fread(buf, 1, n, f) == static_cast<size_t>(n))
+        web_level_overlay_bind(buf, static_cast<uint32_t>(n));
+    std::fclose(f);
+    std::free(buf);
+}
+#endif
+
 extern "C" int pc_load_level_overlay(int overlay_id) {
+#if defined(__EMSCRIPTEN__)
+    web_bind_once();
+#endif
     for (size_t level = 0; level < PC_LEVEL_COUNT; ++level)
         if (pc_level_overlay_specs[level].id == static_cast<uint32_t>(overlay_id))
             return load(level) ? 1 : 0;
@@ -62,6 +83,9 @@ extern "C" int pc_load_level_overlay(int overlay_id) {
 }
 
 extern "C" void *pc_level_overlay_address(int level, uint32_t address) {
+#if defined(__EMSCRIPTEN__)
+    web_bind_once();
+#endif
     if (level < 0 || static_cast<size_t>(level) >= PC_LEVEL_COUNT) return nullptr;
     const PcLevelOverlaySpec &spec = pc_level_overlay_specs[level];
     const uint64_t end = static_cast<uint64_t>(spec.base) + spec.image_size + spec.bss_size;

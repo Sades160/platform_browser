@@ -244,10 +244,22 @@ def calls_in_source(text, name):
     return False
 
 
+def structor(name):
+    if not name.startswith('_ZN'):
+        return False
+    pos = 3
+    while pos < len(name) and name[pos].isdigit():
+        end = pos
+        while end < len(name) and name[end].isdigit():
+            end += 1
+        pos = end + int(name[pos:end])
+    return name[pos:pos + 3] in ('C1E', 'C2E', 'D0E', 'D1E', 'D2E')
+
+
 def rank(path, build, name=None, forwarders=None):
     text = str(path)
     host = not any(part in text for part in ('/pc-boot-src/', '/platform_browser/src/', '/host-src/', '/web-asm/'))
-    if host and name and name[:4] in ('_ZTV', '_ZTI', '_ZTS'):
+    if host and name and (name[:4] in ('_ZTV', '_ZTI', '_ZTS') or structor(name)):
         return 4.5
     if host and not (forwarders and name in forwarders.get(path, ())):
         return 0
@@ -311,6 +323,7 @@ def main():
             units.append((archive, start, size))
     table = {}
     owners = collections.defaultdict(list)
+    weak_owners = set()
     for unit in units:
         path, start, size = unit
         data = archives[path][start:start + size] if size is not None else path.read_bytes()
@@ -319,9 +332,14 @@ def main():
         for name, kind, flags, _ in entries:
             if name and kind in (0, 1) and not flags & (UNDEFINED | LOCAL) and not flags & WEAK:
                 owners[name].append(unit)
+            elif name and kind == 0 and flags & WEAK and not flags & (UNDEFINED | LOCAL) and structor(name):
+                weak_owners.add(name)
     weaken = collections.defaultdict(set)
     forwarders = {}
     for name, objs in owners.items():
+        if len(objs) == 1 and name in weak_owners and rank(objs[0][0], build, name) == 4.5:
+            weaken[objs[0]].add(name)
+            continue
         if len(objs) < 2:
             continue
         for unit in objs:

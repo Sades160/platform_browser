@@ -65,7 +65,7 @@ static void *pc_camera_vtable[18] = {
     (void *)pc_camera_behavior, (void *)pc_camera_before_behavior, (void *)pc_camera_after_behavior,
     (void *)pc_camera_render, (void *)pc_camera_before_render, (void *)pc_camera_after_render,
     (void *)pc_camera_pending, (void *)pc_camera_v34, (void *)pc_camera_v38, (void *)pc_camera_heap,
-    (void *)pc_camera_dtor, (void *)pc_camera_dtor
+    PC_NATIVE_DTOR_SLOTS(dCamera_c, pc_camera_dtor)
 };
 #endif
 

@@ -33,6 +33,10 @@ EM_ASYNC_JS(int, web_js_wait_tick, (int presented), {
     return 0;
 });
 
+EM_JS(void, pc_web_call_ptr1, (void *fn, void *arg), {
+    wasmExports["__indirect_function_table"].get(fn)(arg);
+});
+
 EM_JS(int, web_js_present_interval, (), {
     return Math.max(1, Module.presentInterval | 0);
 });

@@ -263,6 +263,7 @@ button:disabled { opacity: .5; cursor: default; }
         if (off + len <= img.length) heap.set(img.subarray(off, off + len), addr);
       }
     }
+    FS.writeFile('/arm9.bin', arm9Image(info.arm9, info.arm9Ram));
     module.ENV.SM64DS_ASSET_ROOT = root;
     new URLSearchParams(location.search).getAll('env').forEach(function (pair) { var at = pair.indexOf('='); if (at > 0) module.ENV[pair.slice(0, at)] = pair.slice(at + 1); });
     if (/[?&]trace=1/.test(location.search)) module.ENV.SM64DS_PC_TRACE = '1';
@@ -287,7 +288,8 @@ button:disabled { opacity: .5; cursor: default; }
       $('game').className = 'show';
       document.body.classList.add('playing');
       touch(module);
-      try { module.callMain(['/rom.nds']); } catch (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e, e && e.stack); toast('The game stopped: ' + e); } }
+      var stopped = function (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e, e && e.stack); toast('The game stopped: ' + e); } };
+      try { Promise.resolve(module.callMain(['/rom.nds'])).catch(stopped); } catch (e) { stopped(e); }
     }).catch(function (e) { console.error(e); status('Could not start the game: ' + e, true); });
   };
   if (!('Suspending' in WebAssembly)) status('This browser is too old to run the game. Please update Chrome.', true);

@@ -31,6 +31,12 @@ extern "C" void func_0203cbc0(void *block);
 
 typedef void (*ctor_t)(void *);
 typedef void (*dtor_t)(void *);
+#if defined(__EMSCRIPTEN__)
+extern "C" void pc_web_call_ptr1(void *fn, void *arg);
+#define PC_CALL1(f, a) pc_web_call_ptr1((void *)(f), (void *)(a))
+#else
+#define PC_CALL1(f, a) (f)(a)
+#endif
 
 extern "C" void func_02073534(void *base, void *current, unsigned int size, dtor_t dtor);
 
@@ -54,7 +60,7 @@ extern "C" void *func_02073470(unsigned int n, unsigned int elem_size,
         try {
             if (n) {
                 do {
-                    ctor(p);
+                    PC_CALL1(ctor, p);
                     p += elem_size;
                 } while (--n);
             }

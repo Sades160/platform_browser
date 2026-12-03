@@ -24,6 +24,12 @@
 extern "C" void func_020731fc(void);
 
 typedef void (*dtor_t)(void *);
+#if defined(__EMSCRIPTEN__)
+extern "C" void pc_web_call_ptr1(void *fn, void *arg);
+#define PC_CALL1(f, a) pc_web_call_ptr1((void *)(f), (void *)(a))
+#else
+#define PC_CALL1(f, a) (f)(a)
+#endif
 
 extern "C" void __cxa_vec_cleanup(void *block, unsigned int n, unsigned int size, dtor_t dtor)
 {
@@ -33,7 +39,7 @@ extern "C" void __cxa_vec_cleanup(void *block, unsigned int n, unsigned int size
             if (n) {
                 do {
                     p -= size;
-                    dtor(p);
+                    PC_CALL1(dtor, p);
                 } while (--n);
             }
         } catch (...) {

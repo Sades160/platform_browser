@@ -33,7 +33,7 @@ static void *pc_stage_vtable[18] = {
     (void *)pc_stage_behavior, (void *)pc_stage_before_behavior, (void *)pc_stage_after_behavior,
     (void *)pc_stage_render, (void *)pc_stage_before_render, (void *)pc_stage_after_render,
     (void *)pc_stage_pending, (void *)pc_stage_v34, (void *)pc_stage_v38, (void *)pc_stage_heap,
-    (void *)pc_stage_dtor, (void *)pc_stage_dtor
+    PC_NATIVE_DTOR_SLOTS(dScStage_c, pc_stage_dtor)
 };
 #endif
 

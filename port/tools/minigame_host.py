@@ -108,7 +108,7 @@ def transform(text):
     # Adapt only the actual C dispatcher definitions, not unrelated callers.
     dispatchers = {
         'void func_02019404(void)': ('  ((void(*)(void*))vt[1])(o);',
-            '  int result;\n  if(!pc_minigame_graph_dispatch(o,1,&result)) ((void(*)(void*))vt[1])(o);'),
+            '  int result;\n  if(!pc_minigame_graph_dispatch(o,1,&result)) ((int(*)(void*))vt[1])(o);'),
         'void func_02019390(void)': ('if (o->vt[0](o) == 0)',
             'int result;\n        if ((pc_minigame_graph_dispatch(o,0,&result) ? result : o->vt[0](o)) == 0)'),
         'void func_02019144(void)': ('graph_result = p->vt->func8(p);',

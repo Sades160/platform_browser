@@ -1,5 +1,5 @@
 struct Obj;
-typedef void (*VFN)(struct Obj*);
+typedef int (*VFN)(struct Obj*);
 struct Obj { VFN* vt; };
 extern struct Obj* data_0209d4a8;
 extern unsigned char data_0209d464;
