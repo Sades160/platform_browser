@@ -157,8 +157,8 @@ extern "C" void func_ov007_020cca98(void *a) {
 }
 
 // @symbol func_ov007_020cca80
-extern "C" void func_ov007_020cca80(void) {
-    (void)((Heap *)data_020a0ea0)->MaxAllocationUnitSize();
+extern "C" u32 func_ov007_020cca80(void) {
+    return ((Heap *)data_020a0ea0)->MaxAllocationUnitSize();
 }
 
 /* -------------------------------------------------------------------------- */
