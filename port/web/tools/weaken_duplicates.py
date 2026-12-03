@@ -1,3 +1,4 @@
+import re
 import collections
 import json
 import os
@@ -67,7 +68,7 @@ def symbols(data):
     return out
 
 
-def self_callers(data):
+def self_callers(data, source=None):
     if data[:4] != b'\0asm':
         return set()
     pos = 8
@@ -175,15 +176,18 @@ def self_callers(data):
     memo = {}
 
     def forwards(func, depth=0):
-        if func in memo:
-            return memo[func]
-        memo[func] = False
+        key = (func, depth == 0)
+        if key in memo:
+            return memo[key]
+        memo[key] = False
         targets = calls.get(func, [])
         result = any(t[1] == func or (t[2] or '').startswith('.L') and '_bitcast' in (t[2] or '') for t in targets)
+        if not result and not targets and depth == 0 and sizes.get(func, 999) <= 8 and source:
+            result = any(calls_in_source(source, entry[2]) for entry in syms if entry and entry[0] == 0 and entry[1] == func and entry[2])
         if not result and len(targets) == 1 and sizes.get(func, 999) < 64:
             callee = targets[0][1]
             result = callee < imported or (depth < 4 and forwards(callee, depth + 1))
-        memo[func] = result
+        memo[key] = result
         return result
 
     for start, stop, func in bodies:
@@ -194,9 +198,57 @@ def self_callers(data):
     return out
 
 
+def source_text(path):
+    parts = pathlib.Path(path).parts
+    for marker in ('sm64ds_pc.dir', 'ntr.dir'):
+        if marker in parts:
+            rel = pathlib.Path(*parts[parts.index(marker) + 1:])
+            break
+    else:
+        return None
+    rel = rel.with_suffix('')
+    root = pathlib.Path(__file__).resolve().parents[3]
+    for candidate in (pathlib.Path('/') / rel, root / 'port' / rel, root / 'port' / 'ntr' / rel, root / rel):
+        if candidate.is_file():
+            return candidate.read_text(errors='replace')
+    return None
+
+
+def calls_in_source(text, name):
+    for match in re.finditer(r'\b' + re.escape(name) + r'\s*\(', text):
+        depth = 0
+        pos = match.end() - 1
+        while pos < len(text):
+            if text[pos] == '(':
+                depth += 1
+            elif text[pos] == ')':
+                depth -= 1
+                if depth == 0:
+                    break
+            pos += 1
+        rest = text[pos + 1:pos + 200].lstrip()
+        if not rest.startswith('{'):
+            continue
+        depth = 0
+        for end in range(pos + 1 + text[pos + 1:].index('{'), len(text)):
+            if text[end] == '{':
+                depth += 1
+            elif text[end] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+        body = text[text.index('{', pos + 1) + 1:end]
+        body = re.sub(r'\(void\)\s*\w+\s*;', '', body)
+        body = re.sub(r'//[^\n]*|/\*.*?\*/', '', body, flags=re.S)
+        return '(' in body
+    return False
+
+
 def rank(path, build, name=None, forwarders=None):
     text = str(path)
     host = not any(part in text for part in ('/pc-boot-src/', '/platform_browser/src/', '/host-src/', '/web-asm/'))
+    if host and name and name[:4] in ('_ZTV', '_ZTI', '_ZTS'):
+        return 4.5
     if host and not (forwarders and name in forwarders.get(path, ())):
         return 0
     if '/sm64ds_pc.dir/pc-boot-src/' in text:
@@ -274,7 +326,7 @@ def main():
             continue
         for unit in objs:
             if unit[0] not in forwarders:
-                forwarders[unit[0]] = self_callers(bytes(table[unit][0]))
+                forwarders[unit[0]] = self_callers(bytes(table[unit][0]), source_text(unit[0]))
         keep = min(objs, key=lambda u: (rank(u[0], build, name, forwarders), str(u[0]), u[1]))
         for unit in objs:
             if unit != keep:

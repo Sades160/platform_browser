@@ -237,6 +237,8 @@ def install_struct_hook():
     struct.unpack_from = unpack_from
     struct.unpack = unpack
     struct.iter_unpack = iter_unpack
+    original_any = builtins.any
+    builtins.any = lambda values: True if VARIANT is not None and isinstance(values, TrackedBytes) and values.limit > 0 else original_any(values)
     original_hex = builtins.hex
     builtins.hex = lambda value: original_hex(value.shown() if isinstance(value, TrackedInt) else value)
 

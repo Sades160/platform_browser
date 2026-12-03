@@ -55,6 +55,7 @@ class Unit:
         self.import_section = None
         self.func_types = []
         self.symbols = []
+        self.relocs = []
         if self.data[:4] != b'\0asm':
             return
         for sid, start, body, end in sections(self.data):
@@ -113,6 +114,18 @@ class Unit:
                     self.func_types.append(t)
             elif sid == 0:
                 n, p = leb(self.data, body)
+                if self.data[p:p + n].startswith(b'reloc.'):
+                    p += n
+                    _, p = leb(self.data, p)
+                    count, p = leb(self.data, p)
+                    for _ in range(count):
+                        kind = self.data[p]
+                        _, p = leb(self.data, p + 1)
+                        sym, p = leb(self.data, p)
+                        if kind in (3, 4, 5, 8, 9, 11, 14, 15, 16, 17, 21, 22, 23, 25):
+                            _, p = leb(self.data, p)
+                        self.relocs.append((kind, sym))
+                    continue
                 if self.data[p:p + n] != b'linking':
                     continue
                 p += n
@@ -156,6 +169,19 @@ class Unit:
         for kind, flags, index, name in self.symbols:
             if kind == 0 and not flags & (UNDEFINED | LOCAL) and name:
                 yield name, flags, self.func_type(index)
+
+    def address_only(self):
+        called = set()
+        taken = set()
+        for kind, sym in self.relocs:
+            if sym >= len(self.symbols) or self.symbols[sym][0] != 0:
+                continue
+            index = self.symbols[sym][2]
+            if kind == 0:
+                called.add(index)
+            elif kind in (1, 2, 12, 18, 19, 24, 26):
+                taken.add(index)
+        return {self.func_imports[i]['field'].decode('utf-8', 'replace') for i in taken - called if i < len(self.func_imports)}
 
     def undefined(self):
         for kind, flags, index, name in self.symbols:
@@ -290,7 +316,13 @@ def main():
     changed = 0
     for unit in units:
         renames = {}
+        address_only = unit.address_only()
         for name, sig in unit.undefined():
+            if name in address_only and name in targets:
+                continue
+            if name in address_only and '__pcsig_' in name and name.split('__pcsig_', 1)[0] in targets:
+                renames[(name, sig)] = name.split('__pcsig_', 1)[0]
+                continue
             if '__pcsig_' in name:
                 base, alias = name.split('__pcsig_', 1)
                 if base in targets:
