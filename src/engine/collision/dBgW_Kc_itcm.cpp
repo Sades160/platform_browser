@@ -39,7 +39,11 @@ int func_02039794(int x);   /* slope-band classify */
 
 /* Hit-record writers into the query's embedded dBgPi. */
 /* local extern: dBgPi::RecordHit by its mangled name -- the Lin query's call shape (int* res/info) is byte-required, so dBgPi.h's member spelling is not used here. */
+#if defined(__EMSCRIPTEN__)
+void _ZN5dBgPi9RecordHitEsP11SurfaceInfo(void *res, short triIdx, void *info);
+#else
 void _ZN5dBgPi9RecordHitEsP11SurfaceInfo(void *res, int triIdx, void *info);
+#endif
 
 /* CLPS helpers. */
 void func_020381cc(void *block, int idx, void **out);   /* entry lookup */

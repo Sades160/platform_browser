@@ -199,6 +199,7 @@ namespace GX {
 void SetBankForTex(unsigned short);
 void SetBankForTexPltt(unsigned short);
 }
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN2GX13SetBankForTexEt(unsigned int bank)
 {
     GX::SetBankForTex(static_cast<unsigned short>(bank));
@@ -207,6 +208,7 @@ extern "C" void _ZN2GX17SetBankForTexPlttEt(unsigned int bank)
 {
     GX::SetBankForTexPltt(static_cast<unsigned short>(bank));
 }
+#endif
 
 // The LoadTex TU declares its globals at C++ linkage; alias them to the
 // C-named storage above (same mechanism as gate 3a's data aliases).

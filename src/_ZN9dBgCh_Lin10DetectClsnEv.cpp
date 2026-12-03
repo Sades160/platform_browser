@@ -42,7 +42,11 @@ struct Info {
     int pB8;
 };
 
+#if defined(__EMSCRIPTEN__)
+int dBgCh_Lin::DetectClsn()
+#else
 bool dBgCh_Lin::DetectClsn()
+#endif
 {
     bool result = false;
     int i;

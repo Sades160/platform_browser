@@ -178,6 +178,24 @@ def llvm_tool(args, name):
     return name
 
 
+def in_function_block(text, position):
+    depth = 0
+    k = position - 1
+    while k >= 0:
+        c = text[k]
+        if c == '}':
+            depth += 1
+        elif c == '{':
+            if depth == 0:
+                head = text[max(0, k - 200):k].rstrip()
+                if re.search(r'extern\s*"C(\+\+)?"$', head) or re.search(r'\bnamespace(\s+\w+)?$', head):
+                    return False
+                return True
+            depth -= 1
+        k -= 1
+    return False
+
+
 def fix_bitcasts(args, source_index):
     obj = None
     for index, arg in enumerate(args):
@@ -195,7 +213,8 @@ def fix_bitcasts(args, source_index):
     counter = [0]
     changed = [False]
     for name in names:
-        pattern = re.compile(r'\bextern\b[^;{}#]*?\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*;')
+        pattern = re.compile(r'(?:\bextern\b[^;{}#]*?|(?<=\n)[ \t]*(?!return\b)[A-Za-z_][\w \t\*&:]*?)\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*;')
+        defined = re.search(r'\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*(?:const\s*)?\{', text) is not None
         ident = re.compile(r'\b' + re.escape(name) + r'\b')
         pcx = re.compile(r'(\bextern\b[^;{}#]*?\b__pcx_' + re.escape(name) + r'_\d+\s*\([^;{}]*\)\s*__asm__\(")' + re.escape(name) + r'("\))')
 
@@ -223,7 +242,12 @@ def fix_bitcasts(args, source_index):
                         end = k
                         break
                 k += 1
-            if end == len(text):
+            if not in_function_block(text, match.start()):
+                if defined:
+                    pos = match.end()
+                    continue
+                end = len(text)
+            elif end == len(text):
                 pos = match.end()
                 continue
             counter[0] += 1
@@ -231,6 +255,7 @@ def fix_bitcasts(args, source_index):
             decl = ident.sub(alias, match.group(0), count=1)
             decl = decl[:-1].rstrip() + f' __asm__("{name}__pcsig_b{tag}{counter[0]}");'
             body = ident.sub(alias, text[match.end():end])
+            body = re.sub(r'(\bextern\b[^;{}#=]*?\b' + re.escape(alias) + r'\s*\([^;{}]*\))\s*;', lambda m: m.group(1) + f' __asm__("{name}__pcsig_b{tag}{counter[0]}");', body)
             text = text[:match.start()] + decl + body + text[end:]
             changed[0] = True
             pos = match.start() + len(decl)
@@ -252,6 +277,7 @@ def compile_with_fixes(args, source_index, lang_cpp):
     attempt = 0
     waived = []
     bitcast_done = False
+    fallback = None
     args = args[:1] + ['-ferror-limit=0'] + args[1:]
     if source_index is not None:
         source_index += 1
@@ -265,9 +291,14 @@ def compile_with_fixes(args, source_index, lang_cpp):
             bitcast_done = True
             fixed = fix_bitcasts(args, source_index)
             if fixed:
+                fallback = (args, source_index)
                 args = fixed
                 source_index += 1
                 continue
+        if result.returncode != 0 and fallback is not None:
+            args, source_index = fallback
+            fallback = None
+            continue
         if result.returncode == 0 or source_index is None or attempt >= 16:
             sys.stderr.write(result.stderr)
             sys.stdout.write(result.stdout)

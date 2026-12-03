@@ -667,7 +667,11 @@ extern "C" int Sound_PlayIfNotActive(int a, int b, int c, int d)
     /* original TU declared func_0201186c's #4 as int (def is short):
        the call site passes d untruncated -- cast through an int-arity
        pointer to reproduce it without the narrowing sequence */
+#if defined(__EMSCRIPTEN__)
+    return func_0201186c(data_0209b53c, b, c, (short)d);
+#else
     return ((int (*)(char *, int, int, int))func_0201186c)(data_0209b53c, b, c, d);
+#endif
 }
 
 // @symbol func_02012468

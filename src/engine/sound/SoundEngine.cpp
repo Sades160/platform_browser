@@ -837,8 +837,13 @@ extern "C" int func_02051bd0(void **p, int a1, unsigned int a2, int a3, struct A
 
     ((int(*)(int thiz, int p1, int p2, int p3))func_0204f600)(r7, (int)((char *)np + *(int *)((char *)np + 0x18)), 0, r5);
     func_0204f914(p, a4->b6);
+#if defined(__EMSCRIPTEN__)
+    func_0204f89c((char **)p, (unsigned char)a4->b7);
+    func_0204f720((struct S_204f720 **)p, (short)a5);
+#else
     ((void(*)(void **c, unsigned char v))func_0204f89c)(p, a4->b7);
     ((void(*)(void *pp, int v))func_0204f720)(p, a5);
+#endif
     return 1;
 }
 
@@ -882,8 +887,13 @@ extern "C" int func_02051a98(void *p0, void *p1, unsigned int p2, void *p3,
     }
     ((void(*)(void *thiz, void *p, int v, void *node))func_0204f600)(r6, (char *)p5 + p5->off18, p4->f0, r5);
     ((void(*)(void *p, unsigned char v))func_0204f914)(p0, p4->f6);
+#if defined(__EMSCRIPTEN__)
+    func_0204f89c((char **)p0, (unsigned char)p4->f7);
+    func_0204f6f8((struct Inner83 **)p0, (short)p6, (short)p7);
+#else
     ((void(*)(void *p, unsigned char v))func_0204f89c)(p0, p4->f7);
     ((void(*)(void *o, int a, int b))func_0204f6f8)(p0, p6, p7);
+#endif
     return 1;
 }
 
@@ -1871,7 +1881,11 @@ extern "C" void func_0204fe5c(char *obj, int arg1)
     do
     {
       unsigned char idx = new_var = *((unsigned char *) ((obj + 0x34) + i));
+#if defined(__EMSCRIPTEN__)
+      int r = func_0205b63c((*((int *) (obj + 0x24))) + data_020a5578[idx].field4);
+#else
       int r = ((int(*)(int arg))func_0205b63c)((*((int *) (obj + 0x24))) + data_020a5578[idx].field4);
+#endif
       func_0205aa68((void *) (1 << idx), r & 0xff, r >> 8);
       i++;
     }

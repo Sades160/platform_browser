@@ -119,7 +119,11 @@ struct dBgCh_Lin : dBgCh, dBgPi, dM3dGLin {
     void SetClsnPos(const Vector3 &pos);
     void func_02037608();
     void SetObjAndLine(const Vector3 &start, const Vector3 &end, dActor_c *actor);
+#if defined(__EMSCRIPTEN__)
+    int DetectClsn();
+#else
     bool DetectClsn();
+#endif
 };
 
 #else

@@ -36,8 +36,10 @@ bool _ZN5dBgCh21ShouldPassThroughImplEPvRK4CLPSRKS_b(
 void _ZNK11SurfaceInfo12CopyNormalToER7Vector3(
     const SurfaceInfo *self, Vector3 *out)
 { self->SurfaceInfo::CopyNormalTo(*out); }
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgPi9RecordHitEsP11SurfaceInfo(void *self, int triID, void *info)
 { ((dBgPi *)self)->RecordHit((s16)triID, (SurfaceInfo *)info); }
+#endif
 }
 
 static void __fastcall slot_v08(void *self, void *)

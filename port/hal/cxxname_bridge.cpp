@@ -49,16 +49,21 @@ long long ldiv_result(void);
 }
 void CopyToViewMat(const Matrix4x3 *source);
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN4dBgW9IsEnabledEv(void *self)
 {
     return ((dBgW *)self)->dBgW::IsEnabled();
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN4dBgW7DisableEv(void *self)
 {
     return ((dBgW *)self)->dBgW::Disable();
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN4dBgW16UpdatePosAndAngsERS_P8dActor_cR5dBgPiR7Vector3P10Vector3_16S8_(
     dBgW *collider, dActor_c *actor, dBgPi *result, Vector3 *position,
     Vector3_16 *motionAngle, Vector3_16 *angle)
@@ -66,7 +71,9 @@ extern "C" void _ZN4dBgW16UpdatePosAndAngsERS_P8dActor_cR5dBgPiR7Vector3P10Vecto
     dBgW::UpdatePosAndAngs(*collider, actor, *result, *position,
                            motionAngle, angle);
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" unsigned int _ZN4cstd6strlenEPKc(const char *text)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -77,7 +84,9 @@ extern "C" unsigned int _ZN4cstd6strlenEPKc(const char *text)
     return cstd::strlen(text);
 #endif
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" long long _ZN4cstd11ldiv_resultEv(void)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -86,6 +95,7 @@ extern "C" long long _ZN4cstd11ldiv_resultEv(void)
     return cstd::ldiv_result();
 #endif
 }
+#endif
 
 extern "C" void _Z13CopyToViewMatPK9Matrix4x3(const Matrix4x3 *source)
 {
@@ -97,6 +107,7 @@ extern "C" void _Z13CopyToViewMatPK9Matrix4x3(const Matrix4x3 *source)
 #endif
 }
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN9dCamera_c11ChangeStateEPNS_5StateE(
     dCamera_c *camera, dCamera_c::State *state)
 {
@@ -107,6 +118,7 @@ extern "C" int _ZN9dCamera_c11ChangeStateEPNS_5StateE(
     return camera->dCamera_c::ChangeState(state);
 #endif
 }
+#endif
 
 extern "C" void _ZN9dCamera_c25SaveCameraStateBeforeTalkEv(dCamera_c *camera)
 {
@@ -138,6 +150,7 @@ extern "C" unsigned int _ZNK7PathPtr13GetPullFactorEv(const PathPtr *path)
 #endif
 }
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN7PathPtr6FromIDEj(PathPtr *path, unsigned int id)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -147,7 +160,9 @@ extern "C" void _ZN7PathPtr6FromIDEj(PathPtr *path, unsigned int id)
     path->PathPtr::FromID(id);
 #endif
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" unsigned int _ZNK7PathPtr8NumNodesEv(const PathPtr *path)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -157,7 +172,9 @@ extern "C" unsigned int _ZNK7PathPtr8NumNodesEv(const PathPtr *path)
     return path->PathPtr::NumNodes();
 #endif
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZNK7PathPtr7GetNodeER7Vector3j(
     const PathPtr *path, Vector3 *node, unsigned int index)
 {
@@ -168,7 +185,9 @@ extern "C" void _ZNK7PathPtr7GetNodeER7Vector3j(
     path->PathPtr::GetNode(*node, index);
 #endif
 }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" unsigned int _ZNK7PathPtr9GetUnk004Ev(const PathPtr *path)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -178,6 +197,7 @@ extern "C" unsigned int _ZNK7PathPtr9GetUnk004Ev(const PathPtr *path)
     return path->PathPtr::GetUnk004();
 #endif
 }
+#endif
 
 extern "C" void _ZN8daStar_cD1Ev(daStar_c *actor)
 {
@@ -229,6 +249,7 @@ extern "C" void _ZN16dMgJump3DMario_cD1Ev(dMgJump3DMario_c *object)
 #endif
 }
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN17dScMgTrampoline_c9StateDoneEv(dScMgTrampoline_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -237,6 +258,8 @@ extern "C" void _ZN17dScMgTrampoline_c9StateDoneEv(dScMgTrampoline_c *o)
     o->dScMgTrampoline_c::StateDone();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN17dScMgTrampoline_c13StateWaitExitEv(dScMgTrampoline_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -245,6 +268,8 @@ extern "C" void _ZN17dScMgTrampoline_c13StateWaitExitEv(dScMgTrampoline_c *o)
     o->dScMgTrampoline_c::StateWaitExit();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN17dScMgTrampoline_c12StateResultsEv(dScMgTrampoline_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -253,6 +278,8 @@ extern "C" void _ZN17dScMgTrampoline_c12StateResultsEv(dScMgTrampoline_c *o)
     o->dScMgTrampoline_c::StateResults();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN17dScMgTrampoline_c9StatePlayEv(dScMgTrampoline_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -261,6 +288,8 @@ extern "C" void _ZN17dScMgTrampoline_c9StatePlayEv(dScMgTrampoline_c *o)
     o->dScMgTrampoline_c::StatePlay();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN17dScMgTrampoline_c10StateIntroEv(dScMgTrampoline_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -269,6 +298,8 @@ extern "C" void _ZN17dScMgTrampoline_c10StateIntroEv(dScMgTrampoline_c *o)
     o->dScMgTrampoline_c::StateIntro();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN18dScMgTrampoline2_c9StateDoneEv(dScMgTrampoline2_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -277,6 +308,8 @@ extern "C" void _ZN18dScMgTrampoline2_c9StateDoneEv(dScMgTrampoline2_c *o)
     o->dScMgTrampoline2_c::StateDone();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN18dScMgTrampoline2_c13StateWaitExitEv(dScMgTrampoline2_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -285,6 +318,8 @@ extern "C" void _ZN18dScMgTrampoline2_c13StateWaitExitEv(dScMgTrampoline2_c *o)
     o->dScMgTrampoline2_c::StateWaitExit();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN18dScMgTrampoline2_c12StateResultsEv(dScMgTrampoline2_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -293,6 +328,8 @@ extern "C" void _ZN18dScMgTrampoline2_c12StateResultsEv(dScMgTrampoline2_c *o)
     o->dScMgTrampoline2_c::StateResults();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN18dScMgTrampoline2_c9StatePlayEv(dScMgTrampoline2_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -301,6 +338,8 @@ extern "C" void _ZN18dScMgTrampoline2_c9StatePlayEv(dScMgTrampoline2_c *o)
     o->dScMgTrampoline2_c::StatePlay();
 #endif
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN18dScMgTrampoline2_c10StateIntroEv(dScMgTrampoline2_c *o)
 {
 #ifdef SMOKE_ACTOR_LINK_FIXTURES
@@ -309,6 +348,7 @@ extern "C" void _ZN18dScMgTrampoline2_c10StateIntroEv(dScMgTrampoline2_c *o)
     o->dScMgTrampoline2_c::StateIntro();
 #endif
 }
+#endif
 
 // The ov098 file table's second column is addressed through its own symbol
 // (base+4 on the DS -- an offset alias hosts cannot express). Column b gets
@@ -367,6 +407,7 @@ int dWipe_c::SetBackwardTime(u32 frames)
 #endif
 }
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN15dFdBrightness_c15SetBackwardTimeEj(
     dFdBrightness_c *self, unsigned int frames, unsigned int extra)
 {
@@ -378,22 +419,31 @@ extern "C" int _ZN15dFdBrightness_c15SetBackwardTimeEj(
     return self->dFdBrightness_c::SetBackwardTime(frames);
 #endif
 }
+#endif
 
 #if defined(SM64DS_GAME_TARGET)
+#if !defined(__EMSCRIPTEN__)
 unsigned char _ZN3OAM11GetObjWidthEii(int shape, int sizeBits)
 { return ::OAM::GetObjWidth(shape, sizeBits); }
+#endif
 #pragma comment(linker, "/alternatename:?_ZN3OAM11GetObjWidthEii@@YAEHH@Z=_ZN3OAM11GetObjWidthEii")
+#if !defined(__EMSCRIPTEN__)
 unsigned char _ZN3OAM12GetObjHeightEii(int shape, int sizeBits)
 { return ::OAM::GetObjHeight(shape, sizeBits); }
+#endif
 #pragma comment(linker, "/alternatename:?_ZN3OAM12GetObjHeightEii@@YAEHH@Z=_ZN3OAM12GetObjHeightEii")
+#if !defined(__EMSCRIPTEN__)
 int _ZN3OAM16LoadAffineParamsEP7OamAttrPiP9Matrix2x2(
     OamAttr *attr, int *count, Matrix2x2 *matrix)
 { return ::OAM::LoadAffineParams(attr, count, matrix); }
+#endif
 #pragma comment(linker, "/alternatename:?_ZN3OAM16LoadAffineParamsEP7OamAttrPiP9Matrix2x2@@YAHPAUOamAttr@@PAHPAUMatrix2x2@@@Z=_ZN3OAM16LoadAffineParamsEP7OamAttrPiP9Matrix2x2")
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN3OAM6RenderEbP7OamAttriiiiP9Matrix2x2(
     bool draw, OamAttr *attr, int x, int y, int palette, int priority,
     Matrix2x2 *matrix)
 { ::OAM::Render(draw, attr, x, y, palette, priority, matrix); }
+#endif
 #pragma comment(linker, "/alternatename:?_ZN3OAM6RenderEbP7OamAttriiiiP9Matrix2x2@@YAX_NPAUOamAttr@@HHHHPAUMatrix2x2@@@Z=_ZN3OAM6RenderEbP7OamAttriiiiP9Matrix2x2")
 #endif
 
@@ -414,8 +464,10 @@ extern "C" {
 struct RomVirtualMember { int vtable_offset; int tag; };
 extern int data_0209f394[8];
 extern signed char data_0209f2f8;
+#if !defined(__EMSCRIPTEN__)
 void _ZN7fBase_c18MarkForDestructionEv(void *self)
 { static_cast<fBase_c *>(self)->fBase_c::MarkForDestruction(); }
+#endif
 int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
     void *self, RomVirtualMember action, RomVirtualMember before,
     RomVirtualMember after)
@@ -511,69 +563,124 @@ int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
     return result;
 }
 
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgActor_c19UpdateClsnPosAndRotEv(void *self)
 { ((dBgActor_c *)self)->dBgActor_c::UpdateClsnPosAndRot(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgActor_c21UpdateModelPosAndRotYEv(void *self)
 { ((dBgActor_c *)self)->dBgActor_c::UpdateModelPosAndRotY(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgActor_c14KillByMegaCharER6Player(void *self, Player *player)
 { ((dBgActor_c *)self)->dBgActor_c::KillByMegaChar(*player); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8dActor_c13DistToCPlayerEv(dActor_c *self)
 { return self->dActor_c::DistToCPlayer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c5SpawnEjjRK7Vector3PK10Vector3_16as(
     unsigned int actorID, unsigned int spawnParam, const Vector3 *pos,
     const Vector3_16 *rot, signed char areaID, short deathTableID)
 { return dActor_c::Spawn(actorID, spawnParam, *pos, rot, areaID, deathTableID); }
+#endif
 // Legacy C callers consume a full int. MSVC bool only defines AL, leaving the
 // old state pointer in EAX's upper bytes and turning false into a nonzero int.
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player7IsStateERNS_5StateE(Player *self, Player::State *state)
 { return self->Player::IsState(*state) ? 1 : 0; }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7fBase_c9SceneNodeC1Ev(void *self)
 { ::new (self) fBase_c::SceneNode(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dBgCh_GndC1Ev(void *self)
 { ::new (self) dBgCh_Gnd(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dBgCh_GndD1Ev(void *self)
 { ((dBgCh_Gnd *)self)->~dBgCh_Gnd(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dBgCh_Gnd12SetObjAndPosERK7Vector3P8dActor_c(
     void *self, const Vector3 *pos, dActor_c *actor)
 { ((dBgCh_Gnd *)self)->dBgCh_Gnd::SetObjAndPos(*pos, actor); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN9dBgCh_Gnd10DetectClsnEv(void *self)
 { return ((dBgCh_Gnd *)self)->dBgCh_Gnd::DetectClsn(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(
     void *self, const Vector3 *start, const Vector3 *end, dActor_c *actor)
 { ((dBgCh_Lin *)self)->dBgCh_Lin::SetObjAndLine(*start, *end, actor); }
+#endif
 // Original C-linkage callers read an int. A bool return only defines AL on
 // x86, so a miss can leave a pointer in EAX's upper bytes and become a hit.
+#if !defined(__EMSCRIPTEN__)
 int _ZN9dBgCh_Lin10DetectClsnEv(void *self)
 { return ((dBgCh_Lin *)self)->dBgCh_Lin::DetectClsn() ? 1 : 0; }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgPiD1Ev(void *self)
 { ((dBgPi *)self)->~dBgPi(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgPiC1Ev(void *self)
 { ::new (self) dBgPi(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZNK5dBgPi6CopyToERS_(const void *self, void *dst)
 { ((const dBgPi *)self)->CopyTo(*(dBgPi *)dst); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgPiaSERKS_(void *self, const void *other)
 { *((dBgPi *)self) = *((const dBgPi *)other); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgPi5ResetEv(void *self)
 { ((dBgPi *)self)->dBgPi::Reset(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK5dBgPi16GetColliderIndexEv(const void *self)
 { return ((const dBgPi *)self)->dBgPi::GetColliderIndex(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK5dBgPi7IsValidEv(const void *self)
 { return ((const dBgPi *)self)->dBgPi::IsValid(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK5dBgPi7IsHitByEiP8dActor_cP4dBgW(
     const void *self, int uid, dActor_c *owner, dBgW *collider)
 { return ((const dBgPi *)self)->dBgPi::IsHitBy(uid, owner, collider); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned _ZNK5dBgPi9GetClsnIDEv(const void *self)
 { return ((const dBgPi *)self)->dBgPi::GetClsnID(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK10dBgCh_Actr8IsOnWallEv(const void *self)
 { return ((const dBgCh_Actr *)self)->dBgCh_Actr::IsOnWall(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK10dBgCh_Actr10IsOnGroundEv(const void *self)
 { return ((const dBgCh_Actr *)self)->dBgCh_Actr::IsOnGround(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZNK10dBgCh_Actr13GetWallResultEv(const void *self)
 { return ((const dBgCh_Actr *)self)->dBgCh_Actr::GetWallResult(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZNK10dBgCh_Actr14GetFloorResultEv(const void *self)
 { return ((const dBgCh_Actr *)self)->dBgCh_Actr::GetFloorResult(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN12dBgCh_SphCrr14SetFloorResultERK5dBgPi(void *self, const dBgPi *src)
 { ((dBgCh_SphCrr *)self)->dBgCh_SphCrr::SetFloorResult(*src); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZN5Model8LoadFileER13SharedFilePtr(void *fp)
 {
     void *file = Model::LoadFile(*(SharedFilePtr *)fp);
@@ -590,6 +697,7 @@ void *_ZN5Model8LoadFileER13SharedFilePtr(void *fp)
     }
     return file;
 }
+#endif
 
 }
 
@@ -598,8 +706,10 @@ Vector3 dBgCh_Lin::GetClsnPos() { return lineEnd; }
 #include "dBgW_Kc.h"
 #include "ModelBase.h"
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 void *_ZN7dBgW_Kc8LoadFileER13SharedFilePtr(void *fp)
 { return dBgW_Kc::LoadFile(*(SharedFilePtr *)fp); }
+#endif
 #if !defined(__EMSCRIPTEN__)
 void _ZN9ModelBase7SetFileEP8BMD_Fileii(void *self, void *bmd, int a, int b)
 {
@@ -636,12 +746,14 @@ void _ZN9ModelBase7SetFileEP8BMD_Fileii(void *self, void *bmd, int a, int b)
 #pragma comment(linker, "/alternatename:?_ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_@@YAXIHHH@Z=__ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_")
 #pragma comment(linker, "/alternatename:?_ZN8Particle6System3NewEjj5Fix12IiES2_S2_PK11Vector3_16fPNS_8CallbackE@@YAHIIHHHPAX0@Z=__ZN8Particle6System3NewEjj5Fix12IiES2_S2_PK11Vector3_16fPNS_8CallbackE")
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" void _ZN7dBgW_Kc7SetFileEP8KCL_FileR10CLPS_Block(
     void *self, void *kcl, void *clps)
 {
     ((dBgW_Kc *)self)->dBgW_Kc::SetFile((KCL_File *)kcl,
                                                   *(CLPS_Block *)clps);
 }
+#endif
 
 // The 3DS image names these ROM vtables and shared model templates by their
 // Itanium data symbols. Host objects use MSVC's vftable name and the gate's
@@ -665,10 +777,12 @@ extern "C" void hal_m43_roty(void *m, int a);
 void Matrix4x3_FromRotationY(void *m, int a) { hal_m43_roty(m, a); }
 
 #include "dBgW.h"
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN4dBgW6EnableEP8dActor_c(void *self, void *actor)
 {
     return ((dBgW *)self)->dBgW::Enable((dActor_c *)actor);
 }
+#endif
 extern "C" {
 /* player-list globals ClosestPlayer scans: empty world -> null result */
 int data_0208e37c[2];
@@ -742,8 +856,10 @@ void hal_fill_model_vtable(void)
 }
 
 #include "dExtShadowModel_c.h"
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN17dExtShadowModel_c10InitCuboidEv(dExtShadowModel_c *self)
 { return self->dExtShadowModel_c::InitCuboid(); }
+#endif
 extern "C" {
 void hal_fill_shadow_vtable(void) {}   /* shadow system deferred */
 }
@@ -754,8 +870,10 @@ void hal_fill_shadow_vtable(void) {}   /* shadow system deferred */
 #include "dActor_c.h"
 #include "Heap.h"
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 Player *_ZN8dActor_c13ClosestPlayerEv(dActor_c *self)
 { return self->dActor_c::ClosestPlayer(); }
+#endif
 void Heap_Destroy(void *heap);
 }
 void Heap::_Destroy() { Heap_Destroy(this); }
@@ -765,8 +883,10 @@ void Heap::_Destroy() { Heap_Destroy(this); }
 #pragma comment(linker, "/alternatename:?Deallocate@Memory@@SAXPAXPAUHeap@@@Z=?Deallocate@Memory@@YAXPAXPAVHeap@@@Z")
 
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 void *_ZN5Model23AddToCommonModelDataArrER8BMD_File(void *file)
 { return Model::AddToCommonModelDataArr(*(BMD_File *)file); }
+#endif
 void *func_0203cc0c(unsigned size);
 void _ZN6Memory10DeallocateEPv(void *p);
 /* the DS global operator new/delete route through the Memory layer */
@@ -779,8 +899,10 @@ void _ZN6Memory10DeallocateEPv(void *p);
 #include "Heap.h"
 #include "Particle__Manager.h"
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 void _ZN11fLiNdBaPr_cD1Ev(void *self)
 { ((fLiNdBaPr_c *)self)->~fLiNdBaPr_c(); }
+#endif
 }
 #pragma comment(linker, "/alternatename:?_ZN7dBgW_Kc7SetFileEP8KCL_FileR10CLPS_Block@@YAXPAX00@Z=__ZN7dBgW_Kc7SetFileEP8KCL_FileR10CLPS_Block")
 #pragma comment(linker, "/alternatename:__ZN10dBgW_KcMbg7SetFileEP8KCL_FileRK9Matrix4x35Fix12IiEsR10CLPS_Block=?_ZN10dBgW_KcMbg7SetFileEP8KCL_FileRK9Matrix4x35Fix12IiEsR10CLPS_Block@@YAXPAX0PBUMatrix4x3@@HF0@Z")
@@ -790,10 +912,14 @@ void _ZN11fLiNdBaPr_cD1Ev(void *self)
 #pragma comment(linker, "/alternatename:?func_0203564c@@YAPADPAD@Z=_func_0203564c")
 
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c10FindWithIDEj(unsigned id)
 { return dActor_c::FindWithID(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player7TryGrabER8dActor_c(Player *self, dActor_c *actor)
 { return self->TryGrab(*actor); }
+#endif
 void _ZN8dActor_c17HugeLandingDustAtER7Vector3b(dActor_c *, Vector3 *, bool);
 void _ZN8dActor_c13LandingDustAtER7Vector3b(dActor_c *, Vector3 *, bool);
 }
@@ -816,43 +942,71 @@ extern "C" int _ZN4cstd3modEii(int a, int b)
 { return b == 0 ? a : a % b; }
 
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dBgCh_LinC1Ev(void *self)
 { ::new (self) dBgCh_Lin(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dBgCh_LinD1Ev(void *self)
 { ((dBgCh_Lin *)self)->~dBgCh_Lin(); }
+#endif
 #if defined(SM64DS_GAME_TARGET)
+#if !defined(__EMSCRIPTEN__)
 void _ZN15dExtFrameCtrl_c7AdvanceEv(dExtFrameCtrl_c *self)
 { self->dExtFrameCtrl_c::Advance(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN15dExtFrameCtrl_c8FinishedEv(dExtFrameCtrl_c *self)
 { return self->dExtFrameCtrl_c::Finished(); }
+#endif
 // Animation-event callers also consume a full int, as the retail ABI did.
+#if !defined(__EMSCRIPTEN__)
 int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(
     const dExtFrameCtrl_c *self, int frame)
 { return self->dExtFrameCtrl_c::WillHitFrame(frame) ? 1 : 0; }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZN11dScMgBase_cC2Ev(void *self)
 { return ::new (self) dScMgBase_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8Particle10SysTrackerC1Ev(void *self)
 { ::new (self) Particle::SysTracker(); }
 #endif
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c9UpdatePosEP5dCc_c(dActor_c *self, dCc_c *clsn)
 { self->dActor_c::UpdatePos(clsn); }
+#endif
 #if defined(SM64DS_GAME_TARGET)
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player17SetNoControlStateEhih(Player *self, unsigned char a,
                                    int b, unsigned char c)
 { return self->Player::SetNoControlState(a, b, c); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 bool _Z14ApproachLinearRsss(short *value, short target, short step)
 { return ApproachLinear(*value, target, step); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G2x13SetBlendAlphaEPVttttj(volatile unsigned short *reg,
                                     unsigned short a, unsigned short b,
                                     unsigned short c, unsigned int d)
 { G2x::SetBlendAlpha(reg, a, b, c, d); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN2GX12SetBankForBGEt(unsigned short bank)
 { GX::SetBankForBG(bank); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN2GX13SetBankForOBJEt(unsigned short bank)
 { GX::SetBankForOBJ(bank); }
 #endif
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int id, const Vector3 *pos)
 { Sound::PlayBank0(id, *pos); }
+#endif
 // Legacy callers declare this as void, while the recovered implementation
 // returns an unused status value. On x86 the return register is ignored, so
 // route that signature to the same C-name bridge used by the recovered calls.

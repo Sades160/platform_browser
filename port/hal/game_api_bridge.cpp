@@ -96,8 +96,10 @@ extern "C" void pc_particle_spawn_callback(
     callback->SpawnParticles(*system);
 }
 
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN6Player22IsBeingShotOutOfCannonEv(void *self)
 { return ((Player *)self)->Player::IsBeingShotOutOfCannon(); }
+#endif
 
 extern "C" void _ZN8dClipper13Func_020156DCEitii(
     dClipper *self, int aspect, unsigned short fov, int nearZ, int farZ)
@@ -181,17 +183,25 @@ int ApproachLinear2(short &, short, short);
 int ApproachLinear2(int &, int, int);
 void UpdateAngle(short &, short, int, short);
 
+#if !defined(__EMSCRIPTEN__)
 // daJango's matched overlay body uses literal Itanium-name declarations as
 // ordinary C++ free functions. Recreate those MSVC call-site signatures and
 // forward into the recovered class methods.
 char *_ZN8dActor_c13ClosestPlayerEv(char *self)
 { return reinterpret_cast<char *>(reinterpret_cast<daJango_c *>(self)->ClosestPlayer()); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN9daJango_c19func_ov062_0211c658EPv(daJango_c *self, void *state)
 { return self->func_ov062_0211c658(state); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN9daJango_c19func_ov062_0211b51cEv(daJango_c *self)
 { return self->func_ov062_0211b51c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK10dBgCh_Actr8IsOnWallEv(char *self)
 { return static_cast<dBgCh_Actr *>(static_cast<void *>(self))->IsOnWall(); }
+#endif
 
 // Message::Update operates on file-global state, but the recovered body is
 // emitted as a non-static C++ member. This proxy gives no-this callers the
@@ -218,10 +228,14 @@ void MessageUpdateStaticProxy::Update()
 extern "C" {
 // Stage TUs still call these static Message routines by their literal ARM
 // names. Forward those names to the recovered host member implementations.
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message21DisplayLevelClearTextEta(int msgID, unsigned char course)
 { Message::DisplayLevelClearText((u16)msgID, (s8)course); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message19DisplaySaveMenuTextEt(int msgID)
 { Message::DisplaySaveMenuText((u16)msgID); }
+#endif
 
 void __register_global_object(void *object, void *destructor, void **node)
 { func_020731dc(object, destructor, node); }
@@ -267,8 +281,12 @@ unsigned int IRQ::DisableIRQs(unsigned int mask) {
 }
 
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 void _ZN3OAM5FlushEv(void) { OAM::Flush(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN3OAM5ResetEv(void) { OAM::Reset(); }
+#endif
 }
 unsigned int IRQ::SetIRQs(unsigned int mask) {
     const unsigned int old = static_cast<unsigned int>(ntr::io_read(0x04000210u, 4));
@@ -288,78 +306,149 @@ extern "C" unsigned int _ZN4Heap7_SizeofEPv(Heap *heap, void *ptr)
 extern "C" unsigned int _ZN4Heap10ReallocateEPvj(
     Heap *heap, void *ptr, unsigned int size)
 { return heap->Reallocate(ptr, size); }
+#if !defined(__EMSCRIPTEN__)
 void _ZN4Heap18InitializeRootHeapEv(void)
 { Heap::InitializeRootHeap(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN4Heap9SetNodeIDEj(Heap *heap, unsigned int id)
 { heap->SetNodeID(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN4Heap18InitializeGameHeapEjPS_(unsigned int size, Heap *root)
 { Heap::InitializeGameHeap(size, root); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZN6Memory8AllocateEj(unsigned int size)
 { return Memory::Allocate(size); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZN6Memory8AllocateEji(unsigned int size, int align)
 { return Memory::Allocate(size, align); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN4Heap11_DeallocateEPv(Heap *self, void *ptr)
 { self->_Deallocate(ptr); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZN4Heap9_AllocateEji(Heap *self, unsigned int size, int align)
 { return self->_Allocate(size, align); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 bool _ZN4Heap6IntactEv(Heap *self) { return self->Intact(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN4Heap6RescueEv(Heap *self) { self->Rescue(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned int _ZN4Heap21MaxAllocationUnitSizeEv(Heap *self)
 { return self->MaxAllocationUnitSize(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 SolidHeapAllocator *_ZN4Heap24CreateSolidHeapAllocatorEPvjj(
     void *address, unsigned int size, unsigned int flags)
 { return Heap::CreateSolidHeapAllocator(address, size, flags); }
+#endif
 
 
 // The boot closure calls the original CodeWarrior static with a literal
 // Itanium name. MSVC cannot emit that ABI name for the same recovered method.
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Model17UpdateFileOffsetsER8BMD_File(BMD_File *file)
 { Model::UpdateFileOffsets(*file); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Model12SetPolygonIDEi(Model *self, int id)
 { self->SetPolygonID(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Model14SetPolygonModeEi(Model *self, int mode)
 { self->SetPolygonMode(mode); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Model12HideMaterialEii(Model *self, int bone, int list)
 { self->HideMaterial(bone, list); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Model12ShowMaterialEii(Model *self, int bone, int list)
 { self->ShowMaterial(bone, list); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Model6RenderEPK7Vector3(Model *self, const Vector3 *scale)
 { self->Model::Render(scale); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5ModelD1Ev(Model *self) { self->~Model(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN14BlendModelAnim7AdvanceEv(BlendModelAnim *self) { self->Advance(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15MaterialChanger7PrepareER8BMD_FileR8BMA_File(
     BMD_File *model, BMA_File *animation)
 { MaterialChanger::Prepare(*model, *animation); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15TextureSequence7PrepareER8BMD_FileR8BTP_File(
     BMD_File *model, BTP_File *animation)
 { TextureSequence::Prepare(*model, *animation); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15ModelComponents6RenderEP9Matrix4x3P7Vector3(
     ModelComponents *self, Matrix4x3 *matrix, Vector3 *scale)
 { self->Render(matrix, scale); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN17dExtShadowModel_c12InitCylinderEv(dExtShadowModel_c *self)
 { self->InitCylinder(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15TextureSequenceD1Ev(TextureSequence *self)
 { self->~TextureSequence(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN18TextureTransformerD1Ev(TextureTransformer *self)
 { self->~TextureTransformer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9ModelAnimD1Ev(ModelAnim *self) { self->~ModelAnim(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN17dExtShadowModel_cD1Ev(dExtShadowModel_c *self)
 { self->~dExtShadowModel_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN14BlendModelAnimD1Ev(BlendModelAnim *self)
 { self->~BlendModelAnim(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN14BlendModelAnimC1Ev(BlendModelAnim *self)
 { ::new (self) BlendModelAnim(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN15dExtFrameCtrl_c8GetFlagsEv(dExtFrameCtrl_c *self)
 { return self->GetFlags(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN17dExtShadowModel_c9RenderAllEv(void)
 { dExtShadowModel_c::RenderAll(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8dActor_c9TrackStarEjj(dActor_c *self, unsigned int star, unsigned int type)
 { return self->TrackStar(star, type); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c11UntrackStarERa(dActor_c *self, signed char *star)
 { self->UntrackStar(*star); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dCamera_c9SetFlag_3Ev(dCamera_c *self) { self->SetFlag_3(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c15FindWithActorIDEjPS_(unsigned int actorID, dActor_c *after)
 { return dActor_c::FindWithActorID(actorID, after); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c13SpawnSoundObjEj(dActor_c *self, unsigned int param)
 {
     // Recovered callers retain the sound actor (for example the cap intro).
@@ -389,64 +478,109 @@ dActor_c *_ZN8dActor_c13SpawnSoundObjEj(dActor_c *self, unsigned int param)
     }
     return spawned;
 }
+#endif
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c4NextEPKS_(const dActor_c *after)
 { return dActor_c::Next(after); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 Player *_ZN8dActor_c14FarthestPlayerEv(dActor_c *self)
 { return self->FarthestPlayer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8dActor_c14GetSubtractionEss(dActor_c *self, short a, short b)
 { return self->GetSubtraction(a, b); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c11SpawnNumberERK7Vector3jbtPS_(
     dActor_c *self, const Vector3 *pos, unsigned int value, bool packLowNibble,
     unsigned short delay, dActor_c *owner)
 { return self->SpawnNumber(*pos, value, packLowNibble, delay, owner); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c10PoofDustAtERK7Vector3(dActor_c *self, const Vector3 *pos)
 { self->PoofDustAt(*pos); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c16TriplePoofDustAtERK7Vector3(dActor_c *self, const Vector3 *pos)
 { self->TriplePoofDustAt(*pos); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8dActor_c18GetBitInDeathTableEv(dActor_c *self)
 { return self->GetBitInDeathTable(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c17TrackInDeathTableEv(dActor_c *self)
 { self->TrackInDeathTable(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c24KillAndTrackInDeathTableEv(dActor_c *self)
 { self->KillAndTrackInDeathTable(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 dActor_c *_ZN8dActor_c19UntrackAndSpawnStarERajRK7Vector3h(
     dActor_c *self, signed char *trackStarID, unsigned int starID,
     const Vector3 *spawnPos, unsigned char howToSpawnStar)
 { return self->UntrackAndSpawnStar(*trackStarID, starID, *spawnPos, howToSpawnStar); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN11dCapEnemy_c12UpdateCapPosERK7Vector3RK10Vector3_16(
     dCapEnemy_c *self, const Vector3 *pos, const Vector3_16 *rot)
 { self->UpdateCapPos(*pos, *rot); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN11dCapEnemy_c11GetCapStateEv(dCapEnemy_c *self)
 { return self->GetCapState(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK10dBgCh_Actr13JustHitGroundEv(const dBgCh_Actr *self)
 { return self->JustHitGround(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK10dBgCh_Actr14GetResultFlag1Ev(const dBgCh_Actr *self)
 { return self->GetResultFlag1(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZNK10dBgCh_Actr12TouchesWaterEv(const dBgCh_Actr *self)
 { return self->TouchesWater(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player9DropActorEv(Player *self)
 { return self->DropActor(); }
+#endif
 char *pc_closest_player(char *self)
 { return reinterpret_cast<char *>(reinterpret_cast<dActor_c *>(self)->ClosestPlayer()); }
 #pragma comment(linker, "/alternatename:?_ZN8dActor_c13ClosestPlayerEv@@YAPADPAD@Z=?pc_closest_player@@YAPADPAD@Z")
+#if !defined(__EMSCRIPTEN__)
 void _ZN12dEnemyBase_c12UpdateWMClsnER10dBgCh_Actrj(
     dEnemyBase_c *self, dBgCh_Actr *collision, unsigned int selector)
 { self->UpdateWMClsn(*collision, selector); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN12dEnemyBase_c14UpdateYoshiEatER10dBgCh_Actr(
     dEnemyBase_c *self, dBgCh_Actr *collision)
 { return self->UpdateYoshiEat(*collision); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8daStar_c19func_ov002_020e7218EPci(
     daStar_c *self, char *player, int gate)
 { self->func_ov002_020e7218(player, gate); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7daBtn_c19func_ov079_02123804EP8dActor_c(
     daBtn_c *self, dActor_c *other)
 { self->func_ov079_02123804(other); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9daDossy_c19func_ov065_0211956cEP8dActor_c(
     daDossy_c *self, dActor_c *other)
 { self->func_ov065_0211956c(other); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9daDossy_c19func_ov065_02119594EP8dActor_c(
     daDossy_c *self, dActor_c *other)
 { self->func_ov065_02119594(other); }
+#endif
 int pc_bgactor_is_on_wall(char *self)
 { return reinterpret_cast<dBgCh_Actr *>(self)->IsOnWall(); }
 int pc_jango_change_state(daJango_c *self, void *state)
@@ -456,8 +590,10 @@ int pc_jango_update_state(daJango_c *self)
 #pragma comment(linker, "/alternatename:?_ZNK10dBgCh_Actr8IsOnWallEv@@YAHPAD@Z=?pc_bgactor_is_on_wall@@YAHPAD@Z")
 #pragma comment(linker, "/alternatename:?_ZN9daJango_c19func_ov062_0211c658EPv@@YAHPAUdaJango_c@@PAX@Z=?pc_jango_change_state@@YAHPAUdaJango_c@@PAX@Z")
 #pragma comment(linker, "/alternatename:?_ZN9daJango_c19func_ov062_0211b51cEv@@YAHPAUdaJango_c@@@Z=?pc_jango_update_state@@YAHPAUdaJango_c@@@Z")
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message7EndTalkEv(void)
 { Message::EndTalk(); }
+#endif
 
 // The stage sources retain CodeWarrior's raw global names at C call sites,
 // while the recovered definitions are ordinary C++ functions under MSVC.
@@ -468,88 +604,158 @@ struct NativeOverlayDispatch {
 #pragma comment(linker, "/alternatename:?LoadLevel@NativeOverlayDispatch@@SAXH@Z=?LoadLevelOverlays@@YAXH@Z")
 #pragma comment(linker, "/alternatename:?UnloadLevel@NativeOverlayDispatch@@SAXH@Z=?UnloadLevelOverlays@@YAXH@Z")
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 void _Z17LoadLevelOverlaysi(int level) { NativeOverlayDispatch::LoadLevel(level); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _Z19UnloadLevelOverlaysi(int level) { NativeOverlayDispatch::UnloadLevel(level); }
+#endif
 }
 
+#if !defined(__EMSCRIPTEN__)
 void _ZN12daStarBase_c7CollectEv(daStarBase_c *self)
 { self->Collect(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN12daStarBase_c27LinkSilverStarAndStarMarkerEPc(
     daStarBase_c *self, char *star)
 { self->LinkSilverStarAndStarMarker(star); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 // Recovered callers spell these as CodeWarrior member symbols and pass the
 // former `this` pointer explicitly. The real implementations remain the
 // production C++ methods; these thunks adapt only the host ABI.
 void _ZN5Model14LoadAndSetFileEtii(Model *self, unsigned short file, int a, int b)
 { self->LoadAndSetFile(file, a, b); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN18TextureTransformer6UpdateER15ModelComponents(
     TextureTransformer *self, ModelComponents *model)
 { self->Update(*model); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN18TextureTransformer7PrepareER8BMD_FileR8BTA_File(
     BMD_File *model, BTA_File *animation)
 { TextureTransformer::Prepare(*model, *animation); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void *_ZN7PathPtrC1Ev(PathPtr *self)
 { return ::new (self) PathPtr(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dCc_c5ClearEv(dCc_c *self) { self->Clear(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dCc_c6UpdateEv(dCc_c *self) { self->Update(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dScene_c14StartSceneFadeEjjt(unsigned int scene, unsigned int param,
                                     unsigned short color)
 { dScene_c::StartSceneFade(scene, param, color); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dScene_c20SetAndStopColorFaderEv(void)
 { dScene_c::SetAndStopColorFader(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dScene_c20Initialise3dGraphicsEv(void)
 { dScene_c::Initialise3dGraphics(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dScene_c18PrepareToSpawnBootEv(void)
 { dScene_c::PrepareToSpawnBoot(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8dScene_c15SetSceneToSpawnEjj(unsigned int scene, unsigned int param)
 { return dScene_c::SetSceneToSpawn(scene, param); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8dScene_c16SpawnIfNecessaryEv(void)
 { return dScene_c::SpawnIfNecessary(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9ModelBase12ApplyOpacityEjj(ModelBase *self, unsigned int opacity,
                                     unsigned int extra)
 { self->ApplyOpacity(opacity, extra); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c22UpdatePosWithOnlySpeedEP5dCc_c(dActor_c *self, dCc_c *collision)
 { self->UpdatePosWithOnlySpeed(collision); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN12dEnemyBase_c20KillByInvincibleCharERK10Vector3_16R6Player5Fix12IiE(
     dEnemyBase_c *self, const Vector3_16 *velocity, Player *player,
     Fix12<int> unused)
 { self->KillByInvincibleChar(*velocity, *player, unused); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dScStage_c14LoadGraphics2DEbi(bool e3d, int level)
 { dScStage_c::LoadGraphics2D(e3d, level); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 Heap *_ZN4Heap10SetDefaultEv(Heap *self) { return self->SetDefault(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dFdWipe_c14LoadAndSetFileEt(dFdWipe_c *self, unsigned short file)
 { self->model.LoadAndSetFile(file, 0, -1); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dFdWipe_cC1Ev(dFdWipe_c *self)
 { ::new (self) dFdWipe_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN9dFdWipe_cD1Ev(dFdWipe_c *self) { self->~dFdWipe_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN18TextureTransformerC1Ev(TextureTransformer *self)
 { ::new (self) TextureTransformer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound6Player19SetPlayableSeqCountEii(int player, int count)
 { Sound::Player::SetPlayableSeqCount(player, count); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player11ShowMessageER7fBase_cjPK7Vector3hh(
     Player *self, fBase_c *actor, unsigned int message, const Vector3 *pos,
     unsigned char a, unsigned char b)
 { return self->Player::ShowMessage(*actor, message, pos, a, b); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player12GetTalkStateEv(Player *self)
 { return self->Player::GetTalkState(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player8HasNoCapEv(Player *self)
 { return self->Player::HasNoCap(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player18SetNewHatCharacterEjjb(
     Player *self, unsigned int character, unsigned int previous, bool update)
 { self->Player::SetNewHatCharacter(character, previous, update); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player18TurnOffToonShadingEj(Player *self, unsigned int model)
 { self->Player::TurnOffToonShading(model); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player12Unk_020c9e5cEh(Player *self, unsigned char state)
 { return self->Player::Unk_020c9e5c(state); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10ModelAnim24CopyERKS_Pcj(
     ModelAnim2 *self, const ModelAnim2 *source, char *file, unsigned int otherFile)
 { self->Copy(*source, file, otherFile); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15TextureSequence6UpdateER15ModelComponents(
     TextureSequence *self, ModelComponents *model)
 { self->Update(*model); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15TextureSequenceC1Ev(TextureSequence *self)
 { ::new (self) TextureSequence(); }
+#endif
 #if !defined(__EMSCRIPTEN__)
 void *_ZN15TextureSequence8LoadFileER13SharedFilePtr(SharedFilePtr *file)
 {
@@ -578,262 +784,486 @@ void *_ZN15TextureSequence8LoadFileER13SharedFilePtr(SharedFilePtr *file)
     return result;
 }
 #endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message11PrepareTalkEv(void) { Message::PrepareTalk(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message15ResetAllGlobalsEv(void) { Message::ResetAllGlobals(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message11DisplayTextEt(unsigned short message)
 { Message::DisplayText(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message7AddCharEc(char ch) { Message::AddChar(ch); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message7DisplayEj(Message *self, unsigned int message)
 { self->Display(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message10LoadTextVSEv(void) { Message::LoadTextVS(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message13DisplaySavingEt(unsigned short message)
 { Message::DisplaySaving(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message16DisplayPauseTextEth(unsigned short message, unsigned char course)
 { Message::DisplayPauseText(message, course); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message17DisplayVsExitTextEt(unsigned short message)
 { Message::DisplayVsExitText(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message18DisplayPauseTextVSEt(unsigned short message)
 { Message::DisplayPauseTextVS(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message19DisplayDontSaveTextEt(unsigned short message)
 { Message::DisplayDontSaveText(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message21DisplaySaveStatusTextEt(unsigned short message)
 { Message::DisplaySaveStatusText(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message22DisplayOptionsMenuTextEt(unsigned short message)
 { Message::DisplayOptionsMenuText(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message25DisplayControllerModeTextEt(unsigned short message)
 { Message::DisplayControllerModeText(message); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN7Message6UpdateEv(void)
 { MessageUpdateStaticProxy::Update(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8Particle10SysTracker10InitialiseEv(Particle::SysTracker *self)
 { self->Initialise(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN17dExtShadowModel_c8CleanAllEv(void)
 { dExtShadowModel_c::CleanAll(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgCh19StartDetectingWaterEv(dBgCh *self)
 { self->StartDetectingWater(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr19StartDetectingWaterEv(dBgCh_Actr *self)
 { self->StartDetectingWater(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr15ClearGroundFlagEv(dBgCh_Actr *self)
 { self->ClearGroundFlag(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr12Unk_0203589cEv(dBgCh_Actr *self)
 { self->Unk_0203589c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr15ClearLimMovFlagEv(dBgCh_Actr *self)
 { self->ClearLimMovFlag(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr16UpdateContinuousEv(dBgCh_Actr *self)
 { self->UpdateContinuous(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player7IsInAirEv(Player *self)
 { return self->IsInAir(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player15IsCollectingCapEv(Player *self)
 { return self->IsCollectingCap(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player9IsOnShellEv(Player *self)
 { return self->IsOnShell(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player12Unk_020ca488Ev(Player *self)
 { self->Unk_020ca488(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player9StartTalkER7fBase_cb(Player *self, fBase_c *actor, bool enabled)
 { return self->StartTalk(*actor, enabled); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player12Unk_020ca8f8Ev(Player *self)
 { return self->Unk_020ca8f8(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player12ShowMessage2ER7fBase_cjPK7Vector3hh(
     Player *self, fBase_c *actor, unsigned int message, const Vector3 *position,
     unsigned char first, unsigned char second)
 { return self->ShowMessage2(*actor, message, position, first, second); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player20IsStateEnteringLevelEv(Player *self)
 { return self->IsStateEnteringLevel(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player16St_Shell_CleanupEv(Player *self)
 { return self->St_Shell_Cleanup(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player14St_Owl_CleanupEv(Player *self)
 { return self->St_Owl_Cleanup(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player14St_OnWall_InitEv(Player *self)
 { return self->St_OnWall_Init(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player17St_PunchKick_InitEv(Player *self)
 { return self->St_PunchKick_Init(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dActor_c11LandingDustEb(dActor_c *self, int raycast)
 { self->LandingDust(raycast != 0); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player19func_ov002_020bd664EPhii(Player *self, unsigned char *command, int begin, int end)
 { return self->func_ov002_020bd664(command, begin, end); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player19func_ov002_020bf88cEv(Player *self)
 { self->func_ov002_020bf88c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player19func_ov002_020c04e0Ev(Player *self)
 { return self->func_ov002_020c04e0(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player19func_ov002_020c0cbcEv(Player *self)
 { return self->func_ov002_020c0cbc(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player19func_ov002_020be3b0Ev(Player *self)
 { self->func_ov002_020be3b0(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player19func_ov002_020bda48Ev(Player *self)
 { self->func_ov002_020bda48(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr18StopDetectingWaterEv(dBgCh_Actr *self)
 { self->StopDetectingWater(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgCh19StartDetectingToxicEv(dBgCh *self)
 { self->StartDetectingToxic(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5dBgCh21StopDetectingOrdinaryEv(dBgCh *self)
 { self->StopDetectingOrdinary(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr20UpdateDiscreteNoLavaEv(dBgCh_Actr *self)
 { self->UpdateDiscreteNoLava(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr20UpdateExtraContinousEv(dBgCh_Actr *self)
 { self->UpdateExtraContinous(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr22ClearJustHitGroundFlagEv(dBgCh_Actr *self)
 { self->ClearJustHitGroundFlag(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr22UpdateContinuousNoLavaEv(dBgCh_Actr *self)
 { self->UpdateContinuousNoLava(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr22UpdateDiscreteNoLava_2Ev(dBgCh_Actr *self)
 { self->UpdateDiscreteNoLava_2(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dBgCh_Actr13SetLimMovFlagEv(dBgCh_Actr *self)
 { self->SetLimMovFlag(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _Z11UpdateAngleRssis(short *angle, short target, int divisor, short maxStep)
 { UpdateAngle(*angle, target, divisor, maxStep); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G3X6SetFogEbiii(bool enable, int a, int b, int c)
 { ::G3X::SetFog(enable, a, b, c); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G3X11SetFogTableEPv(void *table)
 { ::G3X::SetFogTable(table); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G3X13SetClearColorEtiiib(
     unsigned short color, int depth, int fogColor, int alpha, bool polygon)
 { ::G3X::SetClearColor(color, depth, fogColor, alpha, polygon); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G3i7LookAt_EPK7Vector3S2_S2_bP9Matrix4x3(
     const Vector3 *at, const Vector3 *up, const Vector3 *eye, bool draw,
     Matrix4x3 *matrix)
 { ::G3i::LookAt_(at, up, eye, draw, matrix); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player11ChangeStateERNS_5StateE(Player *self, Player::State *state)
 { return self->Player::ChangeState(*state); }
+#endif
 extern "C" int func_020bd828(void *self)
 { return static_cast<Player *>(self)->CanPause(); }
+#if !defined(__EMSCRIPTEN__)
 void _ZN8dScene_c22ResetHardwareRegistersEv(void)
 { dScene_c::ResetHardwareRegisters(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned int _ZNK6Player14GetBodyModelIDEjb(
     const Player *self, unsigned int index, int isBody)
 { return self->Player::GetBodyModelID(index, isBody != 0); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player12FinishedAnimEv(Player *self)
 { return self->Player::FinishedAnim(); }
+#endif
 }
+#if !defined(__EMSCRIPTEN__)
 int _ZNK6Player14GetBodyModelIDEjb(
     void *self, unsigned int index, int isBody)
 { return static_cast<Player *>(self)->Player::GetBodyModelID(index, isBody != 0); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player12FinishedAnimEv(void *self)
 { return static_cast<Player *>(self)->Player::FinishedAnim(); }
+#endif
 extern "C" {
+#if !defined(__EMSCRIPTEN__)
 int _ZN6Player6IsAnimEj(Player *self, unsigned int anim)
 { return self->Player::IsAnim(anim); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN6Player16InitWingFeathersEb(void *self, int enabled)
 { static_cast<Player *>(self)->Player::InitWingFeathers(enabled != 0); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10daObjKey_c19func_ov089_0213115cEi(void *self, int anim)
 { static_cast<daObjKey_c *>(self)->func_ov089_0213115c(anim); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8daStar_c19func_ov002_020e7090Ei(int arg, void *self)
 { static_cast<daStar_c *>(self)->func_ov002_020e7090(arg); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 void _ZN15UnknownVsPlayerC1Ev(UnknownVsPlayer *self)
 { ::new (self) UnknownVsPlayer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN15UnknownVsPlayerD1Ev(UnknownVsPlayer *self)
 { self->~UnknownVsPlayer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN18dMgMCarloCardObj_cC1Ev(dMgMCarloCardObj_c *self)
 { ::new (self) dMgMCarloCardObj_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN18dMgMCarloCardObj_cD1Ev(void *self)
 { static_cast<dMgMCarloCardObj_c *>(self)->~dMgMCarloCardObj_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN19dMgMCarlo2CardObj_cC1Ev(dMgMCarlo2CardObj_c *self)
 { ::new (self) dMgMCarlo2CardObj_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN19dMgMCarlo2CardObj_cD1Ev(void *self)
 { static_cast<dMgMCarlo2CardObj_c *>(self)->~dMgMCarlo2CardObj_c(); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 long long _ZN5Timer7GetTimeEv(Timer *self)
 { return self->Timer::GetTime(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Timer10ResetTimerEv(Timer *self)
 { self->Timer::ResetTimer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Timer10StartTimerEv(Timer *self)
 { self->Timer::StartTimer(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Timer9StopTimerEv(Timer *self)
 { self->Timer::StopTimer(); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 unsigned int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(
     unsigned int a, unsigned int b, const Vector3 *pos)
 { return Sound::PlayCharVoice(a, b, *pos); }
+#endif
 }
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(
     unsigned int a, unsigned int b, void *pos)
 { (void)Sound::PlayCharVoice(a, b, *static_cast<const Vector3 *>(pos)); }
+#endif
 extern "C" {
 
 // The callers keep the decomp's C-linkage spelling. The implementation is the
 // reconstructed C++ namespace function compiled under its MSVC decorated name.
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound16LoadInitialGroupEi(int group)
 { Sound::LoadInitialGroup(group); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound19LoadGroupAndSetBankEii(int group, int bank)
 { Sound::LoadGroupAndSetBank(group, bank); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound21ResetPlayerVoiceGroupEv(void)
 { Sound::ResetPlayerVoiceGroup(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound22LoadAndSetMusic_Layer3Ej(unsigned int id)
 { Sound::LoadAndSetMusic_Layer3(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound22StopLoadedMusic_Layer3Ev(void)
 { Sound::StopLoadedMusic_Layer3(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound22StopLoadedMusic_Layer1Ej(unsigned int id)
 { Sound::StopLoadedMusic_Layer1(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound22LoadAndSetMusic_Layer2Ej(unsigned int id)
 { Sound::LoadAndSetMusic_Layer2(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound22StopLoadedMusic_Layer2Ev(void)
 { Sound::StopLoadedMusic_Layer2(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned int _ZN5Sound12PlayBank2_2DEj(unsigned int id)
 { return Sound::PlayBank2_2D(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned int _ZN5Sound12PlayBank3_2DEj(unsigned int id)
 { return Sound::PlayBank3_2D(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound8EndMusicEjj(unsigned int a, unsigned int b)
 { Sound::EndMusic(a, b); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound6Play2DEjj(unsigned int bank, unsigned int id)
 { Sound::Play2D(bank, id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound4PlayEjjRK7Vector3(
     unsigned int bank, unsigned int id, const Vector3 *pos)
 { Sound::Play(bank, id, *pos); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Sound9PlayBank3EjRK7Vector3(unsigned int id, const Vector3 *pos)
 { Sound::PlayBank3(id, *pos); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 unsigned char _ZN8SaveData13GetCoinRecordEj(unsigned int course)
 { return SaveData::GetCoinRecord(course); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8SaveData15SaveCurrentFileEv(void) { return SaveData::SaveCurrentFile(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8SaveData17SetCharacterIntroEi(int character)
 { SaveData::SetCharacterIntro(character); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8SaveData19IsCharacterUnlockedEj(unsigned int character)
 { return SaveData::IsCharacterUnlocked(character); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN8SaveData21SetCoinRecordIfHigherEah(signed char course, unsigned char coins)
 { SaveData::SetCoinRecordIfHigher(static_cast<signed char>(course), coins); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned char _ZN8SaveData26CountStarsCollectedInLevelEj(unsigned int course)
 { return SaveData::CountStarsCollectedInLevel(course); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN8SaveData22NumGlowingRabbitsFoundEv(void)
 { return SaveData::NumGlowingRabbitsFound(); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 int _ZN5Event6GetBitEj(unsigned int bit) { return Event::GetBit(bit); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN5Event6SetBitEj(unsigned int bit) { Event::SetBit(bit); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 int _ZN5Event8ClearBitEj(unsigned int bit) { return Event::ClearBit(bit); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 fBase_c *_ZN7dBase_c5SpawnEjP7fBase_cii(
     unsigned int actor, fBase_c *parent, int a, int b)
 { return dBase_c::Spawn(actor, parent, a, b); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G2x18SetBlendBrightnessEPVtts(
     volatile unsigned short *regs, unsigned short value, short amount)
 { G2x::SetBlendBrightness(regs, value, amount); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN3G2x12SetBGyAffineEPVtP9Matrix2x2iiii(
     volatile unsigned short *regs, Matrix2x2 *matrix,
     int a, int b, int c, int d)
 { G2x::SetBGyAffine(regs, matrix, a, b, c, d); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dCcAcPos_cC1Ev(void *self)
 { ::new (self) dCcAcPos_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dCcAcPos_cD1Ev(void *self)
 { static_cast<dCcAcPos_c *>(self)->~dCcAcPos_c(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 Vector3 *_ZN10dCcAcPos_c6GetPosEv(dCcAcPos_c *self)
 { return &self->GetPos(); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 void _ZN10dCcAcPos_c21SetPosRelativeToActorERK7Vector3(
     dCcAcPos_c *self, const Vector3 *offset)
 { self->SetPosRelativeToActor(*offset); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 Particle::SysTracker::Contents::Entry *_ZNK8Particle10SysTracker8Contents8FindDataEj(
     const Particle::SysTracker::Contents *self, unsigned int id)
 { return self->FindData(id); }
+#endif
+#if !defined(__EMSCRIPTEN__)
 unsigned int _ZN8Particle10SysTracker8Contents6CreateEjR7Vector3PK11Vector3_16fPN5dPa_c7level_c10callback_cE(
     Particle::SysTracker::Contents *self, unsigned int definition,
     Vector3 *position, const Vector3_16f *direction,
     dPa_c::level_c::callback_c *callback)
 { return self->Create(definition, *position, direction, callback); }
+#endif
 
+#if !defined(__EMSCRIPTEN__)
 int _Z15ApproachLinear2Rsss(short *value, short target, short step)
 { return ApproachLinear2(*value, target, step); }
+#endif
 extern "C" int _Z15ApproachLinear2Riii(int *value, int target, int step)
 { return ApproachLinear2(*value, target, step); }
 }

@@ -71,7 +71,11 @@ struct dExtFrameCtrl_c {
     int GetFlags();
     void SetFlags(int flags);
     u32 GetFrameCount() const;
+#if defined(__EMSCRIPTEN__)
+    int WillHitFrame(int frame) const;
+#else
     bool WillHitFrame(int frame) const;
+#endif
 
     /* --- static --- */
     static char *LoadFile(SharedFilePtr &ptr);

@@ -20,7 +20,11 @@ void func_020353b0(char *c, int *p);    /* local extern: shared bind helper,
    writes the bound actor + its uniqueID into the query's dBgCh tail */
 /* local extern: dBgPi::RecordHit by its mangled name -- the forwarders take
    int triID byte-required; the member's s16 parameter emits sxth here. */
+#if defined(__EMSCRIPTEN__)
+void _ZN5dBgPi9RecordHitEsP11SurfaceInfo(void *res, short triID, void *info);
+#else
 void _ZN5dBgPi9RecordHitEsP11SurfaceInfo(void *res, int triID, void *info);
+#endif
 }
 
 // @symbol _ZN12dBgCh_SphCrrC1Ev

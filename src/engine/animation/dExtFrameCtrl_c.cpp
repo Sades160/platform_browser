@@ -84,7 +84,11 @@ int dExtFrameCtrl_c::Finished()
     return cur >= (int)((f & 0x3fffffff) - 1);
 }
 
+#if defined(__EMSCRIPTEN__)
+int dExtFrameCtrl_c::WillHitFrame(int frame) const
+#else
 bool dExtFrameCtrl_c::WillHitFrame(int frame) const
+#endif
 {
     s32 f = frame << 12;
     s32 next = currFrame + speed;
