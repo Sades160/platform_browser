@@ -147,6 +147,7 @@ extern "C" {
 // storage for the game's DMA bookkeeping (BSS on the DS)
 int data_020a6460[8];                                   /* GX-DMA state */
 struct { unsigned handler, active, arg; } data_020a60c4[8]; /* per-channel cbs */
+extern void (*data_02099fe4[])(void);
 }
 
 namespace {
@@ -212,8 +213,10 @@ extern "C" void DMAStartTransfer(int ch, int src, int dst, int ctrl) {
 #else
             if (h) reinterpret_cast<void (*)(unsigned)>(h)(data_020a60c4[ch & 7].arg);
 #endif
-        } else if (g_ie & 0x200000u) {
-            if (g_gxfifo_handler) g_gxfifo_handler();
+        } else {
+            void (*handler)(void) = g_gxfifo_handler;
+            if (!handler) handler = data_02099fe4[21];
+            if (handler) handler();
         }
     }
 }
