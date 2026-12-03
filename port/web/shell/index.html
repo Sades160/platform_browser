@@ -5,46 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Super Mario 64 DS - Browser Port</title>
 <style>
-:root { color-scheme: dark; }
+:root { color-scheme: light; --gold: #c9a227; --gold-dark: #7a5a12; --parch: #e8dcae; --ink: #4a2a10; --orange: #f28a1a; --orange-dark: #9a3c06; --red: #c8141c; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #101014; color: #e8e8ee; font: 15px/1.45 system-ui, sans-serif; }
-body { display: flex; align-items: center; justify-content: center; }
-#picker { width: min(92vw, 460px); padding: 28px; border-radius: 14px; background: #1b1b22; box-shadow: 0 10px 40px #0008; }
-#picker h1 { margin: 0 0 6px; font-size: 20px; }
-#picker p { margin: 0 0 14px; color: #a9a9b6; }
-#drop { display: block; padding: 26px 16px; border: 2px dashed #4a4a5c; border-radius: 10px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
-#drop.hover, #drop:hover { border-color: #e2403a; background: #24242e; }
-#drop strong { display: block; font-size: 16px; margin-bottom: 4px; }
+html, body { margin: 0; height: 100%; color: var(--ink); font: 600 15px/1.45 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+body { display: flex; align-items: center; justify-content: center; background:
+  radial-gradient(circle at 20% 30%, #f6e08a55 0 6%, transparent 7%) 0 0 / 46px 46px,
+  radial-gradient(circle at 70% 60%, #fff2b044 0 5%, transparent 6%) 0 0 / 38px 38px,
+  radial-gradient(circle at 40% 80%, #b8901f33 0 7%, transparent 8%) 0 0 / 54px 54px,
+  linear-gradient(160deg, #e9cf6e, #d7b24a 45%, #e6c964); }
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 64px; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% 0, transparent 60%, #00000040 61%, transparent 70%) 0 100% / 80px 40px repeat-x,
+  repeating-linear-gradient(90deg, #8e0a10 0 6px, #d01a22 14px 26px, #8e0a10 40px);
+  box-shadow: 0 6px 12px #0005; border-bottom: 4px solid var(--gold); }
+body.playing::before { display: none; }
+body.playing { background: #0c0c12; }
+#picker { position: relative; z-index: 2; width: min(92vw, 470px); margin-top: 40px; padding: 26px 26px 20px; border-radius: 10px; background: var(--parch);
+  border: 6px solid var(--gold); box-shadow: inset 0 0 0 3px var(--gold-dark), inset 0 0 26px #a8893d66, 0 12px 34px #5a3a0a88; }
+#picker h1 { margin: 0 0 4px; text-align: center; font: 900 38px/1.05 "Arial Black", Impact, system-ui, sans-serif; letter-spacing: 1px; }
+#picker h1 span { display: inline-block; -webkit-text-stroke: 2px #3a1a04; paint-order: stroke fill; text-shadow: 0 4px 0 #3a1a04; }
+#picker h1 span:nth-child(5n+1) { color: #2f7cf0; transform: rotate(-6deg); }
+#picker h1 span:nth-child(5n+2) { color: #e8222a; transform: translateY(-3px); }
+#picker h1 span:nth-child(5n+3) { color: #ffd21a; transform: rotate(5deg); }
+#picker h1 span:nth-child(5n+4) { color: #22a83a; transform: translateY(2px); }
+#picker h1 span:nth-child(5n) { color: #e8222a; transform: rotate(-3deg); }
+#picker h1 .sp { width: .35em; }
+#picker h1 .ds { color: #e9edf2 !important; background: none; transform: none !important; }
+#picker .sub { margin: 0 0 14px; text-align: center; font-weight: 800; letter-spacing: 2px; color: var(--orange-dark); text-transform: uppercase; font-size: 13px; }
+#picker p { margin: 0 0 14px; color: #6b4a20; }
+#drop { display: block; padding: 22px 16px; border: 3px dashed var(--gold-dark); border-radius: 8px; text-align: center; cursor: pointer; background: #f3ead0; transition: background .15s, transform .1s; }
+#drop.hover, #drop:hover { background: #fff6d8; transform: scale(1.01); }
+#drop strong { display: block; font: 900 18px "Arial Black", Impact, sans-serif; color: var(--red); margin-bottom: 4px; }
 #file { display: none; }
-button { font: inherit; color: inherit; background: #2c2c38; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
-button.primary { background: #e2403a; color: #fff; }
+button { font: 800 14px "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: #f3ead0; border: 3px solid var(--gold-dark); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+button.primary { color: #fff36a; background: linear-gradient(#ffb03a, var(--orange) 55%, #d8620a); border: 4px solid var(--orange-dark); text-transform: uppercase; letter-spacing: 1px;
+  font: 900 16px "Arial Black", Impact, sans-serif; -webkit-text-stroke: 1px #3a1a04; paint-order: stroke fill; text-shadow: 0 2px 0 #3a1a04; box-shadow: inset 0 2px 0 #ffe0a0, 0 3px 0 #5a2404; }
+button.primary:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #ffe0a0, 0 1px 0 #5a2404; }
 button:disabled { opacity: .5; cursor: default; }
 #saved { display: none; margin-top: 14px; gap: 8px; }
 #saved.show { display: flex; }
 #saved .primary { flex: 1; }
-#status { min-height: 1.4em; margin-top: 14px; color: #a9a9b6; }
-#status.error { color: #ff7b74; }
-#options { margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; color: #a9a9b6; font-size: 14px; }
-#options select { font: inherit; background: #2c2c38; color: inherit; border: 0; border-radius: 6px; padding: 5px 8px; }
+#status { min-height: 1.4em; margin-top: 14px; color: #6b4a20; text-align: center; }
+#status.error { color: var(--red); }
+#options { margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; color: #6b4a20; font-size: 14px; }
+#options select { font: inherit; background: #f3ead0; color: var(--ink); border: 2px solid var(--gold-dark); border-radius: 6px; padding: 4px 8px; }
 #game { display: none; height: 100%; width: 100%; align-items: center; justify-content: center; flex-direction: column; }
 #game.show { display: flex; }
 #screen { image-rendering: pixelated; background: #000; touch-action: none; height: min(100vh, calc(100vw * 2)); aspect-ratio: 256 / 384; max-width: 100vw; }
-#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2c2c38; padding: 10px 16px; border-radius: 8px; display: none; max-width: 90vw; }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--parch); border: 3px solid var(--gold); padding: 10px 16px; border-radius: 8px; display: none; max-width: 90vw; z-index: 5; }
 #toast.show { display: block; }
 #crash { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000c; z-index: 10; }
 #crash.show { display: flex; }
-#crash > div { width: min(94vw, 640px); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 14px; background: #1b1b22; }
-#crash h2 { margin: 0; font-size: 18px; }
-#crash p { margin: 0; color: #a9a9b6; }
-#crash textarea { flex: 1; min-height: 240px; width: 100%; resize: vertical; font: 12px/1.4 ui-monospace, monospace; color: #e8e8ee; background: #101014; border: 1px solid #33333f; border-radius: 8px; padding: 8px; }
+#crash > div { width: min(94vw, 640px); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 10px; background: var(--parch); border: 6px solid var(--gold); box-shadow: inset 0 0 0 3px var(--gold-dark); }
+#crash h2 { margin: 0; font: 900 20px "Arial Black", Impact, sans-serif; color: var(--red); }
+#crash p { margin: 0; color: #6b4a20; }
+#crash textarea { flex: 1; min-height: 240px; width: 100%; resize: vertical; font: 12px/1.4 ui-monospace, monospace; color: #2a1a08; background: #fbf5e2; border: 2px solid var(--gold-dark); border-radius: 6px; padding: 8px; }
 #crash .row { display: flex; gap: 8px; flex-wrap: wrap; }
-#logbtn { position: fixed; right: 10px; top: 10px; display: none; opacity: .6; font-size: 13px; padding: 6px 10px; }
+#logbtn { position: fixed; right: 10px; top: 10px; display: none; opacity: .7; font-size: 12px; padding: 5px 10px; }
 body.playing #logbtn { display: block; }
 </style>
 </head>
 <body>
 <section id="picker">
-  <h1>Super Mario 64 DS</h1>
+  <h1 aria-label="Super Mario 64 DS"><span>S</span><span>u</span><span>p</span><span>e</span><span>r</span><span class="sp"> </span><span>M</span><span>a</span><span>r</span><span>i</span><span>o</span><span class="sp"> </span><span>6</span><span>4</span><span class="sp"> </span><span class="ds">D</span><span class="ds">S</span></h1>
+  <div class="sub">Browser Port</div>
   <p>Choose your own copy of the game (European ROM, .nds). It stays on this device and is never uploaded.</p>
   <label id="drop" for="file"><strong>Select ROM file</strong>or drop it here</label>
   <input id="file" type="file" accept=".nds,application/octet-stream">

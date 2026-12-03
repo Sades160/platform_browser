@@ -2,7 +2,6 @@ import json
 import pathlib
 import re
 import sys
-import zipfile
 
 def rom_map(build):
     manifest = build / 'web-rom-map.json'
@@ -57,8 +56,6 @@ def main():
     page = html.replace(tag, prefix + '<script>\n' + code + '\n</script>')
     (out_dir / 'index.html').write_text(page, encoding='utf-8')
     (out_dir / '.nojekyll').write_text('')
-    with zipfile.ZipFile(out_dir / 'sm64ds-web.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        archive.write(out_dir / 'index.html', 'sm64ds-web/index.html')
     if len(sys.argv) > 4:
         site = pathlib.Path(sys.argv[4])
         (site / 'index.html').write_text(page, encoding='utf-8')
