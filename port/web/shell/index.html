@@ -334,7 +334,44 @@ body.playing #logbtn { display: block; }
     if (/[?&]trace=1/.test(location.search)) module.ENV.SM64DS_PC_TRACE = '1';
     FS.writeFile('/rom.nds', rom, { canOwn: true });
   };
+  var audioCtx = null;
+  var unlockAudio = function () {
+    if (audioCtx) { if (audioCtx.state !== 'running') audioCtx.resume(); return; }
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    try { audioCtx = new Ctx({ sampleRate: 32768, latencyHint: 'playback' }); } catch (e) { try { audioCtx = new Ctx(); } catch (e2) { return; } }
+    audioCtx.resume();
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) { window.addEventListener(type, unlockAudio, true); });
+  var sound = function (module) {
+    unlockAudio();
+    if (!audioCtx || !module._pc_audio_render) return;
+    var rate = module._pc_audio_rate(), frames = 4096, ratio = rate / audioCtx.sampleRate;
+    var size = Math.min(4096, Math.ceil(frames * ratio) + 2);
+    var node = audioCtx.createScriptProcessor(frames, 0, 2), carry = 0, last = [0, 0], dead = false;
+    node.onaudioprocess = function (ev) {
+      var l = ev.outputBuffer.getChannelData(0), r = ev.outputBuffer.getChannelData(1), n = l.length;
+      if (dead) { l.fill(0); r.fill(0); return; }
+      var need = ratio === 1 ? n : Math.min(size, Math.floor(carry + n * ratio)), ptr;
+      try { ptr = module._pc_audio_render(need); } catch (e) { dead = true; ptr = 0; }
+      if (!ptr) { l.fill(0); r.fill(0); return; }
+      var h = module.HEAP16, base = ptr >> 1, k = 1 / 32768;
+      if (ratio === 1) { for (var i = 0; i < n; i++) { l[i] = h[base + 2 * i] * k; r[i] = h[base + 2 * i + 1] * k; } return; }
+      var pos = carry;
+      for (var j = 0; j < n; j++, pos += ratio) {
+        var at = Math.floor(pos), f = pos - at, a = Math.min(at, need - 1), b2 = Math.min(at + 1, need - 1);
+        l[j] = (h[base + 2 * a] * (1 - f) + h[base + 2 * b2] * f) * k;
+        r[j] = (h[base + 2 * a + 1] * (1 - f) + h[base + 2 * b2 + 1] * f) * k;
+      }
+      carry = pos - need; if (carry < 0 || carry >= 1) carry = 0;
+    };
+    var gain = audioCtx.createGain();
+    gain.gain.value = 0.9;
+    node.connect(gain); gain.connect(audioCtx.destination);
+    module.audioNode = node;
+  };
   var start = function (rom) {
+    unlockAudio();
     status('Starting...');
     if (typeof SM64DS !== 'function') { status('Game code is missing from this page.', true); return; }
     var interval = Math.max(1, parseInt(speed.value, 10) || 1);
@@ -354,6 +391,7 @@ body.playing #logbtn { display: block; }
       $('game').className = 'show';
       document.body.classList.add('playing');
       touch(module);
+      sound(module);
       var stopped = function (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e, e && e.stack); crash('The game crashed', e); } };
       try { Promise.resolve(module.callMain(['/rom.nds'])).catch(stopped); } catch (e) { stopped(e); }
     }).catch(function (e) { console.error(e); log('error', 'start failed ' + e); status('Could not start the game: ' + e, true); showLog('The game could not start', e); });
