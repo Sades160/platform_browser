@@ -120,6 +120,14 @@ void *map_fixed(uintptr_t base, size_t size) {
 
 }  // namespace
 
+void mirror_latches() {
+#if defined(__EMSCRIPTEN__)
+    *reinterpret_cast<volatile uint16_t *>(uintptr_t(0x027FFFA8u)) = g_lid_latch;
+    *reinterpret_cast<volatile uint16_t *>(uintptr_t(0x027FFFAAu)) = g_touch_sample[0];
+    *reinterpret_cast<volatile uint16_t *>(uintptr_t(0x027FFFACu)) = g_touch_sample[1];
+#endif
+}
+
 bool io_init() {
     if (g_io) return true;
     struct { uintptr_t base; size_t size; } regions[] = {
@@ -148,6 +156,9 @@ bool io_init() {
     // space. hostgen routes their direct accesses through io_read/io_write.
     g_lid_latch = 0x2000u;
     g_touch_sample[0] = g_touch_sample[1] = 0;
+#if defined(__EMSCRIPTEN__)
+    mirror_latches();
+#endif
     // Reset state: the geometry FIFO starts empty. GXSTAT bit 26 (empty) and
     // bit 25 (less than half full) are set on hardware at boot; the game's
     // display-list pump spin-waits on bit 25 before touching the FIFO, so the
@@ -177,9 +188,9 @@ uint64_t io_read(uint32_t addr, unsigned width) {
 
 void io_write(uint32_t addr, uint64_t value, unsigned width) {
     if (!g_io && !io_init()) return;
-    if (addr == 0x027FFFA8u && width == 2) { g_lid_latch = static_cast<uint16_t>(value); return; }
-    if (addr == 0x027FFFAAu && width == 2) { g_touch_sample[0] = static_cast<uint16_t>(value); return; }
-    if (addr == 0x027FFFACu && width == 2) { g_touch_sample[1] = static_cast<uint16_t>(value); return; }
+    if (addr == 0x027FFFA8u && width == 2) { g_lid_latch = static_cast<uint16_t>(value); mirror_latches(); return; }
+    if (addr == 0x027FFFAAu && width == 2) { g_touch_sample[0] = static_cast<uint16_t>(value); mirror_latches(); return; }
+    if (addr == 0x027FFFACu && width == 2) { g_touch_sample[1] = static_cast<uint16_t>(value); mirror_latches(); return; }
     if (addr >= 0x04000600u && addr + width <= 0x04000604u) {
         // GXSTAT: only IRQ mode bits 30-31 are R/W. Writing bit 15
         // acknowledges the stack error and resets projection stack level.

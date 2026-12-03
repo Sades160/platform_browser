@@ -16,6 +16,9 @@
 // number -- a silent wrong-slot dispatch is the exact class of bug the
 // hybrid's gates existed to catch, and the port has no gate to catch it.
 #include <stdio.h>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
 #include <stdlib.h>
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -64,6 +67,9 @@ void _ZN4Heap10DeallocateEPv(void *self, void *p)
 extern "C" void Crash(void)
 {
     fprintf(stderr, "FATAL: game Crash() reached\n");
+#if defined(__EMSCRIPTEN__)
+    emscripten_log(EM_LOG_ERROR | EM_LOG_C_STACK, "Crash() call stack");
+#endif
     void *frames[12];
     unsigned n = CaptureStackBackTrace(0, 12, frames, 0);
     char *base = (char *)GetModuleHandleA(0);

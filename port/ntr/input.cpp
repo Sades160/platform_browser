@@ -371,6 +371,9 @@ void input_poll() {
         }
     }
     g_keyinput = static_cast<uint16_t>((~pressed) & 0x0FFFu);
+#if defined(__EMSCRIPTEN__)
+    *reinterpret_cast<volatile uint16_t *>(uintptr_t(0x04000130u)) = g_keyinput;
+#endif
 
     g_state.touch = g_touch;
     g_state.touch_x = g_touch_x;
