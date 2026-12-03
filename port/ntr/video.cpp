@@ -1274,6 +1274,9 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
 extern "C" void web_present_screens(const uint32_t *top, const uint32_t *bottom, int width, int height);
 namespace ntr {
 #endif
+#if defined(__EMSCRIPTEN__)
+bool web_gl3d_render(Framebuffer &fb);
+#endif
 
 bool video_present_frame() {
 #if defined(__EMSCRIPTEN__)
@@ -1283,7 +1286,7 @@ bool video_present_frame() {
     if (!g_pause_screen && ppu_geometry_active()) {
         const uint8_t foreground_mask = ppu_backgrounds_above_3d();
         ppu_scanout(ENGINE_A, g_foreground, true, foreground_mask);
-        gx_render(g_top);
+        if (!web_gl3d_render(g_top)) gx_render(g_top);
         for (int y = 0; y < SCREEN_H; ++y)
             for (int x = 0; x < SCREEN_W; ++x)
                 if (g_foreground.px[y][x] >> 24) g_top.px[y][x] = g_foreground.px[y][x];

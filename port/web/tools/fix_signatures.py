@@ -330,10 +330,10 @@ def main():
                     if text:
                         adapters[(base, alias)] = text
                 continue
-            wrapped = re.fullmatch(r'_Z(\d+)(_Z\w+)', name)
-            if name not in targets and wrapped and len(wrapped.group(2)) == int(wrapped.group(1)) and wrapped.group(2) in targets:
-                inner = wrapped.group(2)
-                alias = signature_code(sig)
+            wrapped = re.match(r'_Z(\d+)(?=_Z)', name)
+            inner = name[wrapped.end():wrapped.end() + int(wrapped.group(1))] if wrapped else ''
+            if name not in targets and inner in targets:
+                alias = signature_code(sig) + '_w'
                 text = adapter(inner, sig, targets[inner][1], alias)
                 if text is not None:
                     adapters[(inner, alias)] = text

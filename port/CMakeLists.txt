@@ -1537,7 +1537,7 @@ if(EMSCRIPTEN)
     target_link_options(sm64ds_pc PRIVATE -sJSPI -sGLOBAL_BASE=119537664 -sINITIAL_MEMORY=201326592
         -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=2097152 -sEXIT_RUNTIME=0 -sINVOKE_RUN=0 -sMODULARIZE=1
         -sEXPORT_NAME=SM64DS -sFORCE_FILESYSTEM=1
-        -sENVIRONMENT=web --js-library "${CMAKE_CURRENT_SOURCE_DIR}/web/platform/web_library.js" -sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,HEAPU8,HEAP16,HEAPU16 -Wl,--error-limit=0 "-Wl,-Map=${CMAKE_BINARY_DIR}/sm64ds_pc.map" -Wl,--no-demangle -sERROR_ON_UNDEFINED_SYMBOLS=0 -sWARN_ON_UNDEFINED_SYMBOLS=1 -sSINGLE_FILE=1)
+        -sENVIRONMENT=web -sMAX_WEBGL_VERSION=2 -lGL --js-library "${CMAKE_CURRENT_SOURCE_DIR}/web/platform/web_library.js" -sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,HEAPU8,HEAP16,HEAPU16 -Wl,--error-limit=0 "-Wl,-Map=${CMAKE_BINARY_DIR}/sm64ds_pc.map" -Wl,--no-demangle -sERROR_ON_UNDEFINED_SYMBOLS=0 -sWARN_ON_UNDEFINED_SYMBOLS=1 -sSINGLE_FILE=1)
     set_target_properties(sm64ds_pc PROPERTIES SUFFIX ".js")
     add_custom_command(TARGET sm64ds_pc PRE_LINK
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/weaken_duplicates.py" "${CMAKE_BINARY_DIR}"
@@ -1689,7 +1689,7 @@ if(EMSCRIPTEN)
     endfunction()
     get_target_property(ntr_sources ntr SOURCES)
     list(REMOVE_ITEM ntr_sources ntr/audio.cpp ntr/remastered_music.cpp)
-    list(APPEND ntr_sources web/platform/audio_web.cpp web/platform/web_host.cpp web/platform/web_video.cpp)
+    list(APPEND ntr_sources web/platform/audio_web.cpp web/platform/web_gl3d.cpp web/platform/web_host.cpp web/platform/web_video.cpp)
     set_property(TARGET ntr PROPERTY SOURCES "${ntr_sources}")
     get_target_property(game_sources sm64ds_pc SOURCES)
     list(REMOVE_ITEM game_sources hal/native_save.cpp)

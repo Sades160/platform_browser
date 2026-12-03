@@ -550,6 +550,7 @@ void _ZN15TextureSequence6UpdateER15ModelComponents(
 { self->Update(*model); }
 void _ZN15TextureSequenceC1Ev(TextureSequence *self)
 { ::new (self) TextureSequence(); }
+#if !defined(__EMSCRIPTEN__)
 void *_ZN15TextureSequence8LoadFileER13SharedFilePtr(SharedFilePtr *file)
 {
     PcSharedFilePtrView *view = reinterpret_cast<PcSharedFilePtrView *>(file);
@@ -576,6 +577,7 @@ void *_ZN15TextureSequence8LoadFileER13SharedFilePtr(SharedFilePtr *file)
     }
     return result;
 }
+#endif
 void _ZN7Message11PrepareTalkEv(void) { Message::PrepareTalk(); }
 void _ZN7Message15ResetAllGlobalsEv(void) { Message::ResetAllGlobals(); }
 void _ZN7Message11DisplayTextEt(unsigned short message)

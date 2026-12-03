@@ -600,6 +600,7 @@ Vector3 dBgCh_Lin::GetClsnPos() { return lineEnd; }
 extern "C" {
 void *_ZN7dBgW_Kc8LoadFileER13SharedFilePtr(void *fp)
 { return dBgW_Kc::LoadFile(*(SharedFilePtr *)fp); }
+#if !defined(__EMSCRIPTEN__)
 void _ZN9ModelBase7SetFileEP8BMD_Fileii(void *self, void *bmd, int a, int b)
 {
     if (std::getenv("SM64DS_PC_TRACE")) {
@@ -614,6 +615,7 @@ void _ZN9ModelBase7SetFileEP8BMD_Fileii(void *self, void *bmd, int a, int b)
     }
     ((ModelBase *)self)->ModelBase::SetFile((BMD_File *)bmd, a, b);
 }
+#endif
 }
 #pragma comment(linker, "/alternatename:?data_ov098_0213c380@@3PADA=_data_ov098_0213c380")
 #pragma comment(linker, "/alternatename:?data_ov098_0213c384@@3PADA=_data_ov098_0213c384")
@@ -718,6 +720,7 @@ extern void *_ZTV5Model[8];
 extern void *_ZTV9ModelAnim[10];
 void hal_fill_model_vtable(void)
 {
+#if !defined(__EMSCRIPTEN__)
     _ZTV5Model[0] = (void *)mv_destroy;
     _ZTV5Model[1] = (void *)mv_delete;
     _ZTV5Model[2] = (void *)mv_dosetfile;
@@ -731,6 +734,7 @@ void hal_fill_model_vtable(void)
     _ZTV9ModelAnim[4] = (void *)mva_virtual10;
     _ZTV9ModelAnim[5] = (void *)mva_render;
     _ZTV9ModelAnim[6] = (void *)mva_virtual18;
+#endif
     /* Slot 5 too: TUs that dispatch through LOCAL shadow classes count in
        ROM/Itanium numbering (two dtor slots), which lands Render at 5.
        Model.h-compiled TUs land it at 4. The object serves both. */

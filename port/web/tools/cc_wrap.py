@@ -166,9 +166,92 @@ def waive_assert(lines, index):
     return False
 
 
+TYPE_WORDS = {'int', 'char', 'short', 'long', 'unsigned', 'signed', 'void', 'float', 'double', 'bool', 'u8', 'u16', 'u32', 's8', 's16', 's32', 'u64', 's64', 'const'}
+BITCAST = re.compile(r'\.L(\w+?)_bitcast_invalid')
+
+
+def llvm_tool(args, name):
+    compiler = pathlib.Path(args[0]).resolve()
+    for base in (compiler.parent.parent / 'bin', compiler.parent / 'bin'):
+        if (base / name).exists():
+            return str(base / name)
+    return name
+
+
+def fix_bitcasts(args, source_index):
+    obj = None
+    for index, arg in enumerate(args):
+        if arg == '-o' and index + 1 < len(args):
+            obj = pathlib.Path(args[index + 1])
+    if obj is None or not obj.exists():
+        return None
+    listing = subprocess.run([llvm_tool(args, 'llvm-objdump'), '-t', str(obj)], capture_output=True, text=True).stdout
+    names = sorted(set(BITCAST.findall(listing)))
+    if not names:
+        return None
+    source = pathlib.Path(args[source_index])
+    text = source.read_text(encoding='utf-8', errors='surrogateescape')
+    tag = hashlib.md5(str(source.resolve()).encode()).hexdigest()[:6]
+    counter = [0]
+    changed = [False]
+    for name in names:
+        pattern = re.compile(r'\bextern\b[^;{}#]*?\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*;')
+        ident = re.compile(r'\b' + re.escape(name) + r'\b')
+        pcx = re.compile(r'(\bextern\b[^;{}#]*?\b__pcx_' + re.escape(name) + r'_\d+\s*\([^;{}]*\)\s*__asm__\(")' + re.escape(name) + r'("\))')
+
+        def relabel(match):
+            counter[0] += 1
+            changed[0] = True
+            return f'{match.group(1)}{name}__pcsig_b{tag}{counter[0]}{match.group(2)}'
+
+        text = pcx.sub(relabel, text)
+        pos = 0
+        while True:
+            match = pattern.search(text, pos)
+            if not match:
+                break
+            depth = 0
+            end = len(text)
+            k = match.end()
+            while k < len(text):
+                c = text[k]
+                if c == '{':
+                    depth += 1
+                elif c == '}':
+                    depth -= 1
+                    if depth < 0:
+                        end = k
+                        break
+                k += 1
+            if end == len(text):
+                pos = match.end()
+                continue
+            counter[0] += 1
+            alias = f'{name}__pcb{counter[0]}'
+            decl = ident.sub(alias, match.group(0), count=1)
+            decl = decl[:-1].rstrip() + f' __asm__("{name}__pcsig_b{tag}{counter[0]}");'
+            body = ident.sub(alias, text[match.end():end])
+            text = text[:match.start()] + decl + body + text[end:]
+            changed[0] = True
+            pos = match.start() + len(decl)
+    if not changed[0]:
+        return None
+    out_dir = pathlib.Path.cwd() / 'web-alt'
+    out_dir.mkdir(exist_ok=True)
+    target = out_dir / f'bc_{tag}{source.suffix}'
+    if not text.startswith('#line 1 '):
+        text = f'#line 1 "{str(source.resolve())}"\n' + text
+    target.write_text(text, encoding='utf-8', errors='surrogateescape')
+    args = list(args)
+    args[source_index] = str(target)
+    args.insert(1, '-I' + str(source.resolve().parent))
+    return args
+
+
 def compile_with_fixes(args, source_index, lang_cpp):
     attempt = 0
     waived = []
+    bitcast_done = False
     args = args[:1] + ['-ferror-limit=0'] + args[1:]
     if source_index is not None:
         source_index += 1
@@ -178,6 +261,13 @@ def compile_with_fixes(args, source_index, lang_cpp):
             args.insert(1, '-fno-inline-functions')
             source_index += 1 if source_index is not None else 0
             continue
+        if result.returncode == 0 and source_index is not None and not bitcast_done:
+            bitcast_done = True
+            fixed = fix_bitcasts(args, source_index)
+            if fixed:
+                args = fixed
+                source_index += 1
+                continue
         if result.returncode == 0 or source_index is None or attempt >= 16:
             sys.stderr.write(result.stderr)
             sys.stdout.write(result.stdout)
