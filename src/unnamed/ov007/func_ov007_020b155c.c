@@ -16,7 +16,7 @@ void func_ov007_020b155c(void) {
       } else {
         RequestScreenFade(1, 0, func_ov007_020b1604);
       }
-      (*(void(**)(int))(*(char**)data_ov007_0210342c + 0x2c))(0x13);
+      (*(int(**)(int))(*(char**)data_ov007_0210342c + 0x2c))(0x13);
     }
   }
   func_ov007_020c1d8c(0);

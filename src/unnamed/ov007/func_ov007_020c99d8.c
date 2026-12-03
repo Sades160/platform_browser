@@ -1,7 +1,7 @@
 typedef enum { FALSE, TRUE } Bool;
 
 extern void func_ov007_020c9a2c(void *buf, int x);
-extern void func_ov007_020c3550(int a, int b, int c, int d);
+extern void *func_ov007_020c3550(int a, int b, int c, int d);
 
 int func_ov007_020c99d8(int x)
 {
@@ -25,5 +25,5 @@ int func_ov007_020c99d8(int x)
     } else {
         d = TRUE;
     }
-    func_ov007_020c3550((int)((char *)ip + 0xc), b, c, d);
+    return (int)func_ov007_020c3550((int)((char *)ip + 0xc), b, c, d);
 }

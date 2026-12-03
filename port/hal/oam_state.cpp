@@ -2,6 +2,19 @@
 // upload path shares with GX. The ROM labels point into fixed memory; the host
 // build gives them storage here and aliases decorated references onto it.
 #include <cstring>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#include <emscripten/heap.h>
+static bool pc_web_copy_ok(const void *src, void *dst, int len)
+{
+    const size_t heap = emscripten_get_heap_size();
+    const size_t a = reinterpret_cast<size_t>(src), b = reinterpret_cast<size_t>(dst), n = len > 0 ? static_cast<size_t>(len) : 0;
+    if (a < heap && b < heap && a + n <= heap && b + n <= heap) return true;
+    static int reported = 0;
+    if (reported++ < 4) emscripten_log(EM_LOG_ERROR | EM_LOG_C_STACK, "MultiCopy_Int out of range src=%p dst=%p len=%d", src, dst, len);
+    return false;
+}
+#endif
 
 extern "C" {
 // Original ARM9 BSS starts with both sprite buffers enabled.
@@ -13,6 +26,9 @@ int data_02099fd0 = -1;
 
 void MultiCopy_Int(const void *src, void *dst, int len)
 {
+#if defined(__EMSCRIPTEN__)
+    if (!pc_web_copy_ok(src, dst, len)) return;
+#endif
     // The ARM primitive loads/stores one word at a time, advancing forward.
     // Reset deliberately overlaps source/destination to repeat a blank entry.
     auto *out = static_cast<unsigned int *>(dst);

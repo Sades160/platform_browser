@@ -5,7 +5,7 @@ else()
     project(sm64ds-port C CXX ASM_MASM)
 endif()
 if(EMSCRIPTEN)
-    add_compile_options(-fno-strict-overflow)
+    add_compile_options(-fno-strict-overflow -fno-strict-return)
 endif()
 include(CTest)
 add_executable(smoke_approach_byte tests/smoke_approach_byte.cpp "${CMAKE_CURRENT_SOURCE_DIR}/../src/_Z15ApproachLinear2Riii.cpp")
@@ -1542,6 +1542,7 @@ if(EMSCRIPTEN)
     add_custom_command(TARGET sm64ds_pc PRE_LINK
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/weaken_duplicates.py" "${CMAKE_BINARY_DIR}"
         COMMAND ${CMAKE_COMMAND} -E env "EMCC=${CMAKE_C_COMPILER}" "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/fix_signatures.py" "${CMAKE_BINARY_DIR}" "${CMAKE_BINARY_DIR}/web-sigfix.o")
+    set_property(TARGET sm64ds_pc APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell/index.html")
     add_custom_command(TARGET sm64ds_pc POST_BUILD
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/web/tools/package_web.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/web/shell/index.html" "$<TARGET_FILE:sm64ds_pc>" "${CMAKE_BINARY_DIR}/dist" "${PORT_REPO_ROOT_ABS}")

@@ -2,7 +2,7 @@
 extern void *data_ov007_02103370[];
 extern u16 data_ov007_020d7584[];
 extern void *(*data_ov007_02103368)(u16);
-extern void *(*data_ov007_0210336c)(void *);
+extern void (*data_ov007_0210336c)(void *);
 extern int func_ov007_020c3df4(int a, void *b);
 extern void DecompressLZ16(void *src, void *dst);
 extern void _ZN4CP1514FlushDataCacheEjj(u32 a, u32 b);

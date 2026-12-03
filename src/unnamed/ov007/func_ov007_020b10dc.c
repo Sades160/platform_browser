@@ -13,7 +13,7 @@ void func_ov007_020b10dc(void) {
     char* g = *(char**)data_ov007_0210342c;
     int t = *(int*)(*(char**)(g + 8) + 0xc);
     if (t == 0) {
-        (*(void(**)(int))(g + 0x2c))(0x11);
+        (*(int(**)(int))(g + 0x2c))(0x11);
     }
     switch (*(int*)(*(char**)data_ov007_0210342c + 0xec)) {
     case 0:

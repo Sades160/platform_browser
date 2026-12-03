@@ -11,7 +11,7 @@ extern char data_ov007_0210342c[];
 void func_ov007_020af434(void) {
   char* p34;
   char* a;
-  (*(void(**)(int))(*(char**)data_ov007_0210342c + 0x2c))(0x12);
+  (*(int(**)(int))(*(char**)data_ov007_0210342c + 0x2c))(0x12);
   func_ov007_020b283c();
   func_ov007_020b76a0();
   func_ov007_020bcba8(3);

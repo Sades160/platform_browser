@@ -265,6 +265,7 @@ button:disabled { opacity: .5; cursor: default; }
     }
     FS.writeFile('/arm9.bin', arm9Image(info.arm9, info.arm9Ram));
     module.ENV.SM64DS_ASSET_ROOT = root;
+    module.ENV.SM64DS_PC_ORIGINAL_MENU = '1';
     new URLSearchParams(location.search).getAll('env').forEach(function (pair) { var at = pair.indexOf('='); if (at > 0) module.ENV[pair.slice(0, at)] = pair.slice(at + 1); });
     if (/[?&]trace=1/.test(location.search)) module.ENV.SM64DS_PC_TRACE = '1';
     FS.writeFile('/rom.nds', rom, { canOwn: true });

@@ -177,6 +177,9 @@ extern "C" PC_WEB_WEAK void _ZN3IRQ15ClearInterruptsEj(unsigned) {}
 // DMA to the FIFO is the display-list path (func_0205a290). ctrl bit 30 is
 // IRQ-on-complete (the final chunk); a GXFIFO-destined chunk without it relies
 // on the half-empty IRQ to pump the next chunk.
+#if defined(__EMSCRIPTEN__)
+extern "C" void pc_web_call_ptr1(void *fn, void *arg);
+#endif
 extern "C" void DMAStartTransfer(int ch, int src, int dst, int ctrl) {
     const unsigned control=static_cast<unsigned>(ctrl);
     if(!(control & 0x80000000u)) return;
@@ -204,7 +207,11 @@ extern "C" void DMAStartTransfer(int ch, int src, int dst, int ctrl) {
     if (static_cast<uintptr_t>(dst) == 0x04000400u) {
         if (ctrl & 0x40000000) {
             const unsigned h = data_020a60c4[ch & 7].handler;
+#if defined(__EMSCRIPTEN__)
+            if (h) pc_web_call_ptr1(reinterpret_cast<void *>(static_cast<uintptr_t>(h)), reinterpret_cast<void *>(static_cast<uintptr_t>(data_020a60c4[ch & 7].arg)));
+#else
             if (h) reinterpret_cast<void (*)(unsigned)>(h)(data_020a60c4[ch & 7].arg);
+#endif
         } else if (g_ie & 0x200000u) {
             if (g_gxfifo_handler) g_gxfifo_handler();
         }

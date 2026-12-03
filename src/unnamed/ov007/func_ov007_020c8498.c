@@ -9,6 +9,12 @@ extern void func_ov007_020c8bc8(void* p, int a);
 extern void func_ov007_020c8b34(void* p, int a);
 
 typedef void (*VFN)(void);
+#if defined(__EMSCRIPTEN__)
+extern void pc_web_call_ptr0(void *fn);
+#define PC_CALL0(f) pc_web_call_ptr0((void *)(f))
+#else
+#define PC_CALL0(f) (f)()
+#endif
 
 void func_ov007_020c8498(char* r5)
 {
@@ -47,7 +53,7 @@ void func_ov007_020c8498(char* r5)
 
             r6 = *(VFN*)(r5 + 0x24);
             if(r6 != 0){
-                r6();
+                PC_CALL0(r6);
             }
             if(r6 != *(VFN*)(r5 + 0x24)) goto next;
             if((u32)*(int*)(r5 + 0xc) <= 1) *(int*)(r5 + 0x24) = 0;
