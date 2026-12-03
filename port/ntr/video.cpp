@@ -1290,7 +1290,9 @@ bool video_present_frame() {
     }
     ppu_scanout(ENGINE_B, g_bottom, true, 0x0f);
     if (video_bottom_objects_visible()) ppu_scanout_obj(ENGINE_B, g_bottom);
-    web_present_screens(&g_top.px[0][0], &g_bottom.px[0][0], SCREEN_W, SCREEN_H);
+    const bool engine_a_on_top = g_star_select_active || (io_read(0x04000304, 2) & 0x8000) != 0;
+    if (engine_a_on_top) web_present_screens(&g_top.px[0][0], &g_bottom.px[0][0], SCREEN_W, SCREEN_H);
+    else web_present_screens(&g_bottom.px[0][0], &g_top.px[0][0], SCREEN_W, SCREEN_H);
     return true;
 #elif defined(_WIN32)
     if (!g_window || !g_open) return false;

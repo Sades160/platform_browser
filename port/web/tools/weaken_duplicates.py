@@ -241,6 +241,27 @@ def calls_in_source(text, name):
         body = re.sub(r'\(void\)\s*\w+\s*;', '', body)
         body = re.sub(r'//[^\n]*|/\*.*?\*/', '', body, flags=re.S)
         return '(' in body
+    return calls_mangled(text, name)
+
+
+def calls_mangled(text, name):
+    if not name.startswith('_Z'):
+        return False
+    for match in re.finditer(r'\b' + re.escape(name) + r'\s*\(', text):
+        line = text[text.rfind('\n', 0, match.start()) + 1:match.start()].strip()
+        if line == '' or line.endswith(('{', ';', 'return', '=', '(', ',')):
+            depth = 0
+            pos = match.end() - 1
+            while pos < len(text):
+                if text[pos] == '(':
+                    depth += 1
+                elif text[pos] == ')':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                pos += 1
+            if text[pos + 1:pos + 40].lstrip().startswith(';'):
+                return True
     return False
 
 
@@ -363,9 +384,10 @@ def main():
                 total += 1
         if size is None:
             stat = path.stat()
+            journal.append({'path': str(path), 'mtime': stat.st_mtime_ns, 'size': stat.st_size, 'positions': positions})
+            (build / 'web-weakened.json').write_text(json.dumps(journal))
             path.write_bytes(bytes(patched))
             os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-            journal.append({'path': str(path), 'mtime': stat.st_mtime_ns, 'size': stat.st_size, 'positions': positions})
         else:
             archives[path][start:start + size] = patched
             touched.add(path)
