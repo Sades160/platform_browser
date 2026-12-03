@@ -4703,7 +4703,38 @@ extern "C" void func_ov002_020f7d74(daDemo_c* self, unsigned char* p, int a2, in
         data_ov002_0211104c[22] = data_ov002_0210b8d0;
         data_ov002_0211104c[23] = data_ov002_0210b8c8;
     }
+#if defined(__EMSCRIPTEN__)
+    unsigned char *q = p + 7;
+    switch (p[6]) {
+    case 0: self->func_ov002_020f7bb8(q, (u16)a2); return;
+    case 1: self->func_ov002_020f79c0(q, a2); return;
+    case 2: self->func_ov002_020f7780(q, a2); return;
+    case 3: self->func_ov002_020f7538(q, a2); return;
+    case 4: self->func_ov002_020f7410(q, a2); return;
+    case 5: self->func_ov002_020f7384(q, a2); return;
+    case 6: self->func_ov002_020f72bc(); return;
+    case 7: self->func_ov002_020f71c4((int)(uintptr_t)q, a2); return;
+    case 8: self->func_ov002_020f7038((int)(uintptr_t)q, a2); return;
+    case 9: self->func_ov002_020f7020(); return;
+    case 10: self->func_ov002_020f6e48(q); return;
+    case 11: self->func_ov002_020f6c60(q, a2, a3); return;
+    case 12: self->func_ov002_020f6c34(q); return;
+    case 13: self->func_ov002_020f6c24(q); return;
+    case 14: self->func_ov002_020f6bc0(q); return;
+    case 15: self->func_ov002_020f6b4c(q); return;
+    case 16: self->func_ov002_020f6b28(q); return;
+    case 17: self->func_ov002_020f6ae4(q); return;
+    case 18: self->func_ov002_020f6ab8(q); return;
+    case 19: self->func_ov002_020f6a9c(); return;
+    case 20: self->func_ov002_020f6448(q); return;
+    case 21: self->func_ov002_020f63f8(q); return;
+    case 22: func_ov002_020f2630((char *)self); return;
+    case 23: self->func_ov002_020f26c4(q); return;
+    default: return;
+    }
+#else
     (self->*data_ov002_0211104c[p[6]])(p + 7, a2, a3);
+#endif
 }
 
 /* -------------------------------------------------------------------------- */

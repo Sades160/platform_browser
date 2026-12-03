@@ -1,6 +1,9 @@
 #include "web_host.h"
 #include <emscripten.h>
 #include <cstdio>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
 
 EM_ASYNC_JS(int, web_js_wait_tick, (int presented), {
     const host = Module.webHost || (Module.webHost = { next: 0, lag: 0, skipped: 0 });
@@ -78,4 +81,40 @@ extern "C" EMSCRIPTEN_KEEPALIVE void web_set_touch(int down, int x, int y)
     if (x > 255) x = 255;
     if (y > 191) y = 191;
     ntr::input_set_touch(down != 0, static_cast<uint16_t>(x), static_cast<uint16_t>(y));
+}
+
+
+extern "C" char **__environ;
+
+namespace {
+
+struct EnvSlot { const char *key; char *name; char *value; };
+EnvSlot g_env_cache[256];
+
+char *scan_environ(const char *name, size_t length) {
+    if (!__environ) return nullptr;
+    for (char **entry = __environ; *entry; ++entry)
+        if (!std::strncmp(*entry, name, length) && (*entry)[length] == '=') return *entry + length + 1;
+    return nullptr;
+}
+
+}
+
+extern "C" char *getenv(const char *name) {
+    if (!name) return nullptr;
+    const size_t length = std::strlen(name);
+    if (!length || std::memchr(name, '=', length)) return nullptr;
+    const uintptr_t hash = (reinterpret_cast<uintptr_t>(name) >> 2) * 2654435761u;
+    for (unsigned probe = 0; probe < 8; ++probe) {
+        EnvSlot &slot = g_env_cache[(hash + probe) & 255];
+        if (slot.key == name && !std::strcmp(slot.name, name)) return slot.value;
+        if (!slot.key) {
+            char *copy = static_cast<char *>(std::malloc(length + 1));
+            if (!copy) return scan_environ(name, length);
+            std::memcpy(copy, name, length + 1);
+            slot = {name, copy, scan_environ(name, length)};
+            return slot.value;
+        }
+    }
+    return scan_environ(name, length);
 }

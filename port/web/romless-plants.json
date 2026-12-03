@@ -1210,5 +1210,11 @@
   "offset": 2790,
   "hex": "0100",
   "source": "link_data.py:208"
+ },
+ {
+  "file": "arm9_dec.bin",
+  "offset": 466724,
+  "hex": "406e0000b4530000606e0000",
+  "source": "link_data.py:250"
  }
 ]

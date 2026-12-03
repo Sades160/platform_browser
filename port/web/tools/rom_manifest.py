@@ -91,7 +91,11 @@ def rebuild(build, root, targets, variant):
     for path in list((root / 'extracted').rglob('*.bin')) + [root / 'port/tools/romdata.py']:
         os.utime(path, (now, now))
     log = build / f'web-rom-map-{"base" if variant is None else variant}.log'
+    (build / 'pc-boot-sources.cmake').unlink(missing_ok=True)
     with log.open('w') as handle:
+        configured = subprocess.run(['cmake', '.'], cwd=build, env=env, stdout=handle, stderr=subprocess.STDOUT)
+        if configured.returncode:
+            sys.exit(f'configure failed for variant {variant}; see {log}')
         result = subprocess.run(['ninja', '-k', '0'] + targets, cwd=build, env=env, stdout=handle, stderr=subprocess.STDOUT)
     if result.returncode:
         sys.exit(f'build failed for variant {variant}; see {log}')
