@@ -69,12 +69,12 @@ void func_ov007_020b50e8(char *arg)
                 break;
             case 12:
                 if (*(u8 *)(gp + 9) == 0) {
-                    ((void (*)(int))*(int *)(data_ov007_0210342c + 0x2c))(4);
+                    ((int (*)(int))*(int *)(data_ov007_0210342c + 0x2c))(4);
                 }
                 break;
             case 13:
                 if (*(u8 *)(gp + 9) != 0) {
-                    ((void (*)(int))*(int *)(data_ov007_0210342c + 0x2c))(5);
+                    ((int (*)(int))*(int *)(data_ov007_0210342c + 0x2c))(5);
                 }
                 break;
             default:
