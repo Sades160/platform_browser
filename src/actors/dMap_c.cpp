@@ -915,6 +915,7 @@ int func_0202a980(void);
 int LoadFile(int handle);
 void DecompressLZ16(int src, void* dst);
 void Deallocate(void* ptr);
+int GetOwnerLanguage(void);
 int func_0202a96c(void);
 void _ZN3GXS18BeginLoadBGExtPlttEv(void);
 void _ZN3GXS13LoadBGExtPlttEPKvjj(const void* p, u32 a, u32 b);
@@ -934,12 +935,22 @@ static void pc_map_load_icons()
     if (pc_map_icons_loaded || (data_0209d454 & 3) != 0)
         return;
     pc_map_icons_loaded = true;
-    int icons = LoadFile(0x229);
-    DecompressLZ16(icons, (char*)0x6600000 + 0x2000);
-    Deallocate((void*)icons);
-    int palette = LoadFile(0x22A);
-    _ZN3GXS11LoadOBJPlttEPKvjj((void*)palette, 0x120, 0xE0);
-    Deallocate((void*)palette);
+    int lang = GetOwnerLanguage();
+    int bank = (lang >= 2 && lang <= 5) ? (lang - 2 + 1) * 0x400 : 0;
+    int vs = (data_0209f2d8 == 1);
+    int sheet = vs ? 0xA003 + bank : (lang == 5 ? 0x270 : lang == 4 ? 0x26E : lang == 3 ? 0x26C : lang == 2 ? 0x26A : 0x269);
+    int f = LoadFile(sheet);
+    DecompressLZ16(f, (char*)0x6600000);
+    Deallocate((void*)f);
+    f = LoadFile(vs ? 0x8000 : 0x229);
+    DecompressLZ16(f, (char*)0x6600000 + 0x2000);
+    Deallocate((void*)f);
+    f = LoadFile(vs ? 0x8002 : 0xA00A + bank);
+    _ZN3GXS11LoadOBJPlttEPKvjj((void*)f, 0, 0x120);
+    Deallocate((void*)f);
+    f = LoadFile(vs ? 0x8001 : 0x22A);
+    _ZN3GXS11LoadOBJPlttEPKvjj((void*)f, 0x120, 0xE0);
+    Deallocate((void*)f);
 }
 #endif
 
