@@ -76,9 +76,17 @@ bool pc_minimap_hud_art_prepare() {
     };
     // overlay1_image exposes these named data symbols as DS-address pointer
     // variables. Resolve their values against the immutable overlay copy.
-    if(!decode(art.star,common.at(unsigned(reinterpret_cast<uintptr_t>(_ZN3OAM10POWER_STARE))),8,palette.data()) ||
-       !decode(art.coin,common.at(unsigned(reinterpret_cast<uintptr_t>(_ZN3OAM4COINE))),8,palette.data()))return failed(__LINE__);
+#if defined(__EMSCRIPTEN__)
+    const auto *star_oam=reinterpret_cast<const uint8_t *>(&_ZN3OAM10POWER_STARE);
+    const auto *coin_oam=reinterpret_cast<const uint8_t *>(&_ZN3OAM4COINE);
+    const auto *life_table=reinterpret_cast<const uint8_t *>(&_ZN3OAM10LIFE_ICONSE);
+#else
+    const auto *star_oam=common.at(unsigned(reinterpret_cast<uintptr_t>(_ZN3OAM10POWER_STARE)));
+    const auto *coin_oam=common.at(unsigned(reinterpret_cast<uintptr_t>(_ZN3OAM4COINE)));
     const auto *life_table=common.at(unsigned(reinterpret_cast<uintptr_t>(_ZN3OAM10LIFE_ICONSE)));
+#endif
+    if(!decode(art.star,star_oam,8,palette.data()) ||
+       !decode(art.coin,coin_oam,8,palette.data()))return failed(__LINE__);
     if(!life_table)return failed(__LINE__);
     for(unsigned character=0;character<4;++character) {
         unsigned address;std::memcpy(&address,life_table+character*4,4);
