@@ -477,7 +477,11 @@ int daPopoi_c::func_ov077_021269a8() {
        C linkage and the short call-site typing, which is byte-load-bearing. */
     short tgt = mTargetAngleY;
     ApproachLinear(mPrevAngleY, tgt, 0x500);
+#if defined(__EMSCRIPTEN__)
+    int diff = AngleDiff((short)mPrevAngleY, (short)mTargetAngleY);
+#else
     int diff = ((int (*)(short, short))AngleDiff)(mPrevAngleY, mTargetAngleY);
+#endif
     if (diff < 0x100) {
         mCooldown = 0x1e;
         func_ov077_02126d5c((daPopoi_StateRecord *)&data_ov077_02127ce8);   /* Wander */

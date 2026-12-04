@@ -196,6 +196,59 @@ def in_function_block(text, position):
     return False
 
 
+def label(decl, symbol):
+    if '__asm__(' in decl:
+        return re.sub(r'__asm__\("[^"]*"\)', f'__asm__("{symbol}")', decl, count=1)
+    return decl[:-1].rstrip() + f' __asm__("{symbol}");'
+
+
+def enclosing_namespace(text, position):
+    depth = 0
+    k = position - 1
+    while k >= 0:
+        c = text[k]
+        if c == '}':
+            depth += 1
+        elif c == '{':
+            if depth == 0:
+                head = text[max(0, k - 200):k].rstrip()
+                found = re.search(r'\bnamespace\s+(\w+)$', head)
+                if found:
+                    return found.group(1), k
+                if not re.search(r'extern\s*"C(\+\+)?"$', head):
+                    return None
+            else:
+                depth -= 1
+        k -= 1
+    return None
+
+
+def rename_namespaced(text, start, end, name, alias, space):
+    qualified = re.compile(r'\b' + re.escape(space) + r'::' + re.escape(name) + r'\b')
+    text = text[:end] + qualified.sub(f'{space}::{alias}', text[end:])
+    using = re.compile(r'\busing\s+' + re.escape(space) + r'::' + re.escape(alias) + r'\s*;')
+    bare = re.compile(r'(?<![:\w])' + re.escape(name) + r'\b')
+    pos = end
+    while True:
+        hit = using.search(text, pos)
+        if not hit:
+            break
+        depth = 0
+        k = hit.end()
+        while k < len(text):
+            if text[k] == '{':
+                depth += 1
+            elif text[k] == '}':
+                depth -= 1
+                if depth < 0:
+                    break
+            k += 1
+        segment = bare.sub(alias, text[hit.end():k])
+        text = text[:hit.end()] + segment + text[k:]
+        pos = hit.end() + len(segment)
+    return text
+
+
 def fix_bitcasts(args, source_index):
     obj = None
     for index, arg in enumerate(args):
@@ -214,7 +267,7 @@ def fix_bitcasts(args, source_index):
     changed = [False]
     for name in names:
         pattern = re.compile(r'(?:\bextern\b[^;{}#]*?|(?<=\n)[ \t]*(?!return\b)[A-Za-z_][\w \t\*&:]*?)\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*;')
-        defined = re.search(r'\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*(?:const\s*)?\{', text) is not None
+        defined = re.search(r'(?m)^[ \t]*(?!(?:if|else|while|for|return|switch|do)\b)(?:extern\s+"C"\s+)?[A-Za-z_][\w \t\*&:<>]*?[\s\*&]' + re.escape(name) + r'\s*\([^;{}]*\)\s*(?:const\s*)?\{', text) is not None
         ident = re.compile(r'\b' + re.escape(name) + r'\b')
         pcx = re.compile(r'(\bextern\b[^;{}#]*?\b__pcx_' + re.escape(name) + r'_\d+\s*\([^;{}]*\)\s*__asm__\(")' + re.escape(name) + r'("\))')
 
@@ -242,6 +295,29 @@ def fix_bitcasts(args, source_index):
                         end = k
                         break
                 k += 1
+            space = enclosing_namespace(text, match.start())
+            if space:
+                space, opening = space
+                depth = 0
+                close = opening
+                while close < len(text):
+                    if text[close] == '{':
+                        depth += 1
+                    elif text[close] == '}':
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    close += 1
+                counter[0] += 1
+                alias = f'{name}__pcb{counter[0]}'
+                decl = ident.sub(alias, match.group(0), count=1)
+                decl = label(decl, f'{name}__pcsig_b{tag}{counter[0]}')
+                inner = re.sub(r'(?<![:\w])' + re.escape(name) + r'\b', alias, text[match.end():close])
+                text = text[:match.start()] + decl + inner + text[close:]
+                text = rename_namespaced(text, match.start(), match.start() + len(decl), name, alias, space)
+                changed[0] = True
+                pos = match.start() + len(decl)
+                continue
             if not in_function_block(text, match.start()):
                 if defined:
                     pos = match.end()
@@ -253,10 +329,29 @@ def fix_bitcasts(args, source_index):
             counter[0] += 1
             alias = f'{name}__pcb{counter[0]}'
             decl = ident.sub(alias, match.group(0), count=1)
-            decl = decl[:-1].rstrip() + f' __asm__("{name}__pcsig_b{tag}{counter[0]}");'
+            decl = label(decl, f'{name}__pcsig_b{tag}{counter[0]}')
             body = ident.sub(alias, text[match.end():end])
-            body = re.sub(r'(\bextern\b[^;{}#=]*?\b' + re.escape(alias) + r'\s*\([^;{}]*\))\s*;', lambda m: m.group(1) + f' __asm__("{name}__pcsig_b{tag}{counter[0]}");', body)
             text = text[:match.start()] + decl + body + text[end:]
+            def shape(at, decl_text):
+                where = enclosing_namespace(text, at)
+                return where[0] if where else None
+            first = shape(match.start(), decl)
+            shapes = {first: f'{name}__pcsig_b{tag}{counter[0]}'}
+            redecl = re.compile(r'\bextern\b[^;{}#=]*?\b' + re.escape(alias) + r'\s*\([^;{}]*\)\s*;')
+            scan = match.start() + len(decl)
+            while True:
+                hit = redecl.search(text, scan, match.start() + len(decl) + len(body))
+                if not hit:
+                    break
+                key = shape(hit.start(), hit.group(0))
+                if key not in shapes:
+                    counter[0] += 1
+                    shapes[key] = f'{name}__pcsig_b{tag}{counter[0]}'
+                symbol = shapes[key]
+                fixed_decl = label(hit.group(0), symbol)
+                text = text[:hit.start()] + fixed_decl + text[hit.end():]
+                body = body[:0] + text[match.start() + len(decl):match.start() + len(decl) + len(body) + len(fixed_decl) - len(hit.group(0))]
+                scan = hit.start() + len(fixed_decl)
             changed[0] = True
             pos = match.start() + len(decl)
     if not changed[0]:

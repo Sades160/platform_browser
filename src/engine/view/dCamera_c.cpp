@@ -846,6 +846,9 @@ void dCamera_c::GoBehindPlayer(unsigned int j)
 
     slot4 = mState_13c;
     slotc = 0;
+#if defined(__EMSCRIPTEN__)
+    slot8 = 0;
+#endif
     func_0200c66c((void *)((int)this), (void *)(mTargetPlayer + 0x5c), &slot8, &slot4, &slotc);
     if (slot4 == (int)&data_020873dc)
         return;

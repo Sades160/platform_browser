@@ -5,7 +5,7 @@ else()
     project(sm64ds-port C CXX ASM_MASM)
 endif()
 if(EMSCRIPTEN)
-    add_compile_options(-fno-strict-overflow -fno-strict-return)
+    add_compile_options(-fno-strict-overflow -fno-strict-return -ftrivial-auto-var-init=zero)
 endif()
 include(CTest)
 add_executable(smoke_approach_byte tests/smoke_approach_byte.cpp "${CMAKE_CURRENT_SOURCE_DIR}/../src/_Z15ApproachLinear2Riii.cpp")
@@ -1534,7 +1534,7 @@ if(EMSCRIPTEN)
     add_dependencies(sm64ds_pc ntr)
     target_include_directories(sm64ds_pc PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ntr/include")
     target_link_options(sm64ds_pc PRIVATE "${CMAKE_BINARY_DIR}/web-sigfix.o")
-    target_link_options(sm64ds_pc PRIVATE -sJSPI -sGLOBAL_BASE=119537664 -sINITIAL_MEMORY=201326592
+    target_link_options(sm64ds_pc PRIVATE -sJSPI --emit-symbol-map -sGLOBAL_BASE=119537664 -sINITIAL_MEMORY=201326592
         -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=2097152 -sEXIT_RUNTIME=0 -sINVOKE_RUN=0 -sMODULARIZE=1
         -sEXPORT_NAME=SM64DS -sFORCE_FILESYSTEM=1
         -sENVIRONMENT=web -sMAX_WEBGL_VERSION=2 -lGL --js-library "${CMAKE_CURRENT_SOURCE_DIR}/web/platform/web_library.js" -sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,HEAPU8,HEAP16,HEAPU16 -Wl,--error-limit=0 "-Wl,-Map=${CMAKE_BINARY_DIR}/sm64ds_pc.map" -Wl,--no-demangle -sERROR_ON_UNDEFINED_SYMBOLS=0 -sWARN_ON_UNDEFINED_SYMBOLS=1 -sSINGLE_FILE=1)

@@ -244,7 +244,7 @@ def transform(text):
         text = '#include "ntr/video.h"\n' + text
     if 'extern "C" dScMiniGm_c *dScMiniGm_c_classInit()' in text and "ntr::video_set_minigame_active(" not in text:
         anchors=(("    return new dScMiniGm_c();", "    auto *scene = new dScMiniGm_c();\n    if(scene) ntr::video_set_minigame_active(true);\n    return scene;"),
-                 ("s32 dScMiniGm_c::CleanupResources()\n{", "s32 dScMiniGm_c::CleanupResources()\n{\n    ntr::video_set_minigame_active(false);"))
+                 ("s32 dScMiniGm_c::CleanupResources()\n{", "s32 dScMiniGm_c::CleanupResources()\n{\n    { extern void *data_ov004_020beb68; if(!data_ov004_020beb68) ntr::video_set_minigame_active(false); }"))
         for anchor,replacement in anchors:
             if text.count(anchor)!=1: raise ValueError("Rec Room lifecycle changed: " + anchor)
             text=text.replace(anchor,replacement)
