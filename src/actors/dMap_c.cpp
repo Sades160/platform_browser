@@ -402,6 +402,11 @@ void dMap_c::OnPendingDestroy()
 
 #pragma opt_strength_reduction off
 // @symbol _ZN6dMap_c6RenderEv
+#ifdef SM64DS_PLATFORM_PC
+static bool pc_map_icons_loaded = false;
+static void pc_map_load_icons();
+#endif
+
 int dMap_c::Render()
 {
     u8 flag20c = data_0209f20c;
@@ -412,6 +417,9 @@ int dMap_c::Render()
     u8 idx = data_0209f250;
 
     if ((u8)(flag294 | (flag2c4 | flag20c)) == 0 || !(data_0209caa0[2] & 0x80) || (flag20c != 0 && (u32)data_0209f2d4 < 3)) {
+#ifdef SM64DS_PLATFORM_PC
+        pc_map_load_icons();
+#endif
         Player *player = data_0209f394[idx];
         int vs = (data_0209f2d8 == 1);
         if (vs != 0) {
@@ -920,6 +928,21 @@ extern u16* data_0209f334;
 extern s32 data_0209fc48;
 }
 
+#ifdef SM64DS_PLATFORM_PC
+static void pc_map_load_icons()
+{
+    if (pc_map_icons_loaded || (data_0209d454 & 3) != 0)
+        return;
+    pc_map_icons_loaded = true;
+    int icons = LoadFile(0x229);
+    DecompressLZ16(icons, (char*)0x6600000 + 0x2000);
+    Deallocate((void*)icons);
+    int palette = LoadFile(0x22A);
+    _ZN3GXS11LoadOBJPlttEPKvjj((void*)palette, 0x120, 0xE0);
+    Deallocate((void*)palette);
+}
+#endif
+
 #pragma opt_strength_reduction off
 // @symbol _ZN6dMap_c13InitResourcesEv
 int dMap_c::InitResources()
@@ -932,18 +955,7 @@ int dMap_c::InitResources()
     s32 i;
 
 #ifdef SM64DS_PLATFORM_PC
-    /* The native build registers MAP as its own actor, but does not create
-       the retail METER actor that normally uploads shared OBJ assets. Load
-       only the sub-engine icon graphics and palette needed by this minimap. */
-    {
-        int icons = LoadFile(0x229);
-        DecompressLZ16(icons, (char*)0x6600000 + 0x2000);
-        Deallocate((void*)icons);
-
-        int palette = LoadFile(0x22A);
-        _ZN3GXS11LoadOBJPlttEPKvjj((void*)palette, 0x120, 0xE0);
-        Deallocate((void*)palette);
-    }
+    pc_map_icons_loaded = false;
 #endif
 
     *(volatile u16*)0x400100e = (*(volatile u16*)0x400100e & ~3) | 2;

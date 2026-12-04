@@ -104,13 +104,13 @@ struct PcNativeArrowSign final : dBgActor_c {
     unsigned char pad378[4],variant,pad37d[3];
     daObjYajirusi_c *view(){return reinterpret_cast<daObjYajirusi_c *>(this);}
     ~PcNativeArrowSign() override {pc_arrow_observe("destroy",view());}
-    int InitResources() override {int result=view()->InitResources();pc_arrow_observe("ready",view());return result;}
-    int CleanupResources() override {return view()->CleanupResources();}
-    int Behavior() override {return view()->Behavior();}
-    int Render() override {return view()->Render();}
-    int OnAttacked1(dActor_c &other) override {return view()->OnAttacked1(other);}
-    void OnHitByMegaChar(Player &player) override {view()->OnHitByMegaChar(player);}
-    void Kill() override {view()->Kill();}
+    int InitResources() override {int result=view()->daObjYajirusi_c::InitResources();pc_arrow_observe("ready",view());return result;}
+    int CleanupResources() override {return view()->daObjYajirusi_c::CleanupResources();}
+    int Behavior() override {return view()->daObjYajirusi_c::Behavior();}
+    int Render() override {return view()->daObjYajirusi_c::Render();}
+    int OnAttacked1(dActor_c &other) override {return view()->daObjYajirusi_c::OnAttacked1(other);}
+    void OnHitByMegaChar(Player &player) override {view()->daObjYajirusi_c::OnHitByMegaChar(player);}
+    void Kill() override {view()->daObjYajirusi_c::Kill();}
 };
 static_assert(sizeof(PcNativeArrowSign)==0x380,"native arrow allocation");
 static_assert(offsetof(PcNativeArrowSign,shadow)==0x320,"native arrow shadow");
