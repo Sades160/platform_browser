@@ -284,4 +284,15 @@ extern "C" void pc_extra_actor_profiles_init(void)
     if (!data_020a4bb8_storage[321]) data_020a4bb8_storage[321] = &pc_extra_profile_321;
     if (!data_020a4bb8_storage[322]) data_020a4bb8_storage[322] = &pc_extra_profile_322;
     if (!data_020a4bb8_storage[323]) data_020a4bb8_storage[323] = &pc_extra_profile_323;
+    if (!data_020a4bb8_storage[45]) data_020a4bb8_storage[45] = &pc_extra_profile_45;
+    if (!data_020a4bb8_storage[53]) data_020a4bb8_storage[53] = &pc_extra_profile_53;
+    if (!data_020a4bb8_storage[54]) data_020a4bb8_storage[54] = &pc_extra_profile_54;
+    if (!data_020a4bb8_storage[43]) data_020a4bb8_storage[43] = &pc_extra_profile_43;
+    if (!data_020a4bb8_storage[47]) data_020a4bb8_storage[47] = &pc_extra_profile_47;
+    if (!data_020a4bb8_storage[48]) data_020a4bb8_storage[48] = &pc_extra_profile_48;
+    if (!data_020a4bb8_storage[222]) data_020a4bb8_storage[222] = &pc_extra_profile_222;
+    if (!data_020a4bb8_storage[250]) data_020a4bb8_storage[250] = &pc_extra_profile_250;
+    if (!data_020a4bb8_storage[251]) data_020a4bb8_storage[251] = &pc_extra_profile_251;
+    if (!data_020a4bb8_storage[252]) data_020a4bb8_storage[252] = &pc_extra_profile_252;
+    if (!data_020a4bb8_storage[253]) data_020a4bb8_storage[253] = &pc_extra_profile_253;
 }

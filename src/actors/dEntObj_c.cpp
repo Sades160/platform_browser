@@ -239,38 +239,36 @@ void UnknownVsPlayer::func_ov075_021140e4(){
 /* dExtFrameCtrl_c state 3: once the current animation finishes, switch to the
  * one in data_ov075_0211d3ec and drop to state 0. */
 // @symbol _ZN15UnknownVsPlayer19func_ov075_021141b8Ev
-int UnknownVsPlayer::func_ov075_021141b8(){
+void UnknownVsPlayer::func_ov075_021141b8(){
     int finished = mModel.Finished();
-    if (!finished) return finished;
+    if (!finished) return;
     _ZN14BlendModelAnim7SetAnimER8BCA_Fileii5Fix12IiEt(
         &mModel, (void *)data_ov075_0211d3ec.ptr, 4, 0, 0x1000, 0);
     mAnimState = 0;
-    return 0;
 }
 
 /* dExtFrameCtrl_c state 2: once the current one-shot finishes, start the next one
  * and hand over to state 3. */
 // @symbol _ZN15UnknownVsPlayer19func_ov075_02114218Ev
-int UnknownVsPlayer::func_ov075_02114218(){
+void UnknownVsPlayer::func_ov075_02114218(){
     int finished = mModel.Finished();
-    if (!finished) return finished;
+    if (!finished) return;
     _ZN14BlendModelAnim7SetAnimER8BCA_Fileii5Fix12IiEt(
         &mModel, (void *)data_ov075_0211d3a4.ptr, 4, 0x40000000, 0x1000, 0);
     mAnimState = 3;
-    return 3;
 }
 
 /* dExtFrameCtrl_c state 1: step sounds on frames 4 and 0x22 while walking. */
 // @symbol _ZN15UnknownVsPlayer19func_ov075_0211427cEv
-int UnknownVsPlayer::func_ov075_0211427c(){
+void UnknownVsPlayer::func_ov075_0211427c(){
     int screenPos[2];
     if (mModel.WillHitFrame(4) == 0) {
         int hit = mModel.WillHitFrame(0x22);
-        if (hit == 0) return hit;
+        if (hit == 0) return;
     }
     _ZN8dClipper13Func_02015560ER9Matrix4x3R7Vector35Fix12IiES3_(
         &data_0209f43c, data_0209b3ec, &mPosition, 0, screenPos);
-    return func_0201251c(0, 0x20, screenPos, mSpeed);
+    func_0201251c(0, 0x20, screenPos, mSpeed);
 }
 
 // @symbol _ZN15UnknownVsPlayer19func_ov075_021142fcEv
@@ -1140,9 +1138,9 @@ extern "C" UnknownVsPlayerStateRow data_ov075_0211d56c[10] = {
 };
 extern "C" UnknownVsPlayerStateRow data_ov075_0211d53c[6] = {
     {&UnknownVsPlayer::func_ov075_021142fc},
-    {(UnknownVsPlayerState)&UnknownVsPlayer::func_ov075_0211427c},
-    {(UnknownVsPlayerState)&UnknownVsPlayer::func_ov075_02114218},
-    {(UnknownVsPlayerState)&UnknownVsPlayer::func_ov075_021141b8},
+    {&UnknownVsPlayer::func_ov075_0211427c},
+    {&UnknownVsPlayer::func_ov075_02114218},
+    {&UnknownVsPlayer::func_ov075_021141b8},
     {&UnknownVsPlayer::func_ov075_021140e4},
     {&UnknownVsPlayer::func_ov075_02114010},
 };

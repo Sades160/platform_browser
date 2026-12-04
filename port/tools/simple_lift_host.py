@@ -227,8 +227,6 @@ def transform_fortress_tower_step(root, text):
     (void)ready;
 ''', 1)
     text = text.replace('&data_ov015_02113594);', 'surface);')
-    text = text.replace('    mJustSteppedOn = 1;\n    mMove = 1;\n}',
-                        '    mJustSteppedOn = 1;\n    mMove = 1;\n    return 0;\n}')
     return '#include "hal/level_overlay.h"\n' + observe(
         text, 'daObjBk_Lift_c', 'kind,timer,move,heading',
         ['int(param1 & 0xff)', 'int(mMoveTimer)', 'int(mMove)', 'int(mPrevAngleY)'])

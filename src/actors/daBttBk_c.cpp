@@ -86,7 +86,7 @@ struct Mtx43 { int a[12]; };
 typedef char Mtx43_size_must_be_0x30[sizeof(Mtx43) == 0x30 ? 1 : -1];
 
 /* State-table rows are 8-byte mwcc pointer-to-member pairs. */
-typedef void (daBttBk_c::*PMF)();
+typedef int (daBttBk_c::*PMF)();
 
 extern "C" {
 void *func_02010304(void *a, void *b);

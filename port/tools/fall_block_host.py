@@ -161,3 +161,37 @@ static_assert(offsetof(daObjFallBlock_c,mPrevInGroup)==0x344,"native falling-blo
 '''
     return ('#include <cstddef>\n#include <cstdint>\n#include <cstdio>\n#include <cstdlib>\n'
             '#include "ntr/rt.h"\n#include "hal/actor_render_probe.h"\n' + text)
+
+
+def transform_fortress(root, text):
+    raw = (root / 'extracted/overlays/overlay_0015.bin').read_bytes()
+    base = 0x021111a0
+    assert struct.unpack_from('<3I', raw, 0x02114880-base) == (0x02114adc, 0x02114ad4, 0x021136b4)
+    text = lazy_handles(text, ('FallBlockModelFilePtr', 'FallBlockClsnFileHandle'))
+    declaration = 'extern ResourceDescriptor data_ov015_02114880;\n'
+    assert text.count(declaration) == 1
+    text = text.replace(declaration, '', 1)
+    anchor = '// @symbol daObjBk_Fall_Block_c_classInit'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor, '''extern FallBlockModelFilePtr data_ov015_02114adc;
+extern FallBlockClsnFileHandle data_ov015_02114ad4;
+static ResourceDescriptor data_ov015_02114880{&data_ov015_02114adc, &data_ov015_02114ad4, nullptr};
+static bool pc_fortress_fall_init()
+{
+    auto *surface = pc_level_overlay_address(7, 0x021136b4);
+    if (!surface) return false;
+    static const bool ready = [] {
+        data_ov015_02114adc.Construct(1423);
+        data_ov015_02114ad4.Construct(1424);
+        return true;
+    }();
+    (void)ready;
+    data_ov015_02114880.clps = static_cast<CLPS_Block *>(surface);
+    return true;
+}
+
+''' + anchor, 1)
+    anchor = '    return daObjFallBlock_c_InitResources(this, &data_ov015_02114880);'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor, '    if (!pc_fortress_fall_init()) return 0;\n' + anchor, 1)
+    return '#include "hal/level_overlay.h"\n' + text
