@@ -111,6 +111,7 @@ extern "C" signed char data_0209f2f8;
 // Native model-cache storage belongs to the HAL, not a shared game header.
 extern "C" int data_0209cef8[1];
 extern "C" void *data_0209f394[];
+extern "C" unsigned char data_ov002_0211117c;
 extern "C" unsigned char data_0209caa0[];
 extern "C" unsigned char data_0209d4c8[];
 extern "C" unsigned char data_ov002_02111184[];
@@ -14810,6 +14811,8 @@ static bool trace_script_progress(uint64_t)
     // Presentations can repeat a simulation tick, even at a 60 Hz target.
     // Advance input-only replay state once per game tick, so a repeated
     // presentation cannot skip the neutral input at a waypoint boundary.
+    if(auto *meter_player=static_cast<Player *>(data_0209f394[0]); meter_player && meter_player->aliveState==1)
+        data_ov002_0211117c=static_cast<unsigned char>(meter_player->GetHealth());
     pc_trace_warp_player(static_cast<Player *>(data_0209f394[0]));
     trace_star_completion();
     pc_trace_warp_ground(static_cast<Player *>(data_0209f394[0]));

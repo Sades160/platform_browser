@@ -157,7 +157,7 @@ static bool pc_camera_gameplay(const dCamera_c *camera)
 {
     const auto *player=reinterpret_cast<const unsigned char *>(camera->mTargetPlayer);
     return player && *reinterpret_cast<const u16 *>(player+0xc)==0xbf &&
-        !player[0x6f6] && !player[0x709] &&
+        !player[0x6f6] && !player[0x709] && !(*reinterpret_cast<const u16 *>(player+0x6ce)&4) &&
         !data_0209fc48 && !data_0209f294 && !data_0209f20c && !data_0209f2c4 &&
         camera->mState!=reinterpret_cast<const dCamera_c::State *>(&data_0209b098);
 }
@@ -198,7 +198,7 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
     auto *player = reinterpret_cast<unsigned char *>(camera->mTargetPlayer);
     const bool is_player = player && *reinterpret_cast<const u16 *>(player+0xc) == 0xbf;
     const bool allowed = is_player &&
-        !player[0x6f6] && !player[0x709] &&
+        !player[0x6f6] && !player[0x709] && !(*reinterpret_cast<const u16 *>(player+0x6ce)&4) &&
         !data_0209fc48 && !data_0209f294 && !data_0209f20c && !data_0209f2c4;
     int chomp[3];
     if(is_player && (player[0x6f6] || player[0x709]) &&
