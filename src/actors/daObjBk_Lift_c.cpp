@@ -99,7 +99,7 @@ void func_02039394(void *collider, int v);
 void func_020393a4(void *collider, int v);
 void func_020393c4(dBgW *collider, void *callback);
 void func_020393d4(dBgW *collider, void *callback);
-int  func_ov015_021128f8(void *collider, daObjBk_Lift_c *lift, void *unused);
+void func_ov015_021128f8(void *collider, daObjBk_Lift_c *lift, void *unused);
 
 int  _ZN10dBgActor_c13IsClsnInRangeE5Fix12IiES1_(void *self, int a, int b);
 unsigned _ZN5Sound8PlayLongEjjjRK7Vector3s(unsigned handle, unsigned a,
@@ -131,9 +131,9 @@ extern "C" daObjBk_Lift_c *daObjBk_Lift_c_classInit()
    ROM's pooled absolute tail-call. */
 extern "C" {
 #pragma long_calls on
-int func_ov015_021128f8(void *collider, daObjBk_Lift_c *lift, void *unused)
+void func_ov015_021128f8(void *collider, daObjBk_Lift_c *lift, void *unused)
 {
-    return lift->func_ov015_021128e8(unused);
+    lift->func_ov015_021128e8(unused);
 }
 #pragma long_calls off
 }
@@ -142,7 +142,7 @@ int func_ov015_021128f8(void *collider, daObjBk_Lift_c *lift, void *unused)
 /* Marks the lift as stood on, which is what restarts a kind-2 ride in
    Behavior. Second parameter is the veneer's extra forwarded register -- a
    1-arg callee drops `mov r1, r2`. */
-int daObjBk_Lift_c::func_ov015_021128e8(void *unused)
+void daObjBk_Lift_c::func_ov015_021128e8(void *unused)
 {
     mJustSteppedOn = 1;
     mMove = 1;

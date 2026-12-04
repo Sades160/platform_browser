@@ -131,7 +131,7 @@ extern char data_ov073_021231c0[];
 extern char data_ov073_021231c4[];
 extern daObjEwbIce_State data_ov073_021234a0;
 int func_ov073_021223a4(daObjEwbIce_c *ice, daObjEwbIce_State *state);
-int func_ov073_021227d0(void *a, void *b, void *c);
+void func_ov073_021227d0(void *a, void *b, void *c);
 void Matrix4x3_FromRotationXYZExt(Matrix4x3 *mat, int x, int y, int z);
 }
 

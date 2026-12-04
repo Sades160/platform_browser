@@ -87,7 +87,7 @@ void _ZN10dBgW_KcMbg7SetFileEP8KCL_FileRK9Matrix4x35Fix12IiEsR10CLPS_Block(
     void *self, void *kcl, const Matrix4x3 *mat, int scale, short angle, void *clps);
 void func_020393c4(int *p, int v);
 int daObjFallBlock_c_RequestShake(daObjFallBlock_c *block, void *unused);
-int daObjFallBlock_c_OnStoodOn(void *collider, daObjFallBlock_c *block, void *unused);
+void daObjFallBlock_c_OnStoodOn(void *collider, daObjFallBlock_c *block, void *unused);
 int daObjFallBlock_c_InitResources(daObjFallBlock_c *self, ResourceDescriptor *fp);
 extern s16 data_02082214[]; /* sine table */
 extern signed char data_0209f2f8; /* current level id */
@@ -533,9 +533,9 @@ int daObjFallBlock_c_RequestShake(daObjFallBlock_c *block, void *unused)
    RequestShake. long_calls is the ROM's pooled absolute tail-call. */
 extern "C" {
 #pragma long_calls on
-int daObjFallBlock_c_OnStoodOn(void *collider, daObjFallBlock_c *block, void *unused)
+void daObjFallBlock_c_OnStoodOn(void *collider, daObjFallBlock_c *block, void *unused)
 {
-    return daObjFallBlock_c_RequestShake(block, unused);
+    daObjFallBlock_c_RequestShake(block, unused);
 }
 #pragma long_calls off
 }

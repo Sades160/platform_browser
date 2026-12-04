@@ -47,7 +47,7 @@ struct daObjBk_Lift_c : dBgActor_c {
     int Render();
     /* Not vtable slots. The address is the name; the lift is this. */
     void func_ov015_021123c8();
-    int func_ov015_021128e8(void *unused);
+    void func_ov015_021128e8(void *unused);
     virtual void OnHitByMegaChar(Player &player);   /* slot 27 */
     /* dBgActor_c's own slot, overridden here: _ZTV14daObjBk_Lift_c+0x7c relocates to
        0x0211233c while _ZTV10dBgActor_c+0x7c relocates to _ZN10dBgActor_c4KillEv. An

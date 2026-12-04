@@ -120,8 +120,8 @@ extern u16 DecIfAbove0_Short(void *);
 int func_ov065_021180d4(char* self);
 void func_ov065_02118c4c(char* c);
 int func_ov065_02119210(unsigned char* c);
-int func_ov065_021195bc(void *a, void *b, void *c);
-int func_ov065_021195d0(void *a, void *b, void *c);
+void func_ov065_021195bc(void *a, void *b, void *c);
+void func_ov065_021195d0(void *a, void *b, void *c);
 /* local extern: mwcc rejects an explicit cast of &daDossy_c::method to a function pointer. */
 extern void _ZN9daDossy_c19func_ov065_0211956cEP8dActor_c(void *, void *); /* local extern: veneer calls this method by its mangled name. */
 extern void _ZN9daDossy_c19func_ov065_02119594EP8dActor_c(void *, void *); /* local extern: veneer calls this method by its mangled name. */
@@ -166,18 +166,18 @@ int daDossyCap_c::OnYoshiTryEat()
 /* ROM ordinal 24 */
 #pragma long_calls on
 // @symbol func_ov065_021195d0
-extern "C" int func_ov065_021195d0(void *a, void *b, void *c)
+extern "C" void func_ov065_021195d0(void *a, void *b, void *c)
 {
-    return ((int (*)(void *, void *))_ZN9daDossy_c19func_ov065_02119594EP8dActor_c)(b, c);
+    ((void (*)(void *, void *))_ZN9daDossy_c19func_ov065_02119594EP8dActor_c)(b, c);
 }
 #pragma long_calls off
 
 /* ROM ordinal 23 */
 #pragma long_calls on
 // @symbol func_ov065_021195bc
-extern "C" int func_ov065_021195bc(void *a, void *b, void *c)
+extern "C" void func_ov065_021195bc(void *a, void *b, void *c)
 {
-    return ((int (*)(void *, void *))_ZN9daDossy_c19func_ov065_0211956cEP8dActor_c)(b, c);
+    ((void (*)(void *, void *))_ZN9daDossy_c19func_ov065_0211956cEP8dActor_c)(b, c);
 }
 #pragma long_calls off
 

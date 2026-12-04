@@ -85,13 +85,13 @@ extern "C" daObjWc_Obj05_c *daObjWc_Obj05_c_classInit()
 // (bracketed with `off` so it cannot leak into later members). decl_common.h
 // declares this name as `void(void)` for the callback-pointer view; the definition
 // and the callee's int view live in namespaces, all binding the same C symbols.
-namespace tail_e40 { extern "C" int func_ov029_02111e40(void *b, void *c); }
+namespace tail_e40 { extern "C" void func_ov029_02111e40(void *b, void *c); }
 #pragma long_calls on
 namespace fndef_e60 {
 // @symbol func_ov029_02111e60
-extern "C" int func_ov029_02111e60(void *a, void *b, void *c)
+extern "C" void func_ov029_02111e60(void *a, void *b, void *c)
 {
-    return tail_e40::func_ov029_02111e40(b, c);
+    tail_e40::func_ov029_02111e40(b, c);
 }
 }
 #pragma long_calls off
