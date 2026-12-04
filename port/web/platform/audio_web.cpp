@@ -132,6 +132,7 @@ void audio_stop(uint32_t key, int frames) {
     if (frames <= 0) state->music.erase(key);
 }
 void audio_volume(uint32_t key, int volume, int frames) { if (audio_ready()) state->engine.volume(key, volume, frames); }
+void audio_pan(uint32_t key, int pan) { if (audio_ready()) state->engine.pan(key, pan); }
 void audio_pause_music(bool pause) {
     if (!audio_ready()) return;
     for (auto pair : state->music) if (pair.second) state->engine.pause(pair.first, pause);

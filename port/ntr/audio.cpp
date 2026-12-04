@@ -514,6 +514,7 @@ void audio_tick(){
 }
 void audio_stop(uint32_t key,int frames){if(audio_ready()){std::lock_guard<std::mutex> lock(state->mutex);state->engine.stop(key,frames);if(frames<=0){forget_music(*state,key);state->music.erase(key);}if(frames>0)std::fprintf(stderr,"[native audio] stop-fade key=%u frames=%d tick=%llu\n",key,frames,state->game_ticks);else if(std::getenv("SM64DS_PC_AUDIO_TRACE"))std::fprintf(stderr,"[native audio] stop key=%u tick=%llu\n",key,state->game_ticks);}}
 void audio_volume(uint32_t key,int volume,int frames){if(audio_ready()){std::lock_guard<std::mutex> lock(state->mutex);state->engine.volume(key,volume,frames);}}
+void audio_pan(uint32_t key,int pan){if(audio_ready()){std::lock_guard<std::mutex> lock(state->mutex);state->engine.pan(key,pan);}}
 void audio_pause_music(bool pause){if(audio_ready()){std::lock_guard<std::mutex> lock(state->mutex);for(auto pair:state->music)if(pair.second)state->engine.pause(pair.first,pause);}}
 void audio_set_pause_menu(bool paused,bool rec_room_music){
     if(!audio_ready())return;

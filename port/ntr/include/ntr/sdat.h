@@ -27,6 +27,7 @@ public:
     void pause_player(unsigned player,bool paused);
     void stop_player(unsigned player,int fade_frames=0);
     void volume(uint32_t slot,int value,int fade_frames=0);
+    void pan(uint32_t slot,int value);
     void tick();
     void variable(uint32_t slot,unsigned variable,int value);
     void effect_position(uint32_t slot,AudioPosition position);

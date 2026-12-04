@@ -8,6 +8,7 @@
 EM_ASYNC_JS(int, web_js_wait_tick, (int presented), {
     const host = Module.webHost || (Module.webHost = { next: 0, lag: 0, skipped: 0 });
     const period = 1000 / 60;
+    if (Module.audioPump) Module.audioPump();
     const now = performance.now();
     if (!host.next) host.next = now + period;
     const behind = now - host.next;

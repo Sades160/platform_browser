@@ -395,32 +395,65 @@ body.playing #padbtn { display: block; }
     audioCtx.resume();
   };
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) { window.addEventListener(type, unlockAudio, true); });
+  var workletSource = "class P extends AudioWorkletProcessor{constructor(){super();this.q=[];this.h=0;this.avail=0;this.blocks=0;this.under=0;this.started=false;this.port.onmessage=e=>{if(e.data==='flush'){this.q=[];this.h=0;this.avail=0;this.started=false;return;}this.q.push(e.data);this.avail+=e.data.length>>1;};}process(i,o){const l=o[0][0],r=o[0][1]||o[0][0],n=l.length;let j=0;if(!this.started&&this.avail>=n*4)this.started=true;if(this.started){while(j<n&&this.q.length){const b=this.q[0];let h=this.h;while(j<n&&h<b.length){l[j]=b[h];r[j]=b[h+1];h+=2;j++;}if(h>=b.length){this.q.shift();this.h=0;}else this.h=h;}this.avail-=j;}if(j<n){if(this.started){this.under++;this.started=false;}for(;j<n;j++){l[j]=0;r[j]=0;}}if(++this.blocks>=4){this.blocks=0;this.port.postMessage([this.avail,this.under]);}return true;}}registerProcessor('sm64ds-audio',P);";
   var sound = function (module) {
     unlockAudio();
     if (!audioCtx || !module._pc_audio_render) return;
-    var rate = module._pc_audio_rate(), frames = 2048, ratio = rate / audioCtx.sampleRate;
-    var size = Math.min(4096, Math.ceil(frames * ratio) + 2);
-    var node = audioCtx.createScriptProcessor(frames, 0, 2), carry = 0, last = [0, 0], dead = false;
-    node.onaudioprocess = function (ev) {
-      var l = ev.outputBuffer.getChannelData(0), r = ev.outputBuffer.getChannelData(1), n = l.length;
-      if (dead) { l.fill(0); r.fill(0); return; }
-      var need = ratio === 1 ? n : Math.min(size, Math.floor(carry + n * ratio)), ptr;
-      try { ptr = module._pc_audio_render(need); } catch (e) { dead = true; ptr = 0; }
-      if (!ptr) { l.fill(0); r.fill(0); return; }
-      var h = module.HEAP16, base = ptr >> 1, k = 1 / 32768;
-      if (ratio === 1) { for (var i = 0; i < n; i++) { l[i] = h[base + 2 * i] * k; r[i] = h[base + 2 * i + 1] * k; } return; }
+    var rate = module._pc_audio_rate(), outRate = audioCtx.sampleRate, ratio = rate / outRate, dead = false, carry = 0;
+    var render = function (outFrames) {
+      var need = ratio === 1 ? outFrames : Math.min(4096, Math.floor(carry + outFrames * ratio) + 1), ptr;
+      if (need < 1) return null;
+      try { ptr = module._pc_audio_render(need); } catch (e) { return null; }
+      if (!ptr) return null;
+      var h = module.HEAP16, base = ptr >> 1, k = 1 / 32768, out = new Float32Array(outFrames * 2);
+      if (ratio === 1) { for (var i = 0; i < outFrames * 2; i++) out[i] = h[base + i] * k; return out; }
       var pos = carry;
-      for (var j = 0; j < n; j++, pos += ratio) {
+      for (var j = 0; j < outFrames; j++, pos += ratio) {
         var at = Math.floor(pos), f = pos - at, a = Math.min(at, need - 1), b2 = Math.min(at + 1, need - 1);
-        l[j] = (h[base + 2 * a] * (1 - f) + h[base + 2 * b2] * f) * k;
-        r[j] = (h[base + 2 * a + 1] * (1 - f) + h[base + 2 * b2 + 1] * f) * k;
+        out[2 * j] = (h[base + 2 * a] * (1 - f) + h[base + 2 * b2] * f) * k;
+        out[2 * j + 1] = (h[base + 2 * a + 1] * (1 - f) + h[base + 2 * b2 + 1] * f) * k;
       }
       carry = pos - need; if (carry < 0 || carry >= 1) carry = 0;
+      return out;
     };
     var gain = audioCtx.createGain();
     gain.gain.value = 0.9;
-    node.connect(gain); gain.connect(audioCtx.destination);
-    module.audioNode = node;
+    gain.connect(audioCtx.destination);
+    var legacy = function () {
+      var node = audioCtx.createScriptProcessor(1024, 0, 2);
+      node.onaudioprocess = function (ev) {
+        var l = ev.outputBuffer.getChannelData(0), r = ev.outputBuffer.getChannelData(1), n = l.length, b = dead ? null : render(n);
+        if (!b) { l.fill(0); r.fill(0); return; }
+        for (var i = 0; i < n; i++) { l[i] = b[2 * i]; r[i] = b[2 * i + 1]; }
+      };
+      node.connect(gain);
+      module.audioNode = node;
+    };
+    if (!audioCtx.audioWorklet || !window.AudioWorkletNode) { legacy(); return; }
+    audioCtx.audioWorklet.addModule('data:application/javascript,' + encodeURIComponent(workletSource)).then(function () {
+      var node = new AudioWorkletNode(audioCtx, 'sm64ds-audio', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+      var target = Math.round(outRate * 0.05), cap = Math.round(outRate * 0.2), queued = 0, stamp = performance.now(), underruns = 0, sent = 0, busy = false;
+      node.port.onmessage = function (e) {
+        queued = e.data[0]; stamp = performance.now(); sent = 0;
+        if (e.data[1] > underruns) { underruns = e.data[1]; target = Math.min(cap, target + Math.round(outRate * 0.015)); }
+      };
+      var pump = function () {
+        if (busy || dead || audioCtx.state !== 'running') return;
+        busy = true;
+        var playing = Math.max(0, queued - (performance.now() - stamp) * outRate / 1000) + sent;
+        var want = Math.min(Math.round(outRate * 0.1), target + 256 - Math.floor(playing));
+        if (want >= 128) {
+          var b = render(want);
+          if (b) { node.port.postMessage(b, [b.buffer]); sent += want; }
+        }
+        busy = false;
+      };
+      module.audioPump = pump;
+      setInterval(pump, 8);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { node.port.postMessage('flush'); queued = 0; sent = 0; stamp = performance.now(); } });
+      node.connect(gain);
+      module.audioNode = node;
+    }, function () { legacy(); });
   };
   var start = function (rom) {
     unlockAudio();

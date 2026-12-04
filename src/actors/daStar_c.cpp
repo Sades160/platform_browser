@@ -1478,9 +1478,13 @@ void daStar_c::func_ov002_020ea100() {
         }
 
         {
-            struct VObj *vobj = (struct VObj *)&mShadowModel;
             mBits.noSpin = 1;
+#if defined(__EMSCRIPTEN__)
+            mShadowModel.dExtShadowModel_c::~dExtShadowModel_c();
+#else
+            struct VObj *vobj = (struct VObj *)&mShadowModel;
             vobj->unk0();
+#endif
         }
 
         if (mKind == KIND_9) {

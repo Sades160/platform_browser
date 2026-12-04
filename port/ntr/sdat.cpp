@@ -34,6 +34,7 @@ struct Voice {
     bool paused=false;
     bool suspended=false;
     bool spatial=false;
+    int pan=0;
     bool music=false;
     AudioPosition position{};
     unsigned player_id=0;
@@ -245,6 +246,9 @@ void SdatEngine::tick(){
     voices.erase(std::remove_if(voices.begin(),voices.end(),[](const Voice &v){return v.stopping && v.volume.done();}),voices.end());
 }
 void SdatEngine::variable(uint32_t slot,unsigned index,int value){if(index<32)for(auto &v:impl_->voices)if(v.slot==slot)v.player->variables[index]=int16_t(value);}
+void SdatEngine::pan(uint32_t slot,int value){
+    for(auto &v:impl_->voices)if(v.slot==slot){v.pan=std::clamp(value,-64,64);return;}
+}
 void SdatEngine::effect_position(uint32_t slot,AudioPosition position){
     for(auto &v:impl_->voices)if(v.slot==slot){v.spatial=true;v.position=position;return;}
 }
@@ -270,6 +274,7 @@ void SdatEngine::render(int16_t *output,size_t frames,AudioLayout layout) {
                 const bool spatial=channels>2 && it->spatial;
                 const auto gains=spatial?audio_speaker_gains(layout,it->position):SpeakerGains{};
                 const int volume=it->volume.value();
+                const int pan_left=it->pan>0?64-it->pan:64,pan_right=it->pan<0?64+it->pan:64;
                 for(size_t i=0;i<frames;++i) {
                     const size_t offset=i*4;
                     int left=int16_t(unsigned(m.scratch[offset])|(unsigned(m.scratch[offset+1])<<8));
@@ -285,6 +290,7 @@ void SdatEngine::render(int16_t *output,size_t frames,AudioLayout layout) {
                         right=(right*original+it->replacement->stereo[frame+1]*weight)/static_cast<int>(replacement_fade_frames);
                         if(!it->replacement_enabled && !weight)it->replacement.reset();
                     }
+                    if(it->pan){left=left*pan_left/64;right=right*pan_right/64;}
                     audio_mix_frame(m.mix.data()+i*channels,left*volume/127,right*volume/127,
                                     channels,spatial?&gains:nullptr);
                 }

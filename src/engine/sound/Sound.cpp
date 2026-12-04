@@ -178,6 +178,40 @@ typedef struct SndRegEntry {
     unsigned char pad7[0xd];
 } SndRegEntry;
 
+#if defined(__EMSCRIPTEN__)
+extern "C" int data_02099fa8;
+extern "C" int data_02099fac;
+extern "C" int func_02049018(int *p);
+static int pc_web_spatial(const void *pos, unsigned kind, unsigned id, int *vol, int *pan)
+{
+    int *p = (int *)pos;
+    *vol = 0x7f;
+    *pan = 0;
+    if (!p) return 1;
+    if (func_02048a1c(p, (int)kind, (int)id) == 0) return 0;
+    unsigned cur = (unsigned)func_02049018(p);
+    int hi = data_02099fac, lo = data_02099fa8;
+    if (kind == 3 && id == 0x81) {
+        *vol = cur > 0x4b0 ? 0 : cur <= 0x64 ? 0x7f : (int)(0x4b0 - cur) * 0x7f / 1100;
+    } else if (kind == 3 && id >= 0x100 && id <= 0x103) {
+        *vol = cur >= 0x8bc ? 0 : cur < 0x3e8 ? 0x7f : (int)(0x8bc - cur) * 0x7f / 1236;
+    } else if (hi > lo && lo >= 0) {
+        *vol = cur >= (unsigned)hi ? 0 : cur < (unsigned)lo ? 0x7f : (int)(hi - (int)cur) * 0x7f / (hi - lo);
+    }
+    int s = (p[0] >> 12) / 2;
+    *pan = s > 0x3f ? 0x3f : s < -0x40 ? -0x40 : s;
+    return 1;
+}
+static unsigned pc_web_place(unsigned voice, int vol, int pan)
+{
+    if (voice) {
+        if (vol < 0x7f) ntr::audio_volume(voice, vol);
+        if (pan) ntr::audio_pan(voice, pan);
+    }
+    return voice;
+}
+#endif
+
 typedef struct SndRegTable {
     int counter;                 /* 0x00 - handed out as the unique id */
     unsigned char field_4;       /* 0x04 - round-robin cursor into entries */
@@ -615,6 +649,13 @@ void Play(unsigned int j1, unsigned int j2, const Vector3 &v)
 #if defined(SM64DS_PLATFORM_PC)
     if(ntr::audio_ready()) {
         const int bank=j1==3?data_0208e428:-1;
+#if defined(__EMSCRIPTEN__)
+        int vol, pan;
+        if(!pc_web_spatial(&v,j1,j2,&vol,&pan))return;
+        if(j1==3 && j2==0x11)pc_web_place(ntr::audio_effect_timed(j1,j2,bank,60),vol,pan);
+        else pc_web_place(ntr::audio_effect(j1,j2,bank),vol,pan);
+        return;
+#endif
         /* SSAR event 0x11 is the red/yellow coin pickup. The DS sound player
            treats this as a bounded pickup cue; the host SSEQ player otherwise
            follows its embedded loop indefinitely. Cap only this one-shot. */
@@ -712,6 +753,15 @@ namespace Sound {
 int PlayLong(u32 handle, u32 a, u32 b, const Vector3 &pos, s16 e)
 {
 #if defined(SM64DS_PLATFORM_PC)
+#if defined(__EMSCRIPTEN__)
+    if(ntr::audio_ready()) {
+        int vol, pan;
+        if(!pc_web_spatial(&pos,a,b,&vol,&pan))return 0;
+        unsigned key=ntr::audio_long_effect(handle,a,b,a==3?data_0208e428:-1);
+        if(key){ntr::audio_volume(key,vol,2);ntr::audio_pan(key,pan);}
+        return key;
+    }
+#endif
     if(ntr::audio_ready())return ntr::audio_long_effect(handle,a,b,a==3?data_0208e428:-1);
     if (data_0209b480 == 0) return 0;
 #endif
@@ -783,6 +833,13 @@ namespace Sound {
 unsigned int PlayCharVoice(unsigned int a, unsigned int b, const Vector3 &v)
 {
 #if defined(SM64DS_PLATFORM_PC)
+#if defined(__EMSCRIPTEN__)
+    if(ntr::audio_ready()) {
+        int vol, pan;
+        if(!pc_web_spatial(&v,1,b+data_02075250[a],&vol,&pan))return 0;
+        return pc_web_place(ntr::audio_effect(1,b+data_02075250[a]),vol,pan);
+    }
+#endif
     if(ntr::audio_ready())return ntr::audio_effect(1,b+data_02075250[a]);
 #endif
     return ((unsigned int (*)(unsigned int, unsigned int, const Vector3 &))Play)(
