@@ -688,7 +688,28 @@ void Play(unsigned int j1, unsigned int j2, const Vector3 &v)
 // @symbol func_0201251c
 extern "C" void func_0201251c(int a, int b, int c, int d)
 {
+#if defined(__EMSCRIPTEN__)
+    if (ntr::audio_ready()) {
+        struct Slot { int c, a, id; unsigned key; };
+        static Slot slots[16];
+        int vol, pan;
+        Slot *slot = 0;
+        for (auto &s : slots) if (s.key && s.c == c && s.a == a) { slot = &s; break; }
+        if (!pc_web_spatial((void *)c, (unsigned)a, (unsigned)b, &vol, &pan)) return;
+        if (!slot) {
+            for (auto &s : slots) if (!s.key || !ntr::audio_active(s.key)) { slot = &s; break; }
+            if (!slot) slot = &slots[0];
+            *slot = {c, a, b, 0};
+        }
+        if (slot->id != b) { if (slot->key) ntr::audio_stop(slot->key, 2); slot->key = 0; slot->id = b; }
+        slot->key = ntr::audio_long_effect(slot->key, (unsigned)a, (unsigned)b, a == 3 ? data_0208e428 : -1);
+        if (slot->key) { ntr::audio_volume(slot->key, vol, 2); ntr::audio_pan(slot->key, pan); }
+        return;
+    }
+    int r4 = b;
+#else
     int r4 = func_02048a18(b, d);
+#endif
     if (func_02048a1c((int *)c, a, r4) == 0) return;
     Player_PlaySoundEffect((int)data_0209b4a4, a, r4);
     func_02048af4(&data_0209b4a4, c, d);
