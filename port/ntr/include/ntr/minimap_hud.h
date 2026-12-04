@@ -28,6 +28,9 @@ void minimap_hud_build(uint32_t *pixels, unsigned width, unsigned height,
                        unsigned health=8,unsigned character=3,
                        MinimapHudBounds visible_bounds={},
                        bool timer_visible=false,unsigned timer_hundredths=0);
+void minimap_hud_build_screen(uint32_t *pixels,unsigned width,unsigned height,bool visible,
+                              unsigned stars,unsigned coins,unsigned lives,unsigned health,unsigned character,
+                              bool timer_visible,unsigned timer_hundredths,bool sight_visible);
 void minimap_hud_blend(uint32_t *destination, const uint32_t *overlay,
                        unsigned width, unsigned height);
 }

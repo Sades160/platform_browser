@@ -412,6 +412,40 @@ void minimap_hud_build(uint32_t *pixels,unsigned width,unsigned height,
     draw_card(bottom_x+health_width+gap,bottom_y,3);
 }
 
+void minimap_hud_build_screen(uint32_t *pixels,unsigned width,unsigned height,bool visible,
+                              unsigned stars,unsigned coins,unsigned lives,unsigned health,unsigned character,
+                              bool timer_visible,unsigned timer_hundredths,bool sight_visible) {
+    if(!pixels||!width||!height)return;
+    std::fill(pixels,pixels+size_t(width)*height,0u);
+    if(sight_visible)cannon_sight_build(pixels,width,height,TextureQuality::Original);
+    if(!visible)return;
+    const auto draw=[&](const HudSprite &sprite,int x,int y,unsigned value,bool show_value) {
+        const int w=sprite.width?int(sprite.width):16,h=sprite.height?int(sprite.height):16;
+        icon(pixels,width,height,x,y,w,h,sprite,false,TextureQuality::Original);
+        if(show_value)number(pixels,width,height,x+w+3,y+(h-7)/2,value,1,1);
+        return w;
+    };
+    draw(art.lives[character<4?character:3],8,8,lives,true);
+    const int right=int(width)-8-16-3-count_width(999,1);
+    draw(art.star,right,8,stars,true);
+    draw(art.coin,right,26,coins,true);
+    const auto &meter=art.health[std::min(health,8u)];
+    if(meter.width && health<8)
+        icon(pixels,width,height,(int(width)-int(meter.width))/2,4,int(meter.width),int(meter.height),meter,false,TextureQuality::Original);
+    if(timer_visible) {
+        const unsigned minutes=timer_hundredths/6000,seconds=timer_hundredths/100%60,hundredths=timer_hundredths%100;
+        const int y=int(height)-20;
+        int x=int(width)/2-30;
+        number(pixels,width,height,x,y,minutes,1,1);
+        x+=count_width(minutes,1)+6;
+        if(seconds<10){number(pixels,width,height,x,y,0,1,1);x+=count_width(0,1);}
+        number(pixels,width,height,x,y,seconds,1,1);
+        x+=count_width(seconds,1)+6;
+        if(hundredths<10){number(pixels,width,height,x,y,0,1,1);x+=count_width(0,1);}
+        number(pixels,width,height,x,y,hundredths,1,1);
+    }
+}
+
 void minimap_hud_blend(uint32_t *destination,const uint32_t *overlay,
                        unsigned width,unsigned height) {
     if(!destination||!overlay)return;

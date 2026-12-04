@@ -1291,6 +1291,25 @@ bool video_present_frame() {
             for (int x = 0; x < SCREEN_W; ++x)
                 if (g_foreground.px[y][x] >> 24) g_top.px[y][x] = g_foreground.px[y][x];
     }
+    {
+        const bool hud_visible = g_minimap_counters.active && !g_pause_screen && !g_minigame_active && !g_cutscene_letter;
+        const bool sight_visible = g_cannon_sight && g_minimap_gameplay && !g_pause_screen && !g_minigame_active && !g_cutscene_letter;
+        static std::vector<uint32_t> hud;
+        static std::array<uint32_t, 11> previous{};
+        static bool have = false;
+        const std::array<uint32_t, 11> key{{unsigned(hud_visible), unsigned(sight_visible), g_minimap_counters.stars,
+            g_minimap_counters.coins, g_minimap_counters.lives, g_minimap_counters.health, g_minimap_counters.character,
+            unsigned(g_minimap_timer.active), g_minimap_timer.hundredths, minimap_hud_art_revision(), 1u}};
+        if (!have || key != previous) {
+            have = true;
+            previous = key;
+            hud.resize(size_t(SCREEN_W) * SCREEN_H);
+            minimap_hud_build_screen(hud.data(), SCREEN_W, SCREEN_H, hud_visible, g_minimap_counters.stars,
+                g_minimap_counters.coins, g_minimap_counters.lives, g_minimap_counters.health,
+                g_minimap_counters.character, g_minimap_timer.active, g_minimap_timer.hundredths, sight_visible);
+        }
+        if (hud_visible || sight_visible) minimap_hud_blend(&g_top.px[0][0], hud.data(), SCREEN_W, SCREEN_H);
+    }
     ppu_scanout(ENGINE_B, g_bottom, true, 0x0f);
     if (video_bottom_objects_visible()) ppu_scanout_obj(ENGINE_B, g_bottom);
     const bool engine_a_on_top = g_star_select_active || (io_read(0x04000304, 2) & 0x8000) != 0;
