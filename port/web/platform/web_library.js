@@ -4,9 +4,25 @@ addToLibrary({
     return keys && keys[key] ? 1 : 0;
   },
   web_gamepad_state: function (buttons, axes, triggers) {
-    if (!navigator.getGamepads) return 0;
-    var pads = navigator.getGamepads(), pad = null;
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [], pad = null;
     for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+    var touch = Module.virtualPad;
+    if (touch && touch.active) {
+      var tb = touch.buttons, ta = touch.axes, ax = function (v) { return Math.round(Math.max(-1, Math.min(1, v)) * 32767); };
+      if (pad) {
+        var mapped = 0, pm = [0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0, 0, 0x20, 0x10, 0x40, 0x80, 0x1, 0x2, 0x4, 0x8];
+        for (var q = 0; q < pm.length && q < pad.buttons.length; q++) if (pm[q] && pad.buttons[q] && pad.buttons[q].pressed) mapped |= pm[q];
+        tb |= mapped;
+      }
+      HEAPU16[buttons >> 1] = tb;
+      HEAP16[axes >> 1] = ax(ta[0]);
+      HEAP16[(axes >> 1) + 1] = ax(-ta[1]);
+      HEAP16[(axes >> 1) + 2] = ax(ta[2]);
+      HEAP16[(axes >> 1) + 3] = ax(-ta[3]);
+      HEAPU8[triggers] = touch.lt ? 255 : 0;
+      HEAPU8[triggers + 1] = touch.rt ? 255 : 0;
+      return 1;
+    }
     if (!pad) return 0;
     var map = [0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0, 0, 0x20, 0x10, 0x40, 0x80, 0x1, 0x2, 0x4, 0x8];
     var bits = 0, b = pad.buttons;

@@ -62,6 +62,23 @@ button:disabled { opacity: .5; cursor: default; }
 #crash .row { display: flex; gap: 8px; flex-wrap: wrap; }
 #logbtn { position: fixed; right: 10px; top: 10px; display: none; opacity: .7; font-size: 12px; padding: 5px 10px; }
 body.playing #logbtn { display: block; }
+#pad { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 5; user-select: none; -webkit-user-select: none; touch-action: none; }
+body.playing.touchpad #pad { display: block; }
+#pad .stick { position: absolute; left: 4vmin; bottom: 6vmin; width: 34vmin; height: 34vmin; max-width: 190px; max-height: 190px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); pointer-events: auto; touch-action: none; }
+#pad .knob { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%; border-radius: 50%; background: rgba(255,255,255,.45); }
+#pad .btn { position: absolute; width: 14vmin; height: 14vmin; max-width: 74px; max-height: 74px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.45); color: rgba(255,255,255,.9); font: bold 20px sans-serif; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; }
+#pad .btn.on { background: rgba(255,255,255,.5); }
+#pad .face { position: absolute; right: 4vmin; bottom: 6vmin; width: 40vmin; height: 40vmin; max-width: 220px; max-height: 220px; }
+#pad .a { right: 0; top: 50%; transform: translateY(-50%); }
+#pad .b { bottom: 0; left: 50%; transform: translateX(-50%); }
+#pad .x { top: 0; left: 50%; transform: translateX(-50%); }
+#pad .y { left: 0; top: 50%; transform: translateY(-50%); }
+#pad .l, #pad .r { top: 8vmin; width: 18vmin; border-radius: 12px; height: 10vmin; font-size: 16px; }
+#pad .l { left: 4vmin; }
+#pad .r { right: 4vmin; }
+#pad .start { top: 22vmin; right: 5vmin; width: 16vmin; height: 7vmin; border-radius: 10px; font-size: 12px; }
+#padbtn { position: fixed; right: 64px; top: 10px; display: none; opacity: .7; font-size: 12px; padding: 5px 10px; z-index: 6; }
+body.playing #padbtn { display: block; }
 </style>
 </head>
 <body>
@@ -85,6 +102,8 @@ body.playing #logbtn { display: block; }
 <section id="game"><canvas id="screen" width="256" height="384"></canvas></section>
 <div id="toast"></div>
 <button id="logbtn">Log</button>
+<div id="pad"><div class="stick"><div class="knob"></div></div><div class="btn l" data-b="256">L</div><div class="btn r" data-b="512">R</div><div class="face"><div class="btn x" data-b="16384">X</div><div class="btn y" data-b="32768">Y</div><div class="btn a" data-b="4096">A</div><div class="btn b" data-b="8192">B</div></div><div class="btn start" data-b="16">START</div></div>
+<button id="padbtn">Touch</button>
 <div id="crash"><div>
   <h2 id="crashtitle">The game crashed</h2>
   <p>Copy or download this log and send it along with what you were doing.</p>
@@ -209,6 +228,39 @@ body.playing #logbtn { display: block; }
     canvas.addEventListener('pointercancel', up);
   };
 
+
+  var pad = function (module) {
+    var state = module.virtualPad = { active: false, buttons: 0, axes: [0, 0, 0, 0], lt: 0, rt: 0 };
+    var root = $('pad'), stick = root.querySelector('.stick'), knob = root.querySelector('.knob'), held = {};
+    var setActive = function (on) { state.active = on; document.body.classList.toggle('touchpad', on); try { localStorage.setItem('sm64ds-touchpad', on ? '1' : '0'); } catch (e) {} };
+    var saved = null; try { saved = localStorage.getItem('sm64ds-touchpad'); } catch (e) {}
+    setActive(saved ? saved === '1' : (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window);
+    $('padbtn').onclick = function () { setActive(!state.active); };
+    var refresh = function () { var bits = 0; for (var id in held) bits |= held[id]; state.buttons = bits; };
+    root.querySelectorAll('.btn').forEach(function (el) {
+      var bit = parseInt(el.getAttribute('data-b'), 10);
+      var press = function (e) { held[e.pointerId] = bit; el.classList.add('on'); el.setPointerCapture(e.pointerId); refresh(); e.preventDefault(); };
+      var release = function (e) { delete held[e.pointerId]; el.classList.remove('on'); refresh(); e.preventDefault(); };
+      el.addEventListener('pointerdown', press);
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    });
+    var stickId = null;
+    var move = function (e) {
+      var r = stick.getBoundingClientRect(), radius = r.width / 2;
+      var dx = (e.clientX - r.left - radius) / radius, dy = (e.clientY - r.top - radius) / radius, len = Math.sqrt(dx * dx + dy * dy);
+      if (len > 1) { dx /= len; dy /= len; len = 1; }
+      if (len < 0.08) { dx = 0; dy = 0; }
+      state.axes[0] = dx; state.axes[1] = dy;
+      knob.style.transform = 'translate(' + (dx * radius * 0.6) + 'px,' + (dy * radius * 0.6) + 'px)';
+    };
+    var reset = function () { stickId = null; state.axes[0] = 0; state.axes[1] = 0; knob.style.transform = ''; };
+    stick.addEventListener('pointerdown', function (e) { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); move(e); e.preventDefault(); });
+    stick.addEventListener('pointermove', function (e) { if (e.pointerId === stickId) move(e); });
+    stick.addEventListener('pointerup', function (e) { if (e.pointerId === stickId) reset(); });
+    stick.addEventListener('pointercancel', function (e) { if (e.pointerId === stickId) reset(); });
+    window.addEventListener('blur', function () { held = {}; refresh(); reset(); });
+  };
 
   var u16 = function (b, o) { return b[o] | (b[o + 1] << 8); };
   var u32 = function (b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; };
@@ -391,6 +443,7 @@ body.playing #logbtn { display: block; }
       $('game').className = 'show';
       document.body.classList.add('playing');
       touch(module);
+      pad(module);
       sound(module);
       var stopped = function (e) { if (!(e && e.name === 'ExitStatus')) { console.error(e, e && e.stack); crash('The game crashed', e); } };
       try { Promise.resolve(module.callMain(['/rom.nds'])).catch(stopped); } catch (e) { stopped(e); }
