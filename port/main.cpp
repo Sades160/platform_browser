@@ -258,6 +258,9 @@ static uint64_t replay_lava_mesh_clock_shift;
 static uint64_t replay_blizzard_route_clock_shift;
 #include "hal/ironball_replay.h"
 #include "hal/ironball_encounter_state.h"
+#if defined(__EMSCRIPTEN__)
+extern "C" void pc_fill_overlay_stubs(void);
+#endif
 static bool replay_course_route_complete;
 static bool replay_courtyard_boo(Player *player);
 static bool replay_dark_world_extending_cross_settled;
@@ -15654,6 +15657,9 @@ int main(int argc, char **argv)
         return 5;
     }
     trace("ROM mounted");
+#if defined(__EMSCRIPTEN__)
+    pc_fill_overlay_stubs();
+#endif
 
     // Keep runtime-generated files and optional texture replacements beside
     // the distributed executable. The ROM has already been opened through its

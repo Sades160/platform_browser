@@ -252,3 +252,154 @@ def transform_fpkn(root, text):
     old = '    mModelAnim.SetFile((BMD_File *)Model::LoadFile(data_ov084_02130dfc), 1, -1);'
     assert text.count(old) == 1
     return text.replace(old, '    pc_ov084_files();\n' + old, 1)
+
+
+def transform_koopa(root, text):
+    import re
+    cfg = (root / 'config/arm9/overlays/ov062/delinks.txt').read_text()
+    base = int(re.search(r'\.text\s+start:0x([\da-f]+)', cfg)[1], 16)
+    raw = (root / 'extracted/overlays/overlay_0062.bin').read_bytes()
+    models = struct.unpack_from('<2I', raw, 0x0211ced8 - base)
+    shells = struct.unpack_from('<2I', raw, 0x0211cee0 - base)
+    anims = struct.unpack_from('<9I', raw, 0x0211cee8 - base)
+    assert models == (0x0211df40, 0x0211df48) and shells == (0x0210da18, 0x0210da20)
+    for a in models + anims:
+        assert f'data_ov062_{a:08x}(0x' in text, hex(a)
+    names = lambda seq, ov: ', '.join(f'(SharedFilePtr *)&data_ov{ov}_{a:08x}' for a in seq)
+    return text + f'''
+extern "C" SharedFilePtr data_ov002_0210da18;
+extern "C" SharedFilePtr data_ov002_0210da20;
+extern "C" {{
+SharedFilePtr *data_ov062_0211ced8[2] = {{{names(models, '062')}}};
+SharedFilePtr *data_ov062_0211cee0[2] = {{{names(shells, '002')}}};
+struct Entry *data_ov062_0211cee8[9] = {{{', '.join(f'(struct Entry *)&data_ov062_{a:08x}' for a in anims)}}};
+}}
+'''
+
+
+def transform_penguin_mother(root, text):
+    import re
+    cfg = (root / 'config/arm9/overlays/ov018/delinks.txt').read_text()
+    base = int(re.search(r'\.text\s+start:0x([\da-f]+)', cfg)[1], 16)
+    raw = (root / 'extracted/overlays/overlay_0018.bin').read_bytes()
+    assert struct.unpack_from('<4I', raw, 0x02112c04 - base) == (0x02113bf8, 0x02113be8, 0x02113bf0, 0x02113c08)
+    old = 'extern SharedFilePtr *data_ov018_02112c04[2];\n'
+    assert text.count(old) == 1
+    text = text.replace(old, '''static SharedFilePtr *pc_pgmthr_texseq[2] = {(SharedFilePtr *)&data_ov018_02113bf8, (SharedFilePtr *)&data_ov018_02113be8};
+static SharedFilePtr *pc_pgmthr_anims[2] = {(SharedFilePtr *)&data_ov018_02113bf0, (SharedFilePtr *)&data_ov018_02113c08};
+''', 1)
+    assert text.count('data_ov018_02112c04[i]') == 2 and text.count('data_ov018_02112c0c[i]') == 2
+    return text.replace('data_ov018_02112c04[i]', 'pc_pgmthr_texseq[i]').replace('data_ov018_02112c0c[i]', 'pc_pgmthr_anims[i]')
+
+
+def transform_thwomp(root, text):
+    old = '    mFileTable = (int)data_ov091_02135138;\n'
+    assert text.count(old) == 1
+    text = text.replace(old, '''    static int pc_dsn_files[6];
+    if (!pc_dsn_files[0]) {
+        pc_dsn_files[1] = (int)&data_ov091_02135618;
+        pc_dsn_files[2] = (int)data_ov091_02135100;
+        pc_dsn_files[3] = (int)&data_ov091_02135610;
+        pc_dsn_files[0] = (int)&data_ov091_02135620;
+    }
+    mFileTable = (int)pc_dsn_files;
+''', 1)
+    old = 'extern int data_ov091_02135138[];\n'
+    assert text.count(old) == 1
+    return text.replace(old, old + 'extern int data_ov091_02135100[];\n', 1)
+
+
+def _overlay(root, ov):
+    import re
+    cfg = (root / f'config/arm9/overlays/ov{ov:03d}/delinks.txt').read_text()
+    base = int(re.search(r'\.text\s+start:0x([\da-f]+)', cfg)[1], 16)
+    return (root / f'extracted/overlays/overlay_{ov:04d}.bin').read_bytes(), base
+
+
+def transform_ki_fune(root, text):
+    raw, base = _overlay(root, 16)
+    assert struct.unpack_from('<2I', raw, 0x021136dc - base) == (0x02114ddc, 0x02114dcc)
+    assert struct.unpack_from('<2I', raw, 0x021136e4 - base) == (0x02114dd4, 0x02114de4)
+    assert struct.unpack_from('<2I', raw, 0x021149d4 - base) == (0x02113c6c, 0x02113c4c)
+    anchor = '// @symbol daObjKi_Fune_c_classInit_KI_FUNE\n'
+    assert text.count(anchor) == 1
+    head, tail = text.split(anchor)
+    old = '''    clpsBlocks[0] = data_ov016_021149d4[0];
+    clpsBlocks[1] = data_ov016_021149d4[1];
+'''
+    assert tail.count(old) == 1
+    tail = tail.replace(old, '''    clpsBlocks[0] = pc_overlay_data_address(16, 0x02113c6c);
+    clpsBlocks[1] = pc_overlay_data_address(16, 0x02113c4c);
+    if (!clpsBlocks[0] || !clpsBlocks[1]) return 0;
+''', 1)
+    assert tail.count('data_ov016_021149d4') == 0
+    tail = tail.replace('data_ov016_021136e4[', 'pc_kifune_model[').replace('data_ov016_021136dc[', 'pc_kifune_clsn[')
+    return '#include "hal/level_overlay.h"\n' + head + '''extern KiFuneModelFilePtr data_ov016_02114dd4;
+extern KiFuneModelFilePtr data_ov016_02114de4;
+extern KiFuneClsnFileHandle data_ov016_02114ddc;
+extern KiFuneClsnFileHandle data_ov016_02114dcc;
+static void *pc_kifune_model[2] = {&data_ov016_02114dd4, &data_ov016_02114de4};
+static void *pc_kifune_clsn[2] = {&data_ov016_02114ddc, &data_ov016_02114dcc};
+
+''' + anchor + tail
+
+
+def transform_ki_ita(root, text):
+    raw, base = _overlay(root, 16)
+    assert struct.unpack_from('<3I', raw, 0x02114b8c - base) == (0x02114e44, 0x02114e4c, 0x02113bec)
+    old = '    return func_ov002_020b5e58(&data_ov016_02114b8c);\n'
+    assert text.count(old) == 1
+    text = text.replace(old, '''    static daObjFloatBoard_c_Resources resources;
+    if (!resources.clps) {
+        resources.model = &data_ov016_02114e44;
+        resources.collision = &data_ov016_02114e4c;
+        resources.clps = static_cast<CLPS_Block *>(pc_overlay_data_address(16, 0x02113bec));
+        if (!resources.clps) return 0;
+    }
+    return func_ov002_020b5e58(&resources);
+''', 1)
+    anchor = '// @symbol _ZN13daObjKi_Ita_c13InitResourcesEv\n'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor, 'extern KiItaModelFilePtr data_ov016_02114e44;\nextern KiItaCollisionFilePtr data_ov016_02114e4c;\n' + anchor, 1)
+    return '#include "hal/level_overlay.h"\n' + text
+
+
+def transform_uki_ki(root, text):
+    old = ('extern SharedFilePtr FloatingFloorLllBig_ModelFile;   /* the BMD */\n'
+           'extern SharedFilePtr FloatingFloorLllBig_ClsnFile;    /* the KCL */\n')
+    assert text.count(old) == 1
+    text = text.replace(old, '', 1)
+    anchor = '// @symbol daObjFl_UkiKi_c_classInit\n'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor, '''struct PcUkiKiFile : SharedFilePtr { unsigned int words[2]; };
+static PcUkiKiFile FloatingFloorLllBig_ModelFile;
+static PcUkiKiFile FloatingFloorLllBig_ClsnFile;
+
+''' + anchor, 1)
+    old = 's32 daObjFl_UkiKi_c::InitResources()\n{\n'
+    assert text.count(old) == 1
+    return text.replace(old, old + '''    if (!FloatingFloorLllBig_ModelFile.words[0]) {
+        FloatingFloorLllBig_ModelFile.Construct(1554);
+        FloatingFloorLllBig_ClsnFile.Construct(1555);
+    }
+''', 1)
+
+
+def transform_grindel(root, text):
+    raw, base = _overlay(root, 25)
+    assert struct.unpack_from('<6I', raw, 0x02113814 - base) == (0x02113a88, 0x02113a90, 0x02112d28, 0, 0, 0)
+    old = '    mFileTable = (s32)data_ov025_02113814;\n'
+    assert text.count(old) == 1
+    text = text.replace(old, '''    static int pc_dkk_files[6];
+    if (!pc_dkk_files[0]) {
+        pc_dkk_files[2] = (int)pc_overlay_data_address(25, 0x02112d28);
+        if (!pc_dkk_files[2]) return 0;
+        pc_dkk_files[1] = (int)&data_ov025_02113a90;
+        pc_dkk_files[0] = (int)&data_ov025_02113a88;
+    }
+    mFileTable = (s32)pc_dkk_files;
+''', 1)
+    anchor = '// @symbol _ZN7daDkk_c13InitResourcesEv\n'
+    assert text.count(anchor) == 1, 'dkk anchor'
+    text = text.replace(anchor, 'extern DkkModelFilePtr data_ov025_02113a88;\nextern DkkClsnFileHandler data_ov025_02113a90;\n' + anchor, 1)
+    return '#include "hal/level_overlay.h"\n' + text

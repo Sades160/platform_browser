@@ -132,6 +132,7 @@ void daObjBk_Kabe_c::Kill()
 int daObjBk_Kabe_c::OnHitByCannonBlastedChar(dActor_c &other)
 {
     Kill();
+    return 1;
 }
 
 // @symbol _ZN14daObjBk_Kabe_c16CleanupResourcesEv

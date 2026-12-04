@@ -613,6 +613,34 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                     import fall_block_host
                     transformed=fall_block_host.transform_firesea(root,transformed)
                     rewrites+=1
+                if path.name == 'd_a_obj_ki_fune.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_ki_fune(root,transformed)
+                    rewrites+=1
+                if path.name == 'd_a_obj_ki_ita.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_ki_ita(root,transformed)
+                    rewrites+=1
+                if path.name == 'daObjFl_UkiKi_c.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_uki_ki(root,transformed)
+                    rewrites+=1
+                if path.name == 'daDkk_c.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_grindel(root,transformed)
+                    rewrites+=1
+                if path.name == 'daDsn_c.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_thwomp(root,transformed)
+                    rewrites+=1
+                if path.name == 'd_a_pg_mthr.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_penguin_mother(root,transformed)
+                    rewrites+=1
+                if path.name == 'd_a_nknk.cpp':
+                    import fortress_host
+                    transformed=fortress_host.transform_koopa(root,transformed)
+                    rewrites+=1
                 if path.name == 'daPkn_c.cpp':
                     import fortress_host
                     transformed=fortress_host.transform_pkn(root,transformed)

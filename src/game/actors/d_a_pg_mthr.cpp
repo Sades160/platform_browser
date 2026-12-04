@@ -151,7 +151,7 @@ extern dActor_c *func_ov018_021118fc(char *c);
 extern PgMthrTexSeqFileHandle data_ov018_02113be8;
 extern PgMthrAnimFileResHandle data_ov018_02113bf0;
 extern PgMthrState data_ov018_02113c4c[3];
-typedef void (daPgMthr_c::*PMF)();
+typedef int (daPgMthr_c::*PMF)();
 extern void func_ov018_02112398(daPgMthr_c *self);
 extern void func_ov018_0211235c(daPgMthr_c *self);
 extern PgMthrModelFileHandle data_ov018_02113c00;

@@ -92,3 +92,47 @@ extern "C" void *pc_level_overlay_address(int level, uint32_t address) {
     if (address < spec.base || address >= end || !load(static_cast<size_t>(level))) return nullptr;
     return images[level] + (address - spec.base);
 }
+
+extern "C" void *pc_overlay_data_address(int overlay_id, uint32_t address) {
+#if defined(__EMSCRIPTEN__)
+    web_bind_once();
+#endif
+    for (size_t level = 0; level < PC_LEVEL_COUNT; ++level)
+        if (pc_level_overlay_specs[level].id == static_cast<uint32_t>(overlay_id))
+            return pc_level_overlay_address(static_cast<int>(level), address);
+    return nullptr;
+}
+
+extern "C" int pc_overlay_copy(int overlay_id, uint32_t address, void *dst, uint32_t size) {
+    static int cached_id = -1;
+    static unsigned char *cached = nullptr;
+    static ntr::OverlayInfo cached_info{};
+    if (overlay_id < 0) {
+        std::free(cached);
+        cached = nullptr;
+        cached_id = -1;
+        return 0;
+    }
+    if (cached_id != overlay_id) {
+        std::free(cached);
+        cached = nullptr;
+        cached_id = -1;
+        ntr::OverlayInfo info{};
+        if (ntr::fs_overlay_info(static_cast<uint32_t>(overlay_id), &info) != 0 || !info.ram_size) return 0;
+        const uint32_t full = info.ram_size + info.bss_size;
+        cached = static_cast<unsigned char *>(std::malloc(full));
+        if (!cached) return 0;
+        if (ntr::fs_overlay_load(static_cast<uint32_t>(overlay_id), cached, static_cast<int32_t>(full)) != static_cast<int32_t>(full)) {
+            std::free(cached);
+            cached = nullptr;
+            return 0;
+        }
+        cached_id = overlay_id;
+        cached_info = info;
+    }
+    if (address < cached_info.ram_address ||
+        static_cast<uint64_t>(address) + size > static_cast<uint64_t>(cached_info.ram_address) + cached_info.ram_size)
+        return 0;
+    std::memcpy(dst, cached + (address - cached_info.ram_address), size);
+    return 1;
+}

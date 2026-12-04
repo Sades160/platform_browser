@@ -38,7 +38,7 @@ extern "C" void *_ZN7fBase_cnwEj(unsigned size);
  * offset. Deriving from dActor_c is what makes the declarations below honest.
  */
 struct daKrpa_c;
-typedef void (daKrpa_c::*daKrpaStateMethod)();
+typedef int (daKrpa_c::*daKrpaStateMethod)();
 
 struct daKrpaState {
     daKrpaStateMethod init;

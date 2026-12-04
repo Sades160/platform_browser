@@ -282,12 +282,58 @@ def missing_data(units, root):
                 defined.add(name)
     sizes = symbol_sizes(root)
     out = []
+    fills = []
     for name in sorted(wanted - defined):
         if name.startswith('__') or name.startswith('_Z') or name not in sizes:
             continue
         size = sizes[name]
-        out.append(f'__attribute__((aligned(16))) unsigned char pcbss_{len(out)}[{size}] __asm__("{name}");')
+        index = len(out)
+        out.append(f'__attribute__((aligned(16))) unsigned char pcbss_{index}[{size}] __asm__("{name}");')
+        fill = overlay_fill(root, name, size)
+        if fill:
+            fills.append((fill[0], fill[1], index, size))
+    out.append('int pc_overlay_copy(int, unsigned int, void *, unsigned int);')
+    out.append('static const struct { void *dst; int overlay; unsigned int address, size; } pc_stub_fills[] = {')
+    for overlay, address, index, size in sorted(fills):
+        out.append(f'    {{pcbss_{index}, {overlay}, 0x{address:08x}u, {size}u}},')
+    out.append('    {0, -1, 0, 0}};')
+    out.append('void pc_fill_overlay_stubs(void) {')
+    out.append('    static int done;')
+    out.append('    if (done) return;')
+    out.append('    done = 1;')
+    out.append('    for (int i = 0; pc_stub_fills[i].dst; ++i)')
+    out.append('        pc_overlay_copy(pc_stub_fills[i].overlay, pc_stub_fills[i].address, pc_stub_fills[i].dst, pc_stub_fills[i].size);')
+    out.append('    pc_overlay_copy(-1, 0, 0, 0);')
+    out.append('}')
     return out
+
+
+OVERLAY_DATA = {}
+
+
+def overlay_fill(root, name, size):
+    match = re.fullmatch(r'data_ov(\d{3})_([0-9a-f]{8})', name)
+    if not match:
+        return None
+    overlay, address = int(match[1]), int(match[2], 16)
+    if overlay not in OVERLAY_DATA:
+        folder = root / f'config/arm9/overlays/ov{overlay:03d}'
+        kinds = {}
+        relocs = []
+        if (folder / 'symbols.txt').is_file():
+            for line in (folder / 'symbols.txt').read_text().splitlines():
+                parts = line.split()
+                if len(parts) >= 3 and parts[2].startswith('addr:0x'):
+                    kinds[int(parts[2][7:], 16)] = parts[1]
+        if (folder / 'relocs.txt').is_file():
+            relocs = sorted(int(m, 16) for m in re.findall(r'from:0x([0-9a-fA-F]+)', (folder / 'relocs.txt').read_text()))
+        OVERLAY_DATA[overlay] = (kinds, relocs)
+    kinds, relocs = OVERLAY_DATA[overlay]
+    if not kinds.get(address, '').startswith('kind:data'):
+        return None
+    if any(address <= r < address + size for r in relocs):
+        return None
+    return overlay, address
 
 
 def main():

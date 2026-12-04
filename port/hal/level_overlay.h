@@ -24,5 +24,7 @@ extern const PcLevelOverlaySpec pc_level_overlay_specs[PC_LEVEL_COUNT];
 // native C++; the ARM instructions in a ROM image are never executed here.
 extern "C" int pc_load_level_overlay(int overlay_id);
 extern "C" void *pc_level_overlay_address(int level, uint32_t address);
+extern "C" void *pc_overlay_data_address(int overlay_id, uint32_t address);
+extern "C" int pc_overlay_copy(int overlay_id, uint32_t address, void *dst, uint32_t size);
 
 #endif
