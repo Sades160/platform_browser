@@ -317,7 +317,7 @@ void func_ov002_020bcdf0(char *self)
     extern int _ZNK6Player14GetBodyModelIDEjb(void *self, unsigned int a, int b);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void *anim, int frame);
     extern void _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(unsigned int id, int x, int y, int z);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void *v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void *v);
     extern int _ZN8Particle6System3NewEjj5Fix12IiES2_S2_PK11Vector3_16fPNS_8CallbackE(unsigned int handle, unsigned int type, int x, int y, int z, void *vec, void *cb);
     extern int _ZN6Player12FinishedAnimEv(void *self);
     AnimEntry27 *base;
@@ -415,8 +415,8 @@ void Player::func_ov002_020bd06c(unsigned int state2)
 {
     extern void _ZN7fBase_c18MarkForDestructionEv(void *thiz);
     extern int _ZN6Player7IsStateERNS_5StateE(char *self, void *s);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(char *self, void *s);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 soundID, const struct Vector3 *pos);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(char *self, void *s);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 soundID, const struct Vector3 *pos);
     extern fBase_c *_ZN8dActor_c5SpawnEjjRK7Vector3PK10Vector3_16as(
         u32 actorID, u32 param1,
         const struct Vector3 *pos, const struct Vector3_16 *rot,
@@ -530,7 +530,7 @@ int Player::func_ov002_020bd250(unsigned char *params, int beginFrame, int endFr
        class parameters (Fix12<int>), which mwccarm passes differently at the
        call site, so declaring the true types breaks the byte match. See
        notes/mwccarm-codegen.md 6az. */
-    extern void _ZN6Player4HurtERK7Vector3j5Fix12IiEjjj(void *, const Vector3&, unsigned int, int, unsigned int, unsigned int, unsigned int);
+    extern int _ZN6Player4HurtERK7Vector3j5Fix12IiEjjj(void *, const Vector3&, unsigned int, int, unsigned int, unsigned int, unsigned int);
     extern void _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(unsigned int, int, int, int);
     extern short ReadUnalignedShort(unsigned char* p);
     extern void Vec3_RotateYAndTranslate(Vector3* out, const Vector3* base, int angle, const Vector3* off);
@@ -1002,7 +1002,7 @@ int Player::HasNoCap()
 extern "C" {
 void func_ov002_020bdb50(char* c, int arg) {
     extern void func_ov002_020bdc18(void*);
-    extern void Player_ReleaseHeldActor(void*);
+    extern int Player_ReleaseHeldActor(void*);
     extern void func_ov002_020d71a0(void*);
     extern void func_ov002_020d5cec(void);
     extern void func_ov002_020bdb50(void*, int);
@@ -1247,7 +1247,7 @@ void Player::InitVanishLuigi()
 extern "C" {
 void Player::func_ov002_020bdf8c(){
     extern void _ZN6Player17SetNoControlStateEhih(void*, unsigned char a, int b, unsigned char d);
-    extern void func_02012790(int a);
+    extern int func_02012790(int a);
     extern void func_ov002_020bd9ec(void*, unsigned int r4);
     extern char* data_0209f318;
   func_ov002_020bda48();
@@ -1306,8 +1306,8 @@ void Player::SetNewHatCharacter(unsigned int p1, unsigned int p2, bool p3)
     extern int _ZN6Player7IsStateERNS_5StateE(void*, State& s);
     extern void func_ov002_020d9c70(void*);
     extern void func_ov002_020da95c(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, State& s);
-    extern void func_02012790(int n);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, State& s);
+    extern int func_02012790(int n);
     extern void func_ov002_020e6350(void*);
   unsigned int old = param1;
   if (p1 == old) return;
@@ -1344,7 +1344,7 @@ extern "C" {
 void Player::SetRealCharacter(unsigned int chr_)
 {
     extern void _ZN6Player18SetNewHatCharacterEjjb(void*, u32 a, u32 b, bool c);
-    extern void _ZN15dExtFrameCtrl_c8LoadFileER13SharedFilePtr(SharedFilePtr &f);
+    extern int _ZN15dExtFrameCtrl_c8LoadFileER13SharedFilePtr(SharedFilePtr &f);
     extern void _ZN6Player4HealEi(void*, int hp);
     extern u32 _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, bool b);
     extern SharedFilePtr *data_ov002_020ff480[];
@@ -1416,7 +1416,7 @@ void Player::func_ov002_020be3b0()
     extern int func_ov002_020becf4(void*, int v, int arg2);
     extern void func_ov002_020e6b74(void*, void*);
     extern void func_ov002_020d80d0(void*);
-    extern void _ZN15dExtFrameCtrl_c8LoadFileER13SharedFilePtr(void*);
+    extern int _ZN15dExtFrameCtrl_c8LoadFileER13SharedFilePtr(void*);
     extern void _ZN13SharedFilePtr7ReleaseEv(void*);
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
     extern unsigned int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, const struct Vector3* v);
@@ -1850,7 +1850,7 @@ extern "C" {
 #pragma opt_propagation off
 void _ZN6Player7SetAnimEji5Fix12IiEj(char *self, u32 a, int b, Fix12i c, u16 d)
 {
-    extern void _ZN15dExtFrameCtrl_c8LoadFileER13SharedFilePtr(void*);
+    extern int _ZN15dExtFrameCtrl_c8LoadFileER13SharedFilePtr(void*);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, int b);
     extern void _ZN9ModelAnim7SetAnimEP8BCA_Filei5Fix12IiEj(void*, void*, int b, Fix12i c, u32 d);
     extern void _ZN15TextureSequence7SetFileER8BTP_Filei5Fix12IiEj(void*, void*, int b, Fix12i c, u32 d);
@@ -2242,7 +2242,7 @@ void Player::func_ov002_020bf5e0()
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int frame);
     extern void Vec3_RotateYAndTranslate(void*, void*, short angle, void*);
     extern void _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(unsigned int id, int x, int y, int z);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int id, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int id, void*);
     extern u32 func_02022d00(u32 uniqueID, u32 effectID, int x, int y, int z, void*);
     extern int data_0209f32c;
     int flag;
@@ -2708,7 +2708,7 @@ void func_ov002_020c0364(char* c, u32 arg)
 {
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
     extern int AngleDiff(int a, int b);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 a, int b, Fix12i c, u32 d);
     extern char data_ov002_02110334;
     extern char data_ov002_0211031c;
@@ -3066,7 +3066,7 @@ int func_ov002_020c0d90(char* c, int y)
     extern u32 func_02022a4c(Fix12i x, Fix12i y, Fix12i z);
     extern u32 func_02022d00(u32 uniqueID, u32 effectID, Fix12i x, Fix12i y, Fix12i z, void*);
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void func_ov002_020ce9c8(void*);
     extern void func_ov002_020be008(void*);
     extern int data_0209f32c;
@@ -3315,7 +3315,7 @@ void Player::func_ov002_020c133c()
     extern int _ZN6Player9GetHealthEv(void*);
     extern unsigned int _ZN5Sound8PlayLongEjjjRK7Vector3s(unsigned int a, unsigned int b, unsigned int c, Vec3i const *v, unsigned int d);
     extern int _ZN6Player4HurtERK7Vector3j5Fix12IiEjjj(void*, Vec3i const *v, unsigned int b, int c, unsigned int d, unsigned int e, unsigned int f);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, Vec3i const *v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, Vec3i const *v);
     extern int func_ov002_020d91e0(void*, int damage, int doPre);
     extern int func_ov002_020c5dec(void*, int r1);
     if (mIsMetal != 0) return;
@@ -3634,7 +3634,7 @@ int func_ov002_020c1ad8(char* self, int ang)
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
     extern int func_ov002_020c19d0(void*, int arg1, int arg2);
     extern int AngleDiff(int a, int b);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int data_ov002_0211013c;
     extern int data_ov002_0211043c;
     extern s16 data_0209f4a0[];
@@ -3688,7 +3688,7 @@ int func_ov002_020c1c84(char* self, int arg)
     extern int func_ov002_020e0478(void*);
     extern int AngleDiff(int a, int b);
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int func_ov002_020c19d0(void*, int a, int b);
     extern char data_ov002_02110694;
     extern char data_ov002_021103ac;
@@ -4689,7 +4689,7 @@ void Player::func_ov002_020c38a0()
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int a, int b, int cc, unsigned int d);
     extern int Vec3_HorzLen(void*);
     extern int _ZN4cstd5atan2E5Fix12IiES1_(int a, int b);
-    extern void _Z15ApproachLinear2Rsss(void*, short a, short b);
+    extern int _Z15ApproachLinear2Rsss(void*, short a, short b);
     extern void func_ov002_020c37a4(void*, void*);
     extern void func_ov002_020c3148(void*);
     extern int func_ov002_020c2fec(void*, void*);
@@ -4751,7 +4751,7 @@ int Player::func_ov002_020c3a48()
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, unsigned int a, int b);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int frame);
     extern void _ZN8Particle20RunningSlidingDustAtE5Fix12IiES1_S1_(int x, int y, int z);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
     extern void func_ov002_020c37a4(void*, void*);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void Player_AdvanceAnims(void*);
@@ -4922,7 +4922,7 @@ int Player::St_EndingFly_Init()
 // @symbol func_ov002_020c3dbc
 extern "C" {
 void func_ov002_020c3dbc(void* player) {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern char data_ov002_0211058c[];
     _ZN6Player11ChangeStateERNS_5StateE(player, data_ov002_0211058c);
 }
@@ -4968,7 +4968,7 @@ int Player::St_OpeningWakeUp_Main()
 // @symbol func_ov002_020c3e8c
 extern "C" {
 void func_ov002_020c3e8c(void* player) {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern char data_ov002_0211013c[];
     _ZN6Player11ChangeStateERNS_5StateE(player, data_ov002_0211013c);
 }
@@ -5021,7 +5021,7 @@ void func_ov002_020c3f18(char* p) {
 // @symbol func_ov002_020c3f2c
 extern "C" {
 void func_ov002_020c3f2c(void* player) {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern char data_ov002_02110544[];
     _ZN6Player11ChangeStateERNS_5StateE(player, data_ov002_02110544);
 }
@@ -5038,7 +5038,7 @@ int Player::St_Respawn_Main()
 {
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 a, int b, int f, u32 g);
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void Player_AdvanceAnims(void*);
     extern u8 data_0209f250;
     extern int data_ov002_02110154[];
@@ -5471,7 +5471,7 @@ int Player::St_Talk_Main()
     extern void func_0200d3f8(void*, u8 playerID, void*);
     extern int _Z15ApproachLinear2Rsss(void*, s16 target, s16 step);
     extern void func_0200d81c(void*, u8 playerID);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void Player_AdvanceAnims(void*);
     extern int data_0209b454;
     extern char* data_0209f318;
@@ -5624,7 +5624,7 @@ int Player::St_Talk_Init()
 extern "C" {
 int Player::ShowMessage2(fBase_c & actor_, unsigned int msg, const Vector3 * pos, unsigned char d, unsigned char e)
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void func_020731dc(void*, void*, void*);
     extern void Vec3_RotateYAndTranslate(void*, const Vector3 *in, int angle, const Vector3 *src);
     extern void _ZN9dCamera_c9SetFlag_3Ev(void*);
@@ -5891,8 +5891,8 @@ int Player::St_StuckInGround_Main()
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, int a, Fix12i b, u32 d);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, int b);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void Player_AdvanceAnims(void*);
     extern u16 data_0209f49e[];
     extern int data_ov002_0211013c[];
@@ -6001,9 +6001,9 @@ int Player::St_StuckInGround_Init()
 extern "C" {
 int Player::St_BowserEarthquake_Main()
 {
-    extern void _Z14ApproachLinearRiii(void*, int value, int speed);
+    extern int _Z14ApproachLinearRiii(void*, int value, int speed);
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void Player_AdvanceAnims(void*);
     extern short data_02082214[];
     extern char data_ov002_0211013c[];
@@ -6069,7 +6069,7 @@ int func_ov002_020c56f0(unsigned char* c, unsigned char arg)
 {
     extern int func_ov002_020d82f0(void*);
     extern int func_ov002_020d91e0(void*, int a, int b);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int data_ov002_0211010c;
     extern int data_ov002_021103c4;
     extern int func_ov002_020c56f0(void*, int);
@@ -6094,9 +6094,9 @@ extern "C" {
 int Player::St_DeadPit_Main()
 {
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern u32 _ZN5Sound8PlayLongEjjjRK7Vector3s(u32 a, u32 b, u32 c, void*, u32 d);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
     extern void Vec3_RotateYAndTranslate(void*, void*, s16 angle, void*);
     extern void func_ov002_020c9718(void*);
     extern void Player_AdvanceAnims(void*);
@@ -6207,7 +6207,7 @@ int Player::St_DeadPit_Init()
     extern void HitDeathPlane(int arg);
     extern void FUN_020299f4(void);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int a, int b, int f, unsigned int g);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
     Player_ReleaseHeldActor(((char*)this));
     if (*(char**)((char*)&mObjInMouth) != 0) {
         int b = (*(u16*)(*(char**)((char*)&mObjInMouth) + 0xc) == 0xbf);
@@ -6371,7 +6371,7 @@ void func_ov002_020c5d60(void* c) {
 extern "C" {
 int func_ov002_020c5dec(char* c, int r1){
     extern int data_ov002_02110124[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
   if (r1 != 1) {
     if (*(unsigned char*)(c+0x709) != 0) return 0;
   }
@@ -6391,9 +6391,9 @@ extern "C" {
 int Player::St_DeadHit_Main()
 {
     extern void func_ov002_020d94cc(void*);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
-    extern void _Z14ApproachLinearRiii(void*, int a, int b);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int _Z14ApproachLinearRiii(void*, int a, int b);
     extern u32 _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, bool b);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 a, int b, int d, u32 e);
     extern int _ZN6Player12FinishedAnimEv(void*);
@@ -6523,7 +6523,7 @@ int func_ov002_020c607c(char *self, int p1, int p2, int *outptr)
 extern "C" {
 int Player::func_ov002_020c61ac() {
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void func_ov002_020de968(void*);
     extern void func_ov002_020bdd2c(void*);
     extern int func_ov002_020c607c(void*, int a, int b, void*);
@@ -6722,8 +6722,8 @@ int Player::St_Squish_Main()
     extern char data_ov002_021101b4;
     extern int func_ov002_020d91e0(void*, int a, int b);
     extern void func_ov002_020db8bc(void*, int a);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int _ZN6Player9GetHealthEv(void*);
     extern int func_ov002_020c647c(void*, int);
     extern void KillPlayer(void);
@@ -6824,7 +6824,7 @@ int Player::St_Squish_Main()
 extern "C" {
 int Player::func_ov002_020c6908(){
     extern Player::State data_ov002_021101b4;
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
   if (mStateWork == 1) {
     int old;
     *(int*)((char *)this+0x60) = mAttachOffsetY;
@@ -6856,7 +6856,7 @@ extern "C" {
 int Player::St_Squish_Init()
 {
     typedef int Fix12i;
-    extern void Player_ReleaseHeldActor(void*);
+    extern int Player_ReleaseHeldActor(void*);
     extern int _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int, int, Fix12i, unsigned int);
   Player_ReleaseHeldActor(((void*)this));
   _ZN6Player7SetAnimEji5Fix12IiEj(((void*)this), 0x47, 0, 0x1000, 0);
@@ -6887,8 +6887,8 @@ int Player::Unk_020c6a10(unsigned int arg_)
 {
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
     extern int func_ov002_020d91e0(void*, u32 a, int b);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern char data_ov002_021102ec;
     extern int func_ov002_020d82f0(void*);
     u32 arg = (u32)arg_;
@@ -6924,7 +6924,7 @@ extern "C" {
 int Player::func_ov002_020c6adc()
 {
     extern int data_ov002_021102a4[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     unsigned short v = (unsigned short)(mStateFlags & 8);
     if (v == 0)
         return 0;
@@ -6945,13 +6945,13 @@ int Player::St_Teleport_Main()
 {
     extern ObjTeleport* GetTeleportDestObj(int i);
     extern void func_02035860(void*, void*);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
     extern void *_ZN9dBgCh_GndC1Ev(void*);
     extern void _ZN9dBgCh_Gnd12SetObjAndPosERK7Vector3P8dActor_c(void*, void*, void*);
     extern int _ZN9dBgCh_Gnd10DetectClsnEv(void*);
     extern void _ZN9dBgCh_GndD1Ev(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern u32 func_02012790(u32 a);
     extern void _ZN3G2x18SetBlendBrightnessEPVtts(volatile u16* p, u16 a, s16 b);
     extern void Player_AdvanceAnims(void*);
@@ -7047,7 +7047,7 @@ int Player::St_Teleport_Init()
 {
     extern void Player_DisableInteraction(void*);
     extern int _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned, int, int, unsigned);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned, void*);
   Player_DisableInteraction(((char*)this));
   mStateWork=0;
   mStateStep=0;
@@ -7164,7 +7164,7 @@ void Player::func_ov002_020c6fe4()
 {
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, u32 b);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int frame);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 a, int b, Fix12i c, u32 d);
     extern u8 data_0209f20c;
@@ -7235,7 +7235,7 @@ void Player::func_ov002_020c70ac() {
 extern "C" {
 void Player::func_ov002_020c7194(){
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int data_ov002_02110214[];
   if(_ZN6Player12FinishedAnimEv(this) == 0) return;
   mStateStep = 1;
@@ -7250,7 +7250,7 @@ void Player::func_ov002_020c7194(){
 // @symbol _ZN6Player19func_ov002_020c71e0Ev
 extern "C" {
 void Player::func_ov002_020c71e0() {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int func_ov002_020c6e14(void*);
     extern void func_ov002_020be008(void*);
     extern unsigned char data_0209f2bc[];
@@ -7326,7 +7326,7 @@ void Player::func_ov002_020c7350()
     extern int _ZN6Player6IsAnimEj(void*, unsigned int id);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, unsigned int a, int b);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int frame);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void*);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int anim, int a, int b, unsigned int d);
     extern void *_ZN8dActor_c5SpawnEjjRK7Vector3PK10Vector3_16as(unsigned int a, unsigned int b, void*, void*, int e, int f);
@@ -7427,11 +7427,11 @@ void Player::func_ov002_020c75f0()
     extern int _ZN6Player6IsAnimEj(void*, u32 anim);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, u32 id, int b);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int frame);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
     extern void func_ov002_020c2f64(void*);
     extern void _ZN6Player4HealEi(void*, int amt);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, int a, Fix12i b, u32 d);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
     extern void func_02012694(u32 id, void*);
     extern u8 data_0209f2fc;
     if (_ZN6Player6IsAnimEj(this, 0x56))
@@ -7529,7 +7529,7 @@ int Player::St_LevelEnter_Init()
     extern void *_ZN9dBgCh_GndC1Ev(void*);
     extern void _ZN9dBgCh_Gnd12SetObjAndPosERK7Vector3P8dActor_c(void*, void*, void*);
     extern int _ZN9dBgCh_Gnd10DetectClsnEv(void*);
-    extern void func_02012790(int a);
+    extern int func_02012790(int a);
     extern void _ZN6Player16InitWingFeathersEb(void*, int b);
     extern void _ZN9dBgCh_GndD1Ev(void*);
     extern u8 data_0209f2d8;
@@ -7708,7 +7708,7 @@ void func_ov002_020c7dd0(PlayerRaw* p, int i) {
     extern unsigned char data_0209f2fc;
     extern int data_ov002_021104b4;
     extern void _ZN6Player4HealEi(void*, int amt);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     unsigned char g;
     *(unsigned char*)((char*)p + 0x6e3) = data_ov002_020ff240[i];
     g = data_0209f2fc;
@@ -7817,8 +7817,8 @@ void Player::func_ov002_020c7ff8()
     extern void func_0200d4b0(void*, u8 playerID, int x);
     extern void func_0200d508(void*, u8 playerID);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, int a, int fix, u32 e);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
-    extern void func_02012790(int x);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void*);
+    extern int func_02012790(int x);
     u8 s = mNoCtrlKind;
     void *g = data_0209f318;
     if (s == 0 || s == 1 || s == 0x11) {
@@ -7882,7 +7882,7 @@ int Player::St_NoControl_Main()
 {
     extern short GetAngleToCamera(int i);
     extern void func_ov002_020c9718(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int id, int flags, int speed, unsigned int extra);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, unsigned int a, int b);
     extern int _ZN6Player12FinishedAnimEv(void*);
@@ -8019,7 +8019,7 @@ unsigned char func_ov002_020c84b0(char *c)
       int z;
     } Vec3i;
     extern short Vec3_VertAngle(const Vec3i *v1, const Vec3i *v0);
-    extern void _Z15ApproachLinear2Rsss(void*, short t, short s);
+    extern int _Z15ApproachLinear2Rsss(void*, short t, short s);
     extern int func_ov002_020c84b0(void*);
   Vec3i v;
   short ang;
@@ -8052,7 +8052,7 @@ int Player::func_ov002_020c8540()
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int f);
     extern void func_0201f32c(int arg0);
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern u16 data_ov002_020ff138[];
     extern u16 data_ov002_020ff13c[];
     extern u16 data_ov002_020ff110[];
@@ -8132,7 +8132,7 @@ int Player::func_ov002_020c8714()
     extern int _ZN8Particle6System3NewEjj5Fix12IiES2_S2_PK11Vector3_16fPNS_8CallbackE(int, unsigned int, int, int, int, int, int);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern int _ZN8dActor_c5SpawnEjjRK7Vector3PK10Vector3_16as(int, int, void*, int, int, int);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(int, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(int, void*);
     extern void _ZN8daStar_c19func_ov002_020e7090Ei(int, void*);
     volatile int v[3];
 
@@ -8306,7 +8306,7 @@ int Player::func_ov002_020c8b78() {
     extern void _ZN5Sound17ChangeMusicVolumeEj5Fix12IiE(unsigned int, int);
     extern int _ZNK6Player14GetBodyModelIDEjb(Player const *, unsigned int, bool);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(dExtFrameCtrl_c const *, int);
-    extern void func_02012790(int);
+    extern int func_02012790(int);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void func_020731dc(void*, void*, void*);
     extern void *_ZN7Vector3D1Ev(void *object);
@@ -8385,7 +8385,7 @@ int Player::func_ov002_020c8d14()
     extern void _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(unsigned int id, int x, int y, int z);
     extern int func_ov002_020d22ec(void*, int arg);
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int data_ov002_021106ac;
     extern int data_ov002_0211013c;
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int);
@@ -8522,13 +8522,13 @@ int func_ov002_020c904c(char *c)
       s32 y;
       s32 z;
     };
-    extern void _Z14ApproachLinearRiii(void*, int target, int step);
+    extern int _Z14ApproachLinearRiii(void*, int target, int step);
     extern int Math_Function_0203b14c(void*, int a, int b, int c, int d);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, int a, int fix, u32 b);
     extern int _ZN6Player6IsAnimEj(void*, u32 anim);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, int b);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int frame);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, const struct Vector3 *pos);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, const struct Vector3 *pos);
     extern void func_ov002_020c904c(void*);
   int mid;
   char *anim;
@@ -8561,7 +8561,7 @@ extern "C" {
 int Player::func_ov002_020c9128(){
     extern Player::State data_ov002_0211013c;
     extern short _Z15ApproachLinear2Rsss(short& v, short t, short s);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
   if (mStateStep == 4) {
     _Z15ApproachLinear2Rsss(mAngleYSpeed, 0x1000, 0x400);
   } else {
@@ -8588,7 +8588,7 @@ int Player::func_ov002_020c91bc()
     extern unsigned char data_0209d660;
     extern int data_0209b454;
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int data_ov002_0211067c;
     extern int data_ov002_0211013c;
     if (data_0209d660 != 0) return 1;
@@ -8628,7 +8628,7 @@ extern "C" {
 int Player::func_ov002_020c9288(){
     extern int func_ov002_020bea7c(void*);
     extern void func_ov002_020c43c4(void*, int a);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern char data_ov002_0211067c[];
     extern char data_ov002_0211013c[];
   if (!func_ov002_020bea7c(this)) {
@@ -8657,7 +8657,7 @@ int Player::func_ov002_020c92fc()
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern int _ZN8SaveData19IsCharacterUnlockedEj(unsigned int a);
     extern void func_0200d3f8(void*, unsigned char playerID, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int data_0209b454;
     extern unsigned char data_0209f2d8;
     extern int data_0209caa0[];
@@ -9319,7 +9319,7 @@ int func_ov002_020ca0f4(void* player) {
 extern "C" {
 void Player::func_ov002_020ca108(){
     extern int data_ov002_0211013c[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
   if(mIsOpeningBigDoor){
     mStateStep=0x13;
     return;
@@ -9376,7 +9376,7 @@ int Player::SetNoControlState(unsigned char a_, int b, unsigned char c_)
 {
     struct State;
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern struct State data_ov002_0211010c;
     extern struct State data_ov002_02110124;
     extern struct State data_ov002_0211022c;
@@ -9581,7 +9581,7 @@ int Player::TryEnterStarDoor(Vector3 & pos_, short kind)
 extern "C" {
 int Player::CanEnterDoor(unsigned char door)
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int _ZN6Player17SetNoControlStateEhih(void*, unsigned char, int, unsigned char);
     extern int data_ov002_0211022c[];
     extern int data_ov002_0211013c[];
@@ -9615,7 +9615,7 @@ int Player::CanEnterDoor(unsigned char door)
 extern "C" {
 void Player::PlayMammaMiaSound()
 {
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, const Vector3 *v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, const Vector3 *v);
     /* mCamSpacePosX/Y/Z are three consecutive words; dActor_c.h declares them
        individually rather than as one Vector3. */
     _ZN5Sound13PlayCharVoiceEjjRK7Vector3(mCharacter, 0x27, (const Vector3 *)&mCamSpacePosX);
@@ -9664,7 +9664,7 @@ extern "C" {
 int Player::St_DebugFly_Main()
 {
     extern int func_ov002_020bf224(int a, int b, int c);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void Player_AdvanceAnims(void*);
     extern char data_0209f4a0[];
     extern char data_0209f49c[];
@@ -9752,7 +9752,7 @@ void func_ov002_020ca940(char* self)
     extern int func_0200d0ac(int a, unsigned int b);
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
     extern unsigned int func_02012790(unsigned int a);
-    extern void func_0200d064(int a, unsigned int b);
+    extern int func_0200d064(int a, unsigned int b);
     extern void func_ov002_020ca940(void*);
     u8 old;
     int h;
@@ -9829,7 +9829,7 @@ extern "C" {
 void func_ov002_020cabe0(char* c){
     Player *self = (Player *)c;
     extern int data_ov002_0211064c[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
   unsigned short v = (unsigned short)(self->mStateFlags & 4);
   if (v == 0) return;
   _ZN6Player11ChangeStateERNS_5StateE(c, data_ov002_0211064c);
@@ -9923,7 +9923,7 @@ int func_ov002_020cac60(char *self)
     extern short GetAngleToCamera(int i);
     extern void LoadLevel(int a, int b, int c, int d, int e);
     extern void _ZN8dScene_c20SetAndStopColorFaderEv(void);
-    extern void func_02012790(int a);
+    extern int func_02012790(int a);
     extern short data_0209f5e8;
     short ang;
     short angle;
@@ -9956,7 +9956,7 @@ int func_ov002_020cac60(char *self)
 extern "C" {
 int Player::St_CameraZoom_Main()
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, Player::State&);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, Player::State&);
     extern void func_ov002_020cae10(void*);
     extern int func_ov002_020cac60(void*);
     extern void Player_AdvanceAnims(void*);
@@ -10128,7 +10128,7 @@ int Player::St_Headstand_Main()
 {
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern int _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int a, int b, int d, unsigned int e);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void Player_AdvanceAnims(void*);
     extern u16 data_0209f49c[];
     extern u16 data_0209f49e[];
@@ -10214,7 +10214,7 @@ int func_ov002_020cb354(void* thisptr)
 {
     extern int _ZN6Player6IsAnimEj(void*, unsigned int);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, unsigned int, bool);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int, const Vector3&);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int, const Vector3&);
     unsigned char* p = (unsigned char*)thisptr;
     int a = _ZN6Player6IsAnimEj(thisptr, 0x24);
     if (a == 0) return a;
@@ -10349,7 +10349,7 @@ int Player::St_Climb_Main()
     extern void func_0200d5fc(void*, s32 playerID);
     extern void ApproachAngle(void*, s16 target, s32 divisor, s32 band, s32 maxStep);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, s32 a, s32 b, u32 d);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int func_ov002_020cb354(void*);
     extern s16 GetAngleToCamera(u8 i);
     extern void func_ov002_020bf340(void*, void*, s32 delta, s32 limit);
@@ -10577,7 +10577,7 @@ extern "C" {
 int Player::St_Climb_Init() {
     extern int Player_ReleaseHeldActor(void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int, int, Fix12i, unsigned int);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int, unsigned int, const Vector3&);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int, unsigned int, const Vector3&);
     extern int func_ov002_020e3078(void*, void*);
     extern char data_ov002_021106f4[];
     char* self = (char*)this;
@@ -10689,7 +10689,7 @@ extern "C" {
 int func_ov002_020cc01c(char* c){
     Player *self = (Player *)c;
     extern int data_ov002_021101b4[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
   if (self->mWalkTimer == 0) return 0;
   _ZN6Player11ChangeStateERNS_5StateE(c, data_ov002_021101b4);
   return 1;
@@ -10776,7 +10776,7 @@ extern "C" {
 void func_ov002_020cc1f4(char *c) {
     Player *self = (Player *)c;
     extern void _ZN6Player16St_Shell_CleanupEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern char data_ov002_0211013c[];
     if (self->mRidingShell == 0) return;
     _ZN6Player16St_Shell_CleanupEv(c);
@@ -10816,14 +10816,14 @@ extern "C" {
 int Player::St_Shell_Main()
 {
     extern void* _ZN8dActor_c10FindWithIDEj(u32 id);
-    extern void func_ov002_020eeca8(void*, int arg);
+    extern int func_ov002_020eeca8(void*, int arg);
     extern int _ZNK10dBgCh_Actr8IsOnWallEv(void*);
     extern int _ZN4cstd5atan2E5Fix12IiES1_(int a, int b);
     extern int func_02037e58(void*);
     extern void ApproachAngle(void*, short target, int divisor, int band, int maxStep);
-    extern void _Z14ApproachLinearRiii(void*, int b, int c);
+    extern int _Z14ApproachLinearRiii(void*, int b, int c);
     extern void func_ov002_020e25f0(void*, int a);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void func_ov002_020e28d4(void*, int a, int b);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern int _ZN6Player6IsAnimEj(void*, u32 anim);
@@ -11004,11 +11004,11 @@ extern "C" {
 int Player::St_HurtWater_Main()
 {
     extern int func_ov002_020cec2c(void*);
-    extern void _Z14ApproachLinearRiii(void*, int, int);
+    extern int _Z14ApproachLinearRiii(void*, int, int);
     extern int func_ov002_020ceaf4(void*);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern int _ZN6Player9GetHealthEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void func_ov002_020c5dec(void*, int);
     extern int func_ov002_020ceb7c(void*);
     extern int Player_AdvanceAnims(void*);
@@ -11102,12 +11102,12 @@ extern "C" {
 int Player::St_MetalWaterWater_Main()
 {
     extern int func_ov002_020cec2c(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int func_ov002_020eeca8(void*, void*);
     extern int func_ov002_020bf224(void*, int a, int b);
     extern void ApproachAngle(void*, int target, int a, int b, int d);
-    extern void _Z14ApproachLinearRiii(void*, int a, int b);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
+    extern int _Z14ApproachLinearRiii(void*, int a, int b);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void*);
     extern void _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(u32 id, int x, int y, int z);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 a, int b, int d, u32 e);
     extern void Player_AdvanceAnims(void*);
@@ -11198,7 +11198,7 @@ int Player::St_MetalWaterWater_Init()
 {
     extern void func_ov002_020bf2d8(void*, int);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned, int, int, unsigned);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned, void*);
   mIsInAirState=1;
   mIsUnderwater=1;
   mIsAirborne=1;
@@ -11225,10 +11225,10 @@ extern "C" {
 int Player::St_MetalWaterGround_Main()
 {
     extern int func_ov002_020cec2c(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void ApproachAngle(void*, short, int, int, int);
     extern int func_ov002_020bf224(void*, int, int);
-    extern void _Z14ApproachLinearRiii(void*, int, int);
+    extern int _Z14ApproachLinearRiii(void*, int, int);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int, int, int, unsigned int);
     extern int _ZN6Player6IsAnimEj(void*, unsigned int);
     extern int _ZN6Player12FinishedAnimEv(void*);
@@ -11315,7 +11315,7 @@ int Player::St_MetalWaterGround_Main()
 extern "C" {
 int Player::St_MetalWaterGround_Init()
 {
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned, unsigned, void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned, unsigned, void*);
     int* p = *(int**)((char*)&mHeldObj);
     int b0 = (p != 0);
     if (b0) {
@@ -11490,7 +11490,7 @@ extern "C" {
 void func_ov002_020cd448(char* self) {
     Player *player = (Player *)self;
     extern int func_ov002_020c18b0(void*, int x);
-    extern void _Z15ApproachLinear2Rsss(short&, short, short);
+    extern int _Z15ApproachLinear2Rsss(short&, short, short);
     extern short data_0209f4a4;
     extern void func_ov002_020cd448(void*);
     unsigned char fl;
@@ -11584,7 +11584,7 @@ void func_ov002_020cd71c(char *self)
     typedef short s16;
     extern int data_ov002_020ff1f0[];
     extern short data_0209f4a2[];
-    extern void _Z15ApproachLinear2Rsss(void*, short t, short s);
+    extern int _Z15ApproachLinear2Rsss(void*, short t, short s);
     extern void func_ov002_020cd71c(void*);
     int ip = data_ov002_020ff1f0[*(int *)(self + 8)];
     int a = (int)(((long long)ip * 0x320 + 0x800) >> 12);
@@ -11645,7 +11645,7 @@ void func_ov002_020cd71c(char *self)
 extern "C" {
 int Player::St_Swim_Main()
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int _ZN6Player9GetHealthEv(void);
     extern void func_ov002_020c5dec(void*, int);
     extern int func_ov002_020cede0(void*);
@@ -11658,7 +11658,7 @@ int Player::St_Swim_Main()
     extern void* func_02037dc4(void*);
     extern int _ZN4cstd5atan2E5Fix12IiES1_(int, int);
     extern void Vec3_RotateYAndTranslate(void*, void*, short, void*);
-    extern void _Z14ApproachLinearRiii(void*, int, int);
+    extern int _Z14ApproachLinearRiii(void*, int, int);
     extern int _ZN6Player6IsAnimEj(void*, unsigned int);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned int, int, int, unsigned int);
@@ -11669,7 +11669,7 @@ int Player::St_Swim_Main()
     extern int func_ov002_020cedb0(void*, int);
     extern void func_ov002_020cd39c(void*);
     extern int _ZNK15dExtFrameCtrl_c12WillHitFrameEi(void*, int);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int, void*);
     extern void func_ov002_020cd2c4(void*);
     extern void func_ov002_020cd308(void*);
     extern void func_ov002_020dbf4c(void*);
@@ -11677,7 +11677,7 @@ int Player::St_Swim_Main()
     extern void _ZN5dCc_c6UpdateEv(void*);
     extern void func_ov002_020bd928(void*, unsigned int);
     extern void func_ov002_020bd8c0(void*, unsigned int);
-    extern void Player_ReleaseHeldActor(void*);
+    extern int Player_ReleaseHeldActor(void*);
     extern void func_ov002_020daa74(void*);
     extern void func_ov002_020cd218(void*, int, void*, void*);
     extern int func_ov002_020ceaf4(void*);
@@ -11957,7 +11957,7 @@ int func_ov002_020ce324(char* c)
     extern void _ZNK11SurfaceInfo12CopyNormalToER7Vector3(const void* self, void*);
     extern int _ZN4cstd5atan2E5Fix12IiES1_(int a, int b);
     extern int AngleDiff(int a, int b);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int func_ov002_020ce324(void*);
     Vec3i a1, a2, b1, b2, nrm;
     char rl1[0x78];
@@ -12033,8 +12033,8 @@ int func_ov002_020ce324(char* c)
 extern "C" {
 int Player::St_Swim_Init()
 {
-    extern void Player_ReleaseHeldActor(void*);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned, unsigned, void*);
+    extern int Player_ReleaseHeldActor(void*);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned, unsigned, void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, unsigned, int, int, unsigned);
     extern int data_0209f318[];
     extern void func_0200d768(void*, unsigned char);
@@ -12065,9 +12065,9 @@ int Player::St_Swim_Init()
 extern "C" {
 int func_ov002_020ce5f8(char* c) {
     Player *self = (Player *)c;
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int func_ov002_020ceb54(void*);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, const struct Vector3* pos);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, const struct Vector3* pos);
     extern void func_ov002_020ce8bc(void*, int arg);
     extern void func_ov002_020ceb7c(void*);
     extern u32 _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, int b);
@@ -12231,7 +12231,7 @@ void func_ov002_020ce9c8(char* self)
     extern u32 func_02022cbc(u32 uniqueID, u32 effectID, Fix12i x, Fix12i y, Fix12i z, const void* dir);
     extern u32 func_02022d00(u32 uniqueID, u32 effectID, Fix12i x, Fix12i y, Fix12i z, void*);
     extern void _ZN8Particle6System12NewBigSplashE5Fix12IiES2_S2_(Fix12i x, Fix12i y, Fix12i z);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, const void* v);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, const void* v);
     extern char* data_0209f32c;
     int v[3];
     int effectID;
@@ -12477,7 +12477,7 @@ int func_ov002_020cef84(char *self)
     } ClsnResultTmp;
     extern int _ZN6Player7IsInAirEv(void*);
     extern int _ZN6Player7IsStateERNS_5StateE(void*, void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern void _ZN9dBgCh_Lin10GetClsnPosEv(void*, void*);
     extern void func_02035414(void*);
     extern void func_02035428(void*);
@@ -12649,11 +12649,11 @@ void func_ov002_020cf384(char *p)
 extern "C" {
 int Player::St_CeilingGrate_Main()
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int _ZN6Player12FinishedAnimEv(void*);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, int a, int b, u32 d);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*, u32 a, int b);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 id, void*);
     extern void Player_AdvanceAnims(void*);
     extern u16 data_0209f49c[];
     extern u16 data_0209f49e[];
@@ -12794,7 +12794,7 @@ int Player::St_OnWall_Main()
     extern void func_ov002_020cabe0(void*);
     extern int func_ov002_020c5244();
     extern int func_ov002_020d36d8(void*, int a);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int _ZN4cstd5atan2E5Fix12IiES1_(Fix12i a, int b);
     extern int func_ov002_020bf224(void*, int a, int b);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void*, u32 anim, int a, Fix12i b, u32 d);
@@ -12958,7 +12958,7 @@ int func_ov002_020cfbdc(char *self)
     extern int _ZNK10dBgCh_Actr10IsOnGroundEv(void*);
     extern void *_ZNK10dBgCh_Actr14GetFloorResultEv(void*);
     extern void *_ZN8dActor_c10FindWithIDEj(unsigned int id);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern short data_02082214[];
     extern int data_ov002_021101b4;
     extern int func_ov002_020cfbdc(void*);
@@ -13485,10 +13485,10 @@ extern "C" {
 int Player::St_LedgeGrab_Main()
 {
     extern int _ZN6Player12FinishedAnimEv(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*,void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*,void*);
     extern int _ZN6Player6IsAnimEj(void*,unsigned);
     extern int _ZNK6Player14GetBodyModelIDEjb(void*,unsigned,int);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned,void*);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned,void*);
     extern int Player_AdvanceAnims(void*);
     extern int data_ov002_0211013c[];
 
@@ -13551,7 +13551,7 @@ void func_ov002_020d0948(char* self)
 {
     extern short data_02082214[];
     extern int data_ov002_021101b4[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(char* self, int state);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(char* self, int state);
 
     /* The two header reads go through a byte pointer: with the int-typed
        self, mwcc materializes the +0x703 offset from the literal pool
@@ -13593,7 +13593,7 @@ int Player::St_LedgeHang_Main()
     extern int AngleDiff(int, int);
     extern int _ZN6Player12FinishedAnimEv(void* c);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void* c, u32 anim, int a, Fix12i b, u32 d);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern void Player_AdvanceAnims(void* c);
     extern u16 data_0209f49e[];
     extern s16 data_0209f4a0[];
@@ -13665,7 +13665,7 @@ int Player::St_LedgeHang_Init()
 {
     struct Vec3 { int x, y, z; };
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(char* c, unsigned int anim, int a, int fix, unsigned int z);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
     extern void _ZN10dCcAcPos_c21SetPosRelativeToActorERK7Vector3(char* o, struct Vec3* p);
 
   *(unsigned short*)(((char*)this)+0x600+0xa6) = 0;
@@ -13724,7 +13724,7 @@ int Player::St_WallSlide_Main()
     extern char data_ov002_021103dc;
     typedef int Fix12i;
     extern void func_ov002_020c2f64(void *c);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void *p, void *st);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void *p, void *st);
     extern void _ZN8Particle20RunningSlidingDustAtE5Fix12IiES1_S1_(Fix12i x, Fix12i y, Fix12i z);
     extern int func_0201226c(int a0, int a1, int a2, int a3, int a4, short a5);
     extern void Player_AdvanceAnims(void *p);
@@ -13804,13 +13804,13 @@ int Player::St_Crawl_Main()
     extern int _ZN6Player12FinishedAnimEv(void* c);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void* c, u32 anim, int a, Fix12i b, u32 d);
     extern int _ZNK6Player14GetBodyModelIDEjb(void* c, u32 a, int b);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void* v);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, void* v);
     extern int func_ov002_020d36d8(void* c, int arg);
     extern int Player_ScaleByCharFactor(void* c, int a);
     extern int func_ov002_020bf224(void* c, int a, int b);
     extern void ApproachAngle(s16* cur, s16 target, int divisor, int band, int maxStep);
     extern void func_ov002_020c18b0(void* c, int a);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern int func_ov002_020d4d88(void* c, int a, int b);
     extern void Player_AdvanceAnims(void* c);
     extern s16 data_0209f4a0[];
@@ -13926,7 +13926,7 @@ extern "C" {
 int func_ov002_020d1204(void* thisptr)
 {
     struct State;
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, State&);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, State&);
     extern unsigned char data_0209f49e[];
     extern State data_ov002_0211052c;
     extern State data_ov002_0211055c;
@@ -13961,7 +13961,7 @@ int func_ov002_020d12b0(u8 *self)
     extern State data_ov002_02110574;
     extern State data_ov002_02110634;
     extern State data_ov002_0211061c;
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void *self, State &s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void *self, State &s);
     extern int Player_ScaleByCharFactor(void *c, int a);
 
     if ((*(u16 *)(data_0209f49e + gActivePlayerSlot * 0x18) & 1) == 0) goto ret0;
@@ -13990,7 +13990,7 @@ ret0:
 extern "C" {
 int Player::St_Crouch_Main()
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern int _ZN6Player6IsAnimEj(void* c, u32 a);
     extern int _ZN6Player12FinishedAnimEv(void* c);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void* c, u32 anim, int a, Fix12i b, u32 d);
@@ -14110,11 +14110,11 @@ int Player::St_HoldHeavy_Main()
     extern void func_ov002_020d1f78(void*, u32);
     extern int data_ov002_020ff254[];
     extern int data_ov002_020ff1d0[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern int _ZN6Player6IsAnimEj(void* c, u32 anim);
     extern int _ZN6Player12FinishedAnimEv(void* c);
     extern int _ZNK6Player14GetBodyModelIDEjb(void* c, u32 a, int b);
-    extern void _Z14ApproachLinearRiii(int* a, int b, int c);
+    extern int _Z14ApproachLinearRiii(int* a, int b, int c);
     extern void func_ov002_020da9d4(void* c);
     extern void ApproachAngle(short* cur, short target, int divisor, int band, int maxStep);
     extern int func_ov002_020bf224(void* c, int a, int b);
@@ -14266,9 +14266,9 @@ int Player::St_HoldLight_Main()
     extern int data_ov002_0211019c[];
     extern int func_ov002_020d9dcc(void*);
     extern void func_ov002_020d1f78(void*, u32);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern void func_ov002_020c0364(void* c, u32 arg);
-    extern void _Z14ApproachLinearRiii(int* a, int b, int c);
+    extern int _Z14ApproachLinearRiii(int* a, int b, int c);
     extern int _ZN6Player6IsAnimEj(void* c, u32 anim);
     extern int _ZN6Player12FinishedAnimEv(void* c);
     extern int func_ov002_020e0ccc(void* c, short* st);
@@ -14429,7 +14429,7 @@ int Player::St_HoldLight_Init()
 {
     extern int Player_ScaleByCharFactor(char* c, int a);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(char* c, unsigned int anim, int a, int fix, unsigned int z);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
 
   if(mHorzSpeed >= Player_ScaleByCharFactor(((char*)this), 0x1c000)){
     mHorzSpeed = Player_ScaleByCharFactor(((char*)this), 0x1c000);
@@ -14616,7 +14616,7 @@ extern "C" {
 void func_ov002_020d228c(char* c)
 {
     extern int data_ov002_02110154[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void*, void*);
     extern int _ZN6Player7SetAnimEji5Fix12IiEj(void* c, unsigned int a, int b, int f, unsigned int g);
 
   _ZN6Player11ChangeStateERNS_5StateE(c, data_ov002_02110154);
@@ -14637,7 +14637,7 @@ void func_ov002_020d228c(char* c)
 extern "C" {
 int func_ov002_020d22ec(char* c, int arg)
 {
-    extern void _ZN6Player11ChangeStateERNS_5StateE(char* c, void* st);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(char* c, void* st);
     extern void func_ov002_020cabe0(char* c);
     extern int func_ov002_020d36d8(char* c, int x);
     extern char data_0209f4a0[];
@@ -14705,13 +14705,13 @@ int Player::St_Wait_Main()
     extern void func_ov002_020d2e74(void*);
     extern void func_ov002_020c0364(char* c, unsigned int arg);
     extern int func_ov002_020c5244(void);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* state);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* state);
     extern int _ZNK6Player14GetBodyModelIDEjb(void* c, unsigned int a, int b);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
     extern int func_ov002_020d22ec(char* c, int arg);
     extern int _ZN6Player7SetAnimEji5Fix12IiEj(void* c, unsigned int a, int b, int d, unsigned int e);
     extern int _ZN6Player12FinishedAnimEv(void* c);
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int a, void* v);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(unsigned int a, void* v);
     extern void func_ov002_020cabe0(void* c);
     extern void Player_AdvanceAnims(void* c);
     extern void* data_0209f318;
@@ -15004,8 +15004,8 @@ int func_ov002_020d2da0(char* c)
     extern struct E18 data_0209f49e[];
     extern char* data_0209f318;
     extern char data_ov002_021101b4;
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(char* c, void* s);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(unsigned int a, unsigned int b, void* v);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(char* c, void* s);
 
   unsigned char idx = gActivePlayerSlot;
   char* p = data_0209f318;
@@ -15044,8 +15044,8 @@ void func_ov002_020d2e74(Player *p)
         char pad5[0x707 - 0x6da];
         u8 field_707;            /* 0x707 */
     };
-    extern void _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, const struct Vector3 &v);
-    extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, const struct Vector3 &v);
+    extern int _ZN5Sound9PlayBank0EjRK7Vector3(u32 a, const struct Vector3 &v);
+    extern int _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, const struct Vector3 &v);
     extern void Vec3_RotateYAndTranslate(struct Vector3 *out, const struct Vector3 *base, s16 ang, const struct Vector3 *off);
     extern void _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(u32 a, int b, int c, int d);
 
@@ -15293,10 +15293,10 @@ extern "C" {
 int Player::St_TurnAround_Main()
 {
     extern int data_ov002_021101e4[];
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern void ApproachAngle(s16* cur, s16 target, int divisor, int band, int maxStep);
     extern Fix12i Player_ScaleByCharFactor(void* c, Fix12i a);
-    extern void _Z14ApproachLinearRiii(int* a, int b, int c);
+    extern int _Z14ApproachLinearRiii(int* a, int b, int c);
     extern int _ZN6Player6IsAnimEj(void* c, u32 a);
     extern void _ZN6Player7SetAnimEji5Fix12IiEj(void* c, u32 anim, int a, Fix12i b, u32 d);
     extern int _ZN6Player12FinishedAnimEv(void* c);
@@ -15378,7 +15378,7 @@ int func_ov002_020d36d8(char* c, int arg)
     extern int func_ov002_020d5c6c(char* c);
     extern int func_ov002_020dde74(char* c);
     extern int func_ov002_020d674c(char* c);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(char* c, void* st);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(char* c, void* st);
     extern int func_ov002_020d1204(char* c);
     extern unsigned char data_0209f49e[];
     extern unsigned char data_0209f49c[];
@@ -15443,7 +15443,7 @@ int Player::St_Walk_Main()
     extern int func_ov002_020d3b9c(void*);
     extern void func_ov002_020d413c(void*, short);
     extern void func_ov002_020d4748(void*);
-    extern void _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
+    extern int _ZN6Player11ChangeStateERNS_5StateE(void* c, void* s);
     extern int func_ov002_020c5244(void);
     extern int func_ov002_020d36d8(void* c, int a);
     extern void ApproachAngle(short* cur, short target, int divisor, int band, int maxStep);
