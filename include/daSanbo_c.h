@@ -131,7 +131,7 @@ struct daSanbo_c : dActor_c {
 /* Inline destructor is the key function, so this TU emits the vtable. Both
  * factories are `return new daSanbo_c()`; the leaf size_t operator new
  * forwards to `_ZN7fBase_cnwEj` until #2570's fBase overload lands. */
-extern int _ZTV9daSanbo_c[];
+extern "C" int _ZTV9daSanbo_c[];
 
 #ifndef SM64DS_PLATFORM_PC
 /* ROM layout under mwccarm; host ABI divergence is tracked separately. */

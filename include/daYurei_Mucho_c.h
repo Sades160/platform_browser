@@ -91,7 +91,7 @@ struct daYurei_Mucho_c : dEnemyBase_c {
 /* Inline destructor is the key function, so this TU emits the vtable. The
  * factory is `return new daYurei_Mucho_c()`; the leaf size_t operator new
  * forwards to `_ZN7fBase_cnwEj` until #2570's fBase overload lands. */
-extern int _ZTV15daYurei_Mucho_c[];
+extern "C" int _ZTV15daYurei_Mucho_c[];
 
 #ifndef SM64DS_PLATFORM_PC
 /* ROM layout under mwccarm; host ABI divergence is tracked separately. */

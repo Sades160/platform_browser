@@ -1042,8 +1042,14 @@ static PcActorProfile pc_camera_profile = {
     (void *)&dCamera_c_classInit, 0, 2
 };
 static bool pc_player_overlay_data_initialized;
+#if defined(__EMSCRIPTEN__)
+extern "C" void pc_extra_actor_profiles_init(void);
+#endif
 extern "C" void pc_actor_spawn_table_init(void)
 {
+#if defined(__EMSCRIPTEN__)
+    pc_extra_actor_profiles_init();
+#endif
     data_020a4bb8_storage[0] = &pc_boot_profile;
     data_020a4bb8_storage[2] = &pc_title_profile;
     data_020a4bb8_storage[3] = &pc_stage_profile;

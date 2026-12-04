@@ -259,8 +259,11 @@ def main() -> int:
                         help="function symbols implemented by the PC HAL; their ROM TUs are omitted")
     parser.add_argument("--link-log", type=pathlib.Path,
                         help="use unresolved function symbols to discover omitted C++ method TUs")
+    parser.add_argument("--extra-roots-file", type=pathlib.Path)
     parser.add_argument("roots", nargs="*", default=list(DEFAULT_ROOTS))
     args = parser.parse_args()
+    if args.extra_roots_file is not None:
+        args.roots = list(args.roots) + [name for name in args.extra_roots_file.read_text().split() if name not in args.roots]
     if args.cmake_out is not None and args.generated_dir is None:
         parser.error("--cmake requires --generated-dir so MMIO can be rewritten")
     root = args.decomp.resolve()

@@ -1248,13 +1248,19 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/star_select_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_data.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${PORT_REPO_ROOT_ABS}/build/pc-game-link-history.log" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/web/extra-actor-roots.txt" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR PC_BOOT_SOURCE_CHANGED)
+    set(PC_EXTRA_ROOT_ARGS)
+    if(EMSCRIPTEN)
+        set(PC_EXTRA_ROOT_ARGS --extra-roots-file "${CMAKE_CURRENT_SOURCE_DIR}/web/extra-actor-roots.txt")
+    endif()
     execute_process(
         COMMAND ${SM64DS_PYRUN} "${CMAKE_CURRENT_SOURCE_DIR}/tools/boot_closure.py"
                 --decomp "${PORT_REPO_ROOT_ABS}"
                 --json "${CMAKE_BINARY_DIR}/pc-boot-audit.json"
                 --cmake "${BOOT_CLOSURE_CMAKE}"
                 --generated-dir "${CMAKE_BINARY_DIR}/pc-boot-src"
+                ${PC_EXTRA_ROOT_ARGS}
                 --host-overrides
                     func_02059650 func_02058d58 Crash func_01ffde98
                     func_02054168 func_0205417c DMAStartTransferFB DMAStartTransfer
@@ -1511,7 +1517,7 @@ add_executable(sm64ds_pc EXCLUDE_FROM_ALL
     hal/model_host.cpp hal/oam_state.cpp hal/gx_upload_bridge.cpp hal/ctor_bridge.cpp
     hal/clsn_vtable.cpp hal/bg_ctor_bridge.cpp hal/actor_vtables.cpp hal/oam_bridge.cpp
     hal/oam_namespace_bridge.cpp
-    hal/actor_ctor_bridge.cpp hal/player_factory_bridge.cpp hal/actor_profile_link_bridge.cpp hal/anim_bridge.cpp hal/anim_ctor_bridge.cpp
+    hal/actor_ctor_bridge.cpp hal/player_factory_bridge.cpp hal/actor_profile_link_bridge.cpp hal/actor_extra_profiles.cpp hal/anim_bridge.cpp hal/anim_ctor_bridge.cpp
     hal/cxxname_bridge.cpp hal/game_api_bridge.cpp hal/level_overlay.cpp hal/itcm_math.cpp hal/megachar_stub.cpp
     hal/demo_model_bridge.cpp hal/player_state_callbacks.cpp hal/float_bits.cpp
     hal/pc_session.cpp hal/pc_pause_settings.cpp hal/pc_pause_settings_state.cpp hal/touch_menu_navigation.cpp hal/course_clear_input.cpp hal/stage_options_input.cpp
