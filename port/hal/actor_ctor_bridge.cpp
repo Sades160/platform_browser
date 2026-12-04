@@ -61,11 +61,18 @@ ACTOR_TRAP(dActor_c::~dActor_c(), "dActor_c::~dActor_c")
 #if defined(SM64DS_GAME_TARGET)
 // ActorBase.cpp keeps the cartridge default as a free function. The native
 // vtable needs a member entry for resource-free actors such as STAR_CAMERA.
+#if defined(__EMSCRIPTEN__)
+int fBase_c::InitResources()
+{
+    return 1;
+}
+#else
 extern "C" int _ZN7fBase_c13InitResourcesEv();
 int fBase_c::InitResources()
 {
     return _ZN7fBase_c13InitResourcesEv();
 }
+#endif
 
 // The recovered ARM ABI function returns through an explicit output pointer.
 // Native virtual dispatch needs MSVC's ordinary Vector3-by-value method.

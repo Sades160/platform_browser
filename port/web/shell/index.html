@@ -395,7 +395,69 @@ body.playing #padbtn { display: block; }
     audioCtx.resume();
   };
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) { window.addEventListener(type, unlockAudio, true); });
+  var wasmBytes = null;
+  (function () {
+    var original = WebAssembly.instantiate;
+    WebAssembly.instantiate = function (source) {
+      if (source instanceof ArrayBuffer) wasmBytes = new Uint8Array(source);
+      else if (ArrayBuffer.isView(source)) wasmBytes = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+      return original.apply(this, arguments);
+    };
+  })();
+  var buildSigmap = function () {
+    var b = wasmBytes, p = 8, types = [], funcs = [], imported = 0, table = null;
+    if (!b || b[0] !== 0 || b[1] !== 0x61) return null;
+    var leb = function () { var r = 0, s = 0, x; do { x = b[p++]; r |= (x & 0x7f) << s; s += 7; } while (x & 0x80); return r >>> 0; };
+    var sleb = function () { var r = 0, s = 0, x; do { x = b[p++]; r |= (x & 0x7f) << s; s += 7; } while (x & 0x80); if (s < 32 && (x & 0x40)) r |= -1 << s; return r; };
+    var skipLimits = function () { var f = leb(); leb(); if (f & 1) leb(); };
+    while (p < b.length) {
+      var id = b[p++], size = leb(), end = p + size;
+      if (id === 1) {
+        for (var n = leb(), i = 0; i < n; i++) {
+          p++;
+          var np = leb(), params = []; for (var j = 0; j < np; j++) params.push(b[p++]);
+          var nr = leb(), results = []; for (j = 0; j < nr; j++) results.push(b[p++]);
+          types.push(params.length === 1 && params[0] === 0x7f && results.length === 1 && results[0] === 0x7f ? 1 :
+            params.length === 2 && params[0] === 0x7f && params[1] === 0x7f && results.length === 0 ? 2 : 0);
+        }
+      } else if (id === 2) {
+        for (n = leb(), i = 0; i < n; i++) {
+          var len = leb(); p += len; len = leb(); p += len;
+          var kind = b[p++];
+          if (kind === 0) { funcs.push(types[leb()]); imported++; }
+          else if (kind === 1) { p++; skipLimits(); }
+          else if (kind === 2) skipLimits();
+          else if (kind === 3) p += 2;
+          else if (kind === 4) { p++; leb(); }
+        }
+      } else if (id === 3) {
+        for (n = leb(), i = 0; i < n; i++) funcs.push(types[leb()]);
+      } else if (id === 9) {
+        table = [];
+        for (n = leb(), i = 0; i < n; i++) {
+          var flags = leb();
+          if (flags !== 0) return null;
+          if (b[p++] !== 0x41) return null;
+          var offset = sleb(); p++;
+          for (var count = leb(), k = 0; k < count; k++) table[offset + k] = funcs[leb()] || 0;
+        }
+      }
+      p = end;
+    }
+    return table;
+  };
   var workletSource = "class P extends AudioWorkletProcessor{constructor(){super();this.q=[];this.h=0;this.avail=0;this.blocks=0;this.under=0;this.started=false;this.port.onmessage=e=>{if(e.data==='flush'){this.q=[];this.h=0;this.avail=0;this.started=false;return;}this.q.push(e.data);this.avail+=e.data.length>>1;};}process(i,o){const l=o[0][0],r=o[0][1]||o[0][0],n=l.length;let j=0;if(!this.started&&this.avail>=n*4)this.started=true;if(this.started){while(j<n&&this.q.length){const b=this.q[0];let h=this.h;while(j<n&&h<b.length){l[j]=b[h];r[j]=b[h+1];h+=2;j++;}if(h>=b.length){this.q.shift();this.h=0;}else this.h=h;}this.avail-=j;}if(j<n){if(this.started){this.under++;this.started=false;}for(;j<n;j++){l[j]=0;r[j]=0;}}if(++this.blocks>=4){this.blocks=0;this.port.postMessage([this.avail,this.under]);}return true;}}registerProcessor('sm64ds-audio',P);";
+  var sigmap = function (module) {
+    module.sigmapFill = function (dst, cap) {
+      var table = null;
+      try { table = buildSigmap(); } catch (e) { table = null; }
+      wasmBytes = null;
+      if (!table) return 0;
+      var n = Math.min(cap, table.length);
+      for (var i = 0; i < n; i++) module.HEAPU8[dst + i] = table[i] || 0;
+      return n;
+    };
+  };
   var sound = function (module) {
     unlockAudio();
     if (!audioCtx || !module._pc_audio_render) return;
@@ -470,7 +532,7 @@ body.playing #padbtn { display: block; }
       print: function (t) { log('out', t); console.log(t); },
       printErr: function (t) { log('err', t); console.warn(t); },
       onAbort: function (what) { crash('The game stopped', what); },
-      preRun: [function (module) { installRom(module, rom); }]
+      preRun: [function (module) { sigmap(module); installRom(module, rom); }]
     }).then(function (module) {
       $('picker').style.display = 'none';
       $('game').className = 'show';

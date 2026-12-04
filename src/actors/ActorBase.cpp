@@ -197,10 +197,12 @@ int fBase_c::Process(ProcessFunction action, BeforeProcessFunction before,
  * vtable. Its DECLARATION in the class is required and harmless -- removing it
  * would delete slot 0 and shift the other seventeen. */
 // @symbol _ZN7fBase_c13InitResourcesEv
+#if !defined(__EMSCRIPTEN__)
 extern "C" int _ZN7fBase_c13InitResourcesEv(void)
 {
     return 1;
 }
+#endif
 
 /* vtable slot 1. Allow initialization by default. */
 // @symbol _ZN7fBase_c19BeforeInitResourcesEv

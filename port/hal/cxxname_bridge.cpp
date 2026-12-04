@@ -468,6 +468,31 @@ extern signed char data_0209f2f8;
 void _ZN7fBase_c18MarkForDestructionEv(void *self)
 { static_cast<fBase_c *>(self)->fBase_c::MarkForDestruction(); }
 #endif
+#if defined(__EMSCRIPTEN__)
+}
+#include <emscripten.h>
+extern "C" {
+EM_JS(int, pc_web_sigmap_fill, (unsigned char *dst, int cap), { return Module.sigmapFill ? Module.sigmapFill(dst, cap) : 0; });
+EM_JS(int, pc_web_call_i1, (void *fn, void *a), { return wasmExports["__indirect_function_table"].get(fn)(a) | 0; });
+EM_JS(void, pc_web_call_v2, (void *fn, void *a, unsigned b), { wasmExports["__indirect_function_table"].get(fn)(a, b); });
+EM_JS(void, pc_web_sig_report, (int fn, int actor, int phase), {
+    var seen = Module.sigSeen || (Module.sigSeen = {});
+    if (seen[fn]) return;
+    seen[fn] = 1;
+    console.warn('[dispatch] mismatched callback ' + fn + ' actor=' + actor + ' phase=' + phase);
+});
+static unsigned char pc_web_sigmap[1 << 18];
+static int pc_web_siglen = -1;
+static bool pc_web_sig_ok(const void *fn, unsigned char want, const void *self, int phase)
+{
+    if (pc_web_siglen < 0) pc_web_siglen = pc_web_sigmap_fill(pc_web_sigmap, int(sizeof(pc_web_sigmap)));
+    if (pc_web_siglen <= 0) return true;
+    const unsigned index = unsigned(reinterpret_cast<uintptr_t>(fn));
+    if (index < unsigned(pc_web_siglen) && pc_web_sigmap[index] == want) return true;
+    pc_web_sig_report(int(index), int(static_cast<const fBase_c *>(self)->actorID), phase);
+    return false;
+}
+#endif
 int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
     void *self, RomVirtualMember action, RomVirtualMember before,
     RomVirtualMember after)
@@ -531,7 +556,12 @@ int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
         }
     };
     observe_arena("before", reinterpret_cast<const void *>(before_fn));
+#if defined(__EMSCRIPTEN__)
+    int result = pc_web_sig_ok(reinterpret_cast<const void *>(before_fn), 1, self, 0) ? before_fn(self)
+        : pc_web_call_i1(reinterpret_cast<void *>(before_fn), self);
+#else
     int result = before_fn(self);
+#endif
     observe_y("before");
     if (tracing) {
         const unsigned char *bytes = static_cast<const unsigned char *>(self);
@@ -545,7 +575,12 @@ int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
     unsigned status = 0;
     if (result != 0) {
         observe_arena("action", reinterpret_cast<const void *>(action_fn));
+#if defined(__EMSCRIPTEN__)
+        result = pc_web_sig_ok(reinterpret_cast<const void *>(action_fn), 1, self, 1) ? action_fn(self)
+            : pc_web_call_i1(reinterpret_cast<void *>(action_fn), self);
+#else
         result = action_fn(self);
+#endif
         observe_y("action");
         if (tracing) {
             std::fprintf(stderr, "[sm64ds] fBase Process: action returned %d\n", result);
@@ -554,7 +589,12 @@ int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
         status = result == -1 ? 3u : (result == 1 ? 2u : 1u);
     }
     observe_arena("after", reinterpret_cast<const void *>(after_fn));
+#if defined(__EMSCRIPTEN__)
+    if (pc_web_sig_ok(reinterpret_cast<const void *>(after_fn), 2, self, 2)) after_fn(self, status);
+    else pc_web_call_v2(reinterpret_cast<void *>(after_fn), self, status);
+#else
     after_fn(self, status);
+#endif
     observe_y("after");
     if (tracing) {
         std::fprintf(stderr, "[sm64ds] fBase Process: after returned status=%u\n", status);
